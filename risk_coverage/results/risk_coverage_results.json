@@ -1,0 +1,1598 @@
+{
+  "definitions": {
+    "aurc": "AURC = (1/N) * sum_{k=1..N} e_k/k, e_k = errors among the k safest samples (exact, evaluated at every k).",
+    "oracle_aurc": "AURC of the optimal ranking (all correct first, errors last) for the same error count.",
+    "excess_aurc": "AURC - oracle AURC; 0 = perfect ranking.",
+    "coverage_at_risk": "Largest coverage with selective risk <= target.",
+    "risk_at_coverage": "Selective risk at k = round(coverage*N) safest samples.",
+    "v3_trust": "Mean of the 7 signals' risk percentile ranks against CALIB (conf/margin inverted); seed-0 averages 6 (MI identically 0 for a single head).",
+    "val_caveat": "Val metrics are optimistic (#1: same-slide tiles almost certainly mixed across train/val/calib; only CRC-VAL is a clean generalisation estimate)."
+  },
+  "ens": {
+    "val": {
+      "conf": {
+        "aurc": 6.514028017461587e-06,
+        "oracle_aurc": 5.499450495051775e-07,
+        "excess_aurc": 5.964082967956409e-06,
+        "n": 10002,
+        "errors": 10,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.9601079784043192,
+            "accepted": 9603,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 1,
+            "risk": 0.00010098969905069682,
+            "selective_accuracy": 0.9998990103009493
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001999600079984003,
+          "last_error_rank": 10001,
+          "coverage_before_last": 0.9998000399920016
+        }
+      },
+      "entropy": {
+        "aurc": 6.452651162647641e-06,
+        "oracle_aurc": 5.499450495051775e-07,
+        "excess_aurc": 5.902706113142463e-06,
+        "n": 10002,
+        "errors": 10,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.9604079184163168,
+            "accepted": 9606,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 1,
+            "risk": 0.00010098969905069682,
+            "selective_accuracy": 0.9998990103009493
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0004999000199960008,
+          "last_error_rank": 9998,
+          "coverage_before_last": 0.999500099980004
+        }
+      },
+      "mi": {
+        "aurc": 4.363120080397913e-06,
+        "oracle_aurc": 5.499450495051775e-07,
+        "excess_aurc": 3.8131750308927355e-06,
+        "n": 10002,
+        "errors": 10,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.9889022195560888,
+            "accepted": 9891,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 1,
+            "risk": 0.00010098969905069682,
+            "selective_accuracy": 0.9998990103009493
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0003999200159968006,
+          "last_error_rank": 9999,
+          "coverage_before_last": 0.9996000799840032
+        }
+      },
+      "knn": {
+        "aurc": 6.58801657486348e-05,
+        "oracle_aurc": 5.499450495051775e-07,
+        "excess_aurc": 6.533022069912963e-05,
+        "n": 10002,
+        "errors": 10,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.7663467306538693,
+            "accepted": 7665,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 2,
+            "risk": 0.00022217285047767163,
+            "selective_accuracy": 0.9997778271495223
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 5,
+            "risk": 0.0005262050094716902,
+            "selective_accuracy": 0.9994737949905284
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 7,
+            "risk": 0.0007069278933548778,
+            "selective_accuracy": 0.9992930721066451
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0006998600279944011,
+          "last_error_rank": 9996,
+          "coverage_before_last": 0.9993001399720056
+        }
+      },
+      "v3_trust": {
+        "aurc": 1.7888971524175238e-05,
+        "oracle_aurc": 5.499450495051775e-07,
+        "excess_aurc": 1.733902647467006e-05,
+        "n": 10002,
+        "errors": 10,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.9078184363127374,
+            "accepted": 9080,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 10,
+            "risk": 0.0009998000399920016
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 1,
+            "risk": 0.00010524100189433803,
+            "selective_accuracy": 0.9998947589981056
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 4,
+            "risk": 0.0004039587962027873,
+            "selective_accuracy": 0.9995960412037972
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0004999000199960008,
+          "last_error_rank": 9998,
+          "coverage_before_last": 0.999500099980004
+        }
+      }
+    },
+    "crcval": {
+      "conf": {
+        "aurc": 0.004845281353318849,
+        "oracle_aurc": 0.001429584841477031,
+        "excess_aurc": 0.003415696511841818,
+        "n": 7180,
+        "errors": 380,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.23342618384401115,
+            "accepted": 1676,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.3729805013927577,
+            "accepted": 2678,
+            "errors": 2,
+            "risk": 0.0007468259895444362
+          },
+          "1%": {
+            "coverage": 0.8856545961002785,
+            "accepted": 6359,
+            "errors": 63,
+            "risk": 0.009907218116055983
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 79,
+            "risk": 0.012225317239244816,
+            "selective_accuracy": 0.9877746827607552
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 183,
+            "risk": 0.02682891071690368,
+            "selective_accuracy": 0.9731710892830964
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 333,
+            "risk": 0.04684862127180642,
+            "selective_accuracy": 0.9531513787281936
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      },
+      "entropy": {
+        "aurc": 0.0048355584289957124,
+        "oracle_aurc": 0.001429584841477031,
+        "excess_aurc": 0.0034059735875186813,
+        "n": 7180,
+        "errors": 380,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.22924791086350976,
+            "accepted": 1646,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.36908077994428967,
+            "accepted": 2650,
+            "errors": 2,
+            "risk": 0.0007547169811320754
+          },
+          "1%": {
+            "coverage": 0.8857938718662952,
+            "accepted": 6360,
+            "errors": 63,
+            "risk": 0.00990566037735849
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 77,
+            "risk": 0.011915815536985454,
+            "selective_accuracy": 0.9880841844630145
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 183,
+            "risk": 0.02682891071690368,
+            "selective_accuracy": 0.9731710892830964
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 328,
+            "risk": 0.04614518851997749,
+            "selective_accuracy": 0.9538548114800225
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      },
+      "mi": {
+        "aurc": 0.007413320806571541,
+        "oracle_aurc": 0.001429584841477031,
+        "excess_aurc": 0.00598373596509451,
+        "n": 7180,
+        "errors": 380,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.0038997214484679664,
+            "accepted": 28,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.22952646239554317,
+            "accepted": 1648,
+            "errors": 1,
+            "risk": 0.0006067961165048543
+          },
+          "1%": {
+            "coverage": 0.8596100278551532,
+            "accepted": 6172,
+            "errors": 61,
+            "risk": 0.009883344134802333
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 110,
+            "risk": 0.017022593624264934,
+            "selective_accuracy": 0.982977406375735
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 284,
+            "risk": 0.041636123735522654,
+            "selective_accuracy": 0.9583638762644774
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 373,
+            "risk": 0.05247608328643782,
+            "selective_accuracy": 0.9475239167135622
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      },
+      "knn": {
+        "aurc": 0.009377888416393889,
+        "oracle_aurc": 0.001429584841477031,
+        "excess_aurc": 0.007948303574916857,
+        "n": 7180,
+        "errors": 380,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.2852367688022284,
+            "accepted": 2048,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.5642061281337047,
+            "accepted": 4051,
+            "errors": 4,
+            "risk": 0.0009874105159219946
+          },
+          "1%": {
+            "coverage": 0.717966573816156,
+            "accepted": 5155,
+            "errors": 51,
+            "risk": 0.009893307468477207
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 221,
+            "risk": 0.03419993809965955,
+            "selective_accuracy": 0.9658000619003404
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 305,
+            "risk": 0.044714851194839464,
+            "selective_accuracy": 0.9552851488051606
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 366,
+            "risk": 0.05149127743387732,
+            "selective_accuracy": 0.9485087225661227
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0011142061281337048,
+          "last_error_rank": 7173,
+          "coverage_before_last": 0.9988857938718663
+        }
+      },
+      "v3_trust": {
+        "aurc": 0.007966235186841409,
+        "oracle_aurc": 0.001429584841477031,
+        "excess_aurc": 0.0065366503453643775,
+        "n": 7180,
+        "errors": 380,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.20083565459610028,
+            "accepted": 1442,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.48022284122562675,
+            "accepted": 3448,
+            "errors": 3,
+            "risk": 0.0008700696055684454
+          },
+          "1%": {
+            "coverage": 0.7371866295264624,
+            "accepted": 5293,
+            "errors": 52,
+            "risk": 0.009824296240317401
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 159,
+            "risk": 0.02460538532961931,
+            "selective_accuracy": 0.9753946146703807
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 231,
+            "risk": 0.033866002052484974,
+            "selective_accuracy": 0.966133997947515
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 339,
+            "risk": 0.04769274057400113,
+            "selective_accuracy": 0.9523072594259989
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      }
+    },
+    "operating_points_val": {
+      "V3 val": {
+        "conf": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 1,
+          "risk": 0.00010344470880314473,
+          "selective_accuracy": 0.9998965552911968
+        },
+        "entropy": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 1,
+          "risk": 0.00010344470880314473,
+          "selective_accuracy": 0.9998965552911968
+        },
+        "mi": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "knn": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 5,
+          "risk": 0.0005172235440157236,
+          "selective_accuracy": 0.9994827764559843
+        },
+        "v3_trust": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 1,
+          "risk": 0.00010344470880314473,
+          "selective_accuracy": 0.9998965552911968
+        }
+      },
+      "frozen v2 val": {
+        "conf": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "entropy": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "mi": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "knn": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 2,
+          "risk": 0.00022058012573067168,
+          "selective_accuracy": 0.9997794198742693
+        },
+        "v3_trust": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "v2 rule on reproduction ensemble (val)": {
+        "conf": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "entropy": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "mi": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "knn": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 1,
+          "risk": 0.00012478163214374845,
+          "selective_accuracy": 0.9998752183678562
+        },
+        "v3_trust": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        }
+      }
+    },
+    "operating_points_crcval": {
+      "V3 CRC-VAL": {
+        "conf": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 13,
+          "risk": 0.003026070763500931,
+          "selective_accuracy": 0.9969739292364991
+        },
+        "entropy": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 13,
+          "risk": 0.003026070763500931,
+          "selective_accuracy": 0.9969739292364991
+        },
+        "mi": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 15,
+          "risk": 0.0034916201117318434,
+          "selective_accuracy": 0.9965083798882681
+        },
+        "knn": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 8,
+          "risk": 0.00186219739292365,
+          "selective_accuracy": 0.9981378026070763
+        },
+        "v3_trust": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 12,
+          "risk": 0.002793296089385475,
+          "selective_accuracy": 0.9972067039106145
+        }
+      },
+      "frozen v2 CRC-VAL": {
+        "conf": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 7,
+          "risk": 0.0021199273167777106,
+          "selective_accuracy": 0.9978800726832223
+        },
+        "entropy": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 7,
+          "risk": 0.0021199273167777106,
+          "selective_accuracy": 0.9978800726832223
+        },
+        "mi": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 11,
+          "risk": 0.003331314354936402,
+          "selective_accuracy": 0.9966686856450636
+        },
+        "knn": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 1,
+          "risk": 0.0003028467595396729,
+          "selective_accuracy": 0.9996971532404604
+        },
+        "v3_trust": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 2,
+          "risk": 0.0006056935190793458,
+          "selective_accuracy": 0.9993943064809206
+        }
+      }
+    },
+    "threshold_transfer_risk0": {
+      "conf": {
+        "val_threshold": 0.9998645975082792,
+        "val_coverage": 0.9601079784043192,
+        "val_accepted": 9603,
+        "val_errors": 0,
+        "test_coverage": 0.7792479108635098,
+        "test_accepted": 5595,
+        "test_errors": 22,
+        "test_risk": 0.003932082216264522
+      },
+      "entropy": {
+        "val_threshold": -0.0014390348974278543,
+        "val_coverage": 0.9604079184163168,
+        "val_accepted": 9606,
+        "val_errors": 0,
+        "test_coverage": 0.7793871866295264,
+        "test_accepted": 5596,
+        "test_errors": 22,
+        "test_risk": 0.003931379556826304
+      },
+      "mi": {
+        "val_threshold": -0.0013643931597471237,
+        "val_coverage": 0.9889022195560888,
+        "val_accepted": 9891,
+        "val_errors": 0,
+        "test_coverage": 0.8455431754874652,
+        "test_accepted": 6071,
+        "test_errors": 52,
+        "test_risk": 0.008565310492505354
+      },
+      "knn": {
+        "val_threshold": -0.15995508432388306,
+        "val_coverage": 0.7663467306538693,
+        "val_accepted": 7665,
+        "val_errors": 0,
+        "test_coverage": 0.1713091922005571,
+        "test_accepted": 1230,
+        "test_errors": 0,
+        "test_risk": 0.0
+      },
+      "v3_trust": {
+        "val_threshold": -0.7498143599702977,
+        "val_coverage": 0.9078184363127374,
+        "val_accepted": 9080,
+        "val_errors": 0,
+        "test_coverage": 0.521309192200557,
+        "test_accepted": 3743,
+        "test_errors": 7,
+        "test_risk": 0.0018701576275714667
+      }
+    }
+  },
+  "s0": {
+    "val": {
+      "conf": {
+        "aurc": 9.18426570272413e-06,
+        "oracle_aurc": 1.3601362994055672e-06,
+        "excess_aurc": 7.824129403318564e-06,
+        "n": 10002,
+        "errors": 16,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.9654069186162767,
+            "accepted": 9656,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.9981003799240152,
+            "accepted": 9983,
+            "errors": 9,
+            "risk": 0.0009015326054292297
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 16,
+            "risk": 0.0015996800639872025
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 2,
+            "risk": 0.00020197939810139365,
+            "selective_accuracy": 0.9997980206018986
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 9.998000399920016e-05,
+          "last_error_rank": 10002,
+          "coverage_before_last": 0.9999000199960008
+        }
+      },
+      "entropy": {
+        "aurc": 9.203442290241413e-06,
+        "oracle_aurc": 1.3601362994055672e-06,
+        "excess_aurc": 7.843305990835847e-06,
+        "n": 10002,
+        "errors": 16,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.9655068986202759,
+            "accepted": 9657,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.998000399920016,
+            "accepted": 9982,
+            "errors": 9,
+            "risk": 0.0009016229212582649
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 16,
+            "risk": 0.0015996800639872025
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 0,
+            "risk": 0.0,
+            "selective_accuracy": 1.0
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 2,
+            "risk": 0.00020197939810139365,
+            "selective_accuracy": 0.9997980206018986
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.00029994001199760045,
+          "last_error_rank": 10000,
+          "coverage_before_last": 0.9997000599880024
+        }
+      },
+      "knn": {
+        "aurc": 0.00017563942600414285,
+        "oracle_aurc": 1.3601362994055672e-06,
+        "excess_aurc": 0.00017427928970473728,
+        "n": 10002,
+        "errors": 16,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.6490701859628074,
+            "accepted": 6492,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.9610077984403119,
+            "accepted": 9612,
+            "errors": 9,
+            "risk": 0.0009363295880149813
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 16,
+            "risk": 0.0015996800639872025
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 6,
+            "risk": 0.0006665185514330149,
+            "selective_accuracy": 0.999333481448567
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 9,
+            "risk": 0.0009471690170490423,
+            "selective_accuracy": 0.999052830982951
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 12,
+            "risk": 0.001211876388608362,
+            "selective_accuracy": 0.9987881236113917
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0006998600279944011,
+          "last_error_rank": 9996,
+          "coverage_before_last": 0.9993001399720056
+        }
+      },
+      "v3_trust": {
+        "aurc": 7.197745060395692e-05,
+        "oracle_aurc": 1.3601362994055672e-06,
+        "excess_aurc": 7.061731430455134e-05,
+        "n": 10002,
+        "errors": 16,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.8341331733653269,
+            "accepted": 8343,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.9916016796640672,
+            "accepted": 9918,
+            "errors": 9,
+            "risk": 0.0009074410163339383
+          },
+          "1%": {
+            "coverage": 1.0,
+            "accepted": 10002,
+            "errors": 16,
+            "risk": 0.0015996800639872025
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9000199960007998,
+            "accepted": 9002,
+            "errors": 2,
+            "risk": 0.00022217285047767163,
+            "selective_accuracy": 0.9997778271495223
+          },
+          "95%": {
+            "coverage": 0.9500099980003999,
+            "accepted": 9502,
+            "errors": 6,
+            "risk": 0.0006314460113660282,
+            "selective_accuracy": 0.999368553988634
+          },
+          "99%": {
+            "coverage": 0.99000199960008,
+            "accepted": 9902,
+            "errors": 9,
+            "risk": 0.0009089072914562715,
+            "selective_accuracy": 0.9990910927085437
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.00029994001199760045,
+          "last_error_rank": 10000,
+          "coverage_before_last": 0.9997000599880024
+        }
+      }
+    },
+    "crcval": {
+      "conf": {
+        "aurc": 0.015293906749652732,
+        "oracle_aurc": 0.003734030798649037,
+        "excess_aurc": 0.011559875951003695,
+        "n": 7180,
+        "errors": 611,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.16392757660167132,
+            "accepted": 1177,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.19721448467966574,
+            "accepted": 1416,
+            "errors": 1,
+            "risk": 0.0007062146892655367
+          },
+          "1%": {
+            "coverage": 0.5903899721448468,
+            "accepted": 4239,
+            "errors": 42,
+            "risk": 0.009907997169143666
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 283,
+            "risk": 0.04379449086969978,
+            "selective_accuracy": 0.9562055091303002
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 409,
+            "risk": 0.05996188242193227,
+            "selective_accuracy": 0.9400381175780678
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 564,
+            "risk": 0.07934721440630275,
+            "selective_accuracy": 0.9206527855936972
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      },
+      "entropy": {
+        "aurc": 0.015263536267958401,
+        "oracle_aurc": 0.003734030798649037,
+        "excess_aurc": 0.011529505469309365,
+        "n": 7180,
+        "errors": 611,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.16364902506963788,
+            "accepted": 1175,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.19596100278551531,
+            "accepted": 1407,
+            "errors": 1,
+            "risk": 0.0007107320540156361
+          },
+          "1%": {
+            "coverage": 0.5922005571030641,
+            "accepted": 4252,
+            "errors": 42,
+            "risk": 0.009877704609595485
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 283,
+            "risk": 0.04379449086969978,
+            "selective_accuracy": 0.9562055091303002
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 408,
+            "risk": 0.059815276352440994,
+            "selective_accuracy": 0.940184723647559
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 557,
+            "risk": 0.07836240855374227,
+            "selective_accuracy": 0.9216375914462578
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      },
+      "knn": {
+        "aurc": 0.025723627162940736,
+        "oracle_aurc": 0.003734030798649037,
+        "excess_aurc": 0.0219895963642917,
+        "n": 7180,
+        "errors": 611,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.2646239554317549,
+            "accepted": 1900,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.30013927576601673,
+            "accepted": 2155,
+            "errors": 2,
+            "risk": 0.0009280742459396752
+          },
+          "1%": {
+            "coverage": 0.48008356545961,
+            "accepted": 3447,
+            "errors": 34,
+            "risk": 0.009863649550333623
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 431,
+            "risk": 0.0666976168368926,
+            "selective_accuracy": 0.9333023831631074
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 534,
+            "risk": 0.07828764110834188,
+            "selective_accuracy": 0.9217123588916581
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 596,
+            "risk": 0.08384918401800788,
+            "selective_accuracy": 0.9161508159819921
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0011142061281337048,
+          "last_error_rank": 7173,
+          "coverage_before_last": 0.9988857938718663
+        }
+      },
+      "v3_trust": {
+        "aurc": 0.014564286738287706,
+        "oracle_aurc": 0.003734030798649037,
+        "excess_aurc": 0.01083025593963867,
+        "n": 7180,
+        "errors": 611,
+        "coverage_at_risk": {
+          "0.0%": {
+            "coverage": 0.2908077994428969,
+            "accepted": 2088,
+            "errors": 0,
+            "risk": 0.0
+          },
+          "0.1%": {
+            "coverage": 0.3474930362116992,
+            "accepted": 2495,
+            "errors": 2,
+            "risk": 0.0008016032064128256
+          },
+          "1%": {
+            "coverage": 0.6615598885793872,
+            "accepted": 4750,
+            "errors": 47,
+            "risk": 0.009894736842105263
+          }
+        },
+        "risk_at_coverage": {
+          "90%": {
+            "coverage": 0.9,
+            "accepted": 6462,
+            "errors": 354,
+            "risk": 0.05478180129990715,
+            "selective_accuracy": 0.9452181987000928
+          },
+          "95%": {
+            "coverage": 0.95,
+            "accepted": 6821,
+            "errors": 456,
+            "risk": 0.06685236768802229,
+            "selective_accuracy": 0.9331476323119777
+          },
+          "99%": {
+            "coverage": 0.9899721448467966,
+            "accepted": 7108,
+            "errors": 560,
+            "risk": 0.07878446820483961,
+            "selective_accuracy": 0.9212155317951604
+          }
+        },
+        "review_to_catch_all": {
+          "review_rate": 0.0001392757660167131,
+          "last_error_rank": 7180,
+          "coverage_before_last": 0.9998607242339833
+        }
+      }
+    },
+    "operating_points_val": {
+      "V3 val": {
+        "conf": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 1,
+          "risk": 0.00010344470880314473,
+          "selective_accuracy": 0.9998965552911968
+        },
+        "entropy": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 1,
+          "risk": 0.00010344470880314473,
+          "selective_accuracy": 0.9998965552911968
+        },
+        "knn": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 10,
+          "risk": 0.0010344470880314471,
+          "selective_accuracy": 0.9989655529119685
+        },
+        "v3_trust": {
+          "coverage": 0.966506698660268,
+          "accepted": 9667,
+          "errors": 8,
+          "risk": 0.0008275576704251578,
+          "selective_accuracy": 0.9991724423295748
+        }
+      },
+      "frozen v2 val": {
+        "conf": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "entropy": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "knn": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 6,
+          "risk": 0.000661740377192015,
+          "selective_accuracy": 0.999338259622808
+        },
+        "v3_trust": {
+          "coverage": 0.9065186962607479,
+          "accepted": 9067,
+          "errors": 2,
+          "risk": 0.00022058012573067168,
+          "selective_accuracy": 0.9997794198742693
+        }
+      },
+      "v2 rule on reproduction ensemble (val)": {
+        "conf": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "entropy": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        },
+        "knn": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 3,
+          "risk": 0.0003743448964312453,
+          "selective_accuracy": 0.9996256551035687
+        },
+        "v3_trust": {
+          "coverage": 0.8012397520495901,
+          "accepted": 8014,
+          "errors": 0,
+          "risk": 0.0,
+          "selective_accuracy": 1.0
+        }
+      }
+    },
+    "operating_points_crcval": {
+      "V3 CRC-VAL": {
+        "conf": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 45,
+          "risk": 0.01047486033519553,
+          "selective_accuracy": 0.9895251396648045
+        },
+        "entropy": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 45,
+          "risk": 0.01047486033519553,
+          "selective_accuracy": 0.9895251396648045
+        },
+        "knn": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 116,
+          "risk": 0.027001862197392923,
+          "selective_accuracy": 0.9729981378026071
+        },
+        "v3_trust": {
+          "coverage": 0.5983286908077995,
+          "accepted": 4296,
+          "errors": 25,
+          "risk": 0.005819366852886406,
+          "selective_accuracy": 0.9941806331471136
+        }
+      },
+      "frozen v2 CRC-VAL": {
+        "conf": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 23,
+          "risk": 0.006965475469412477,
+          "selective_accuracy": 0.9930345245305875
+        },
+        "entropy": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 23,
+          "risk": 0.006965475469412477,
+          "selective_accuracy": 0.9930345245305875
+        },
+        "knn": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 28,
+          "risk": 0.008479709267110842,
+          "selective_accuracy": 0.9915202907328892
+        },
+        "v3_trust": {
+          "coverage": 0.45988857938718664,
+          "accepted": 3302,
+          "errors": 8,
+          "risk": 0.0024227740763173833,
+          "selective_accuracy": 0.9975772259236826
+        }
+      }
+    },
+    "threshold_transfer_risk0": {
+      "conf": {
+        "val_threshold": 0.9995873648962436,
+        "val_coverage": 0.9654069186162767,
+        "val_accepted": 9656,
+        "val_errors": 0,
+        "test_coverage": 0.767966573816156,
+        "test_accepted": 5514,
+        "test_errors": 122,
+        "test_risk": 0.02212549873050417
+      },
+      "entropy": {
+        "val_threshold": -0.0038470078211327043,
+        "val_coverage": 0.9655068986202759,
+        "val_accepted": 9657,
+        "val_errors": 0,
+        "test_coverage": 0.7676880222841226,
+        "test_accepted": 5512,
+        "test_errors": 122,
+        "test_risk": 0.022133526850507984
+      },
+      "knn": {
+        "val_threshold": -0.13661205768585205,
+        "val_coverage": 0.6490701859628074,
+        "val_accepted": 6492,
+        "val_errors": 0,
+        "test_coverage": 0.08676880222841225,
+        "test_accepted": 623,
+        "test_errors": 0,
+        "test_risk": 0.0
+      },
+      "v3_trust": {
+        "val_threshold": -0.678411968545915,
+        "val_coverage": 0.8341331733653269,
+        "val_accepted": 8343,
+        "val_errors": 0,
+        "test_coverage": 0.3988857938718663,
+        "test_accepted": 2864,
+        "test_errors": 6,
+        "test_risk": 0.002094972067039106
+      }
+    }
+  },
+  "per_class_crcval": {
+    "best_val_score": "mi",
+    "STR": {
+      "mi": {
+        "n": 421,
+        "errors": 178,
+        "base_error_rate": 0.42280285035629456,
+        "aurc": 0.26712474240228234,
+        "oracle_aurc": 0.10609340828579142,
+        "risk_at_coverage": {
+          "0.90": {
+            "coverage": 0.9002375296912114,
+            "accepted": 379,
+            "errors": 149,
+            "risk": 0.39313984168865435,
+            "selective_accuracy": 0.6068601583113457
+          },
+          "0.95": {
+            "coverage": 0.9501187648456056,
+            "accepted": 400,
+            "errors": 162,
+            "risk": 0.405,
+            "selective_accuracy": 0.595
+          },
+          "0.99": {
+            "coverage": 0.9904988123515439,
+            "accepted": 417,
+            "errors": 175,
+            "risk": 0.4196642685851319,
+            "selective_accuracy": 0.580335731414868
+          }
+        }
+      },
+      "conf": {
+        "n": 421,
+        "errors": 178,
+        "base_error_rate": 0.42280285035629456,
+        "aurc": 0.26096112306642893,
+        "oracle_aurc": 0.10609340828579142,
+        "risk_at_coverage": {
+          "0.90": {
+            "coverage": 0.9002375296912114,
+            "accepted": 379,
+            "errors": 143,
+            "risk": 0.37730870712401055,
+            "selective_accuracy": 0.6226912928759895
+          },
+          "0.95": {
+            "coverage": 0.9501187648456056,
+            "accepted": 400,
+            "errors": 160,
+            "risk": 0.4,
+            "selective_accuracy": 0.6
+          },
+          "0.99": {
+            "coverage": 0.9904988123515439,
+            "accepted": 417,
+            "errors": 175,
+            "risk": 0.4196642685851319,
+            "selective_accuracy": 0.580335731414868
+          }
+        }
+      }
+    },
+    "MUS": {
+      "mi": {
+        "n": 592,
+        "errors": 124,
+        "base_error_rate": 0.20945945945945946,
+        "aurc": 0.03836407730829981,
+        "oracle_aurc": 0.02382891944575977,
+        "risk_at_coverage": {
+          "0.90": {
+            "coverage": 0.9003378378378378,
+            "accepted": 533,
+            "errors": 86,
+            "risk": 0.16135084427767354,
+            "selective_accuracy": 0.8386491557223265
+          },
+          "0.95": {
+            "coverage": 0.9493243243243243,
+            "accepted": 562,
+            "errors": 104,
+            "risk": 0.18505338078291814,
+            "selective_accuracy": 0.8149466192170819
+          },
+          "0.99": {
+            "coverage": 0.9898648648648649,
+            "accepted": 586,
+            "errors": 120,
+            "risk": 0.20477815699658702,
+            "selective_accuracy": 0.795221843003413
+          }
+        }
+      },
+      "conf": {
+        "n": 592,
+        "errors": 124,
+        "base_error_rate": 0.20945945945945946,
+        "aurc": 0.039510842669256196,
+        "oracle_aurc": 0.02382891944575977,
+        "risk_at_coverage": {
+          "0.90": {
+            "coverage": 0.9003378378378378,
+            "accepted": 533,
+            "errors": 87,
+            "risk": 0.16322701688555347,
+            "selective_accuracy": 0.8367729831144466
+          },
+          "0.95": {
+            "coverage": 0.9493243243243243,
+            "accepted": 562,
+            "errors": 103,
+            "risk": 0.18327402135231316,
+            "selective_accuracy": 0.8167259786476868
+          },
+          "0.99": {
+            "coverage": 0.9898648648648649,
+            "accepted": 586,
+            "errors": 120,
+            "risk": 0.20477815699658702,
+            "selective_accuracy": 0.795221843003413
+          }
+        }
+      }
+    }
+  },
+  "headline": {
+    "best_val_aurc_score": "mi",
+    "val_ranking": [
+      "mi",
+      "entropy",
+      "conf",
+      "v3_trust",
+      "knn"
+    ],
+    "crcval_ranking": [
+      "entropy",
+      "conf",
+      "mi",
+      "v3_trust",
+      "knn"
+    ],
+    "val_errors_ens": 10,
+    "val_errors_s0": 16,
+    "crcval_errors_ens": 380,
+    "crcval_errors_s0": 611
+  }
+}

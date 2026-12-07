@@ -1,0 +1,171 @@
+{
+  "thresholds": {
+    "entropy": 0.012450769992909628,
+    "margin": 0.9972088392373036,
+    "mi": 0.0010072009172290564,
+    "knn": 0.2878849506378174,
+    "maha": 2475.4564532098666,
+    "energy": 3.0446387470809326e-05,
+    "conf": 0.5180873038952022
+  },
+  "fit_report": {
+    "target_error": 0.01,
+    "q_grid": [
+      90.0,
+      92.5,
+      95.0,
+      97.5,
+      99.0
+    ],
+    "chosen_q": 99.0,
+    "conf_thr": 0.5180873038952022,
+    "calib_review_rate": 0.03058776489404238,
+    "calib_reliable_error": 0.0,
+    "calib_errors_caught": 5,
+    "constraint_met": true
+  },
+  "val": {
+    "n": 10002,
+    "accuracy": 0.999000199960008,
+    "errors": 10,
+    "review_rate": 0.03349330133973205,
+    "errors_caught": 10,
+    "errors_caught_frac": 1.0,
+    "reliable_error": 0.0,
+    "reliable_n": 9667,
+    "category_counts": {
+      "Reliable Prediction": 9667,
+      "Uncertain Prediction": 6,
+      "OOD Detection": 199,
+      "Human Review Required": 130
+    },
+    "category_errors": {
+      "Reliable Prediction": 0,
+      "Uncertain Prediction": 0,
+      "OOD Detection": 1,
+      "Human Review Required": 9
+    }
+  },
+  "v2_rule_reproduction": {
+    "review_rate": 0.19876024795040992,
+    "errors_caught": 16,
+    "errors": 16,
+    "reliable_error": 0.0,
+    "reliable_n": 8014
+  },
+  "ablation": [
+    {
+      "variant": "v2 signals (conf+entropy+KNN)",
+      "chosen_q": 99.0,
+      "calib_review_rate": 0.017792882846861254,
+      "calib_reliable_error": 0.0,
+      "val_review_rate": 0.021495700859828035,
+      "val_errors_caught": 9,
+      "val_errors": 10,
+      "val_reliable_error": 0.00010217635639113109,
+      "val_category_counts": {
+        "Reliable Prediction": 9787,
+        "Uncertain Prediction": 100,
+        "OOD Detection": 115,
+        "Human Review Required": 0
+      }
+    },
+    {
+      "variant": "+ margin",
+      "chosen_q": 99.0,
+      "calib_review_rate": 0.018192722910835665,
+      "calib_reliable_error": 0.0,
+      "val_review_rate": 0.021695660867826434,
+      "val_errors_caught": 9,
+      "val_errors": 10,
+      "val_reliable_error": 0.00010219724067450178,
+      "val_category_counts": {
+        "Reliable Prediction": 9785,
+        "Uncertain Prediction": 3,
+        "OOD Detection": 86,
+        "Human Review Required": 128
+      }
+    },
+    {
+      "variant": "+ Mahalanobis",
+      "chosen_q": 99.0,
+      "calib_review_rate": 0.02459016393442623,
+      "calib_reliable_error": 0.0,
+      "val_review_rate": 0.02669466106778644,
+      "val_errors_caught": 9,
+      "val_errors": 10,
+      "val_reliable_error": 0.00010272213662044171,
+      "val_category_counts": {
+        "Reliable Prediction": 9735,
+        "Uncertain Prediction": 3,
+        "OOD Detection": 136,
+        "Human Review Required": 128
+      }
+    },
+    {
+      "variant": "+ energy",
+      "chosen_q": 99.0,
+      "calib_review_rate": 0.03058776489404238,
+      "calib_reliable_error": 0.0,
+      "val_review_rate": 0.03309338132373525,
+      "val_errors_caught": 10,
+      "val_errors": 10,
+      "val_reliable_error": 0.0,
+      "val_category_counts": {
+        "Reliable Prediction": 9671,
+        "Uncertain Prediction": 3,
+        "OOD Detection": 200,
+        "Human Review Required": 128
+      }
+    },
+    {
+      "variant": "full V3 (+ ensemble MI)",
+      "chosen_q": 99.0,
+      "calib_review_rate": 0.03058776489404238,
+      "calib_reliable_error": 0.0,
+      "val_review_rate": 0.03349330133973205,
+      "val_errors_caught": 10,
+      "val_errors": 10,
+      "val_reliable_error": 0.0,
+      "val_category_counts": {
+        "Reliable Prediction": 9667,
+        "Uncertain Prediction": 6,
+        "OOD Detection": 199,
+        "Human Review Required": 130
+      }
+    }
+  ],
+  "v2_frozen": {
+    "val_acc": 0.9988,
+    "val_errors": 12,
+    "val_review_rate": 0.0935,
+    "crcval_acc": 0.9447,
+    "crcval_macro_f1": 0.924,
+    "crcval_review_rate": 0.5401,
+    "crcval_errors_caught_frac": 1.0,
+    "crcval_reliable_error": 0.0
+  },
+  "engine_smoke_test": {
+    "seconds_per_report": 0.6572069327036539,
+    "statuses": [
+      "Reliable Prediction",
+      "Reliable Prediction",
+      "Reliable Prediction"
+    ],
+    "example_report": {
+      "predicted_class": "ADI",
+      "calibrated_confidence": 0.999999993946256,
+      "entropy": 1.3312237449874316e-07,
+      "margin": 0.9999999928712843,
+      "mutual_information": 1.9297619058278315e-12,
+      "knn_ood": 0.10722041130065918,
+      "mahalanobis": 900.0982139756443,
+      "energy": -6.0537441403643165e-09,
+      "status": "Reliable Prediction",
+      "human_review": false,
+      "notes": [],
+      "image_id": "ADI-AAHTSYCW",
+      "model_id": "pathotrust-v3-reproduction"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "frozen_thresholds": {
+    "entropy": 0.012450769992909628,
+    "margin": 0.9972088392373036,
+    "mi": 0.0010072009172290564,
+    "knn": 0.2878849506378174,
+    "maha": 2475.4564532098666,
+    "energy": 3.0446387470809326e-05,
+    "conf": 0.5180873038952022
+  },
+  "v3": {
+    "n": 7180,
+    "accuracy": 0.947075208913649,
+    "errors": 380,
+    "review_rate": 0.40167130919220057,
+    "errors_caught": 380,
+    "errors_caught_frac": 1.0,
+    "reliable_error": 0.0,
+    "reliable_n": 4296,
+    "category_counts": {
+      "Reliable Prediction": 4296,
+      "Uncertain Prediction": 9,
+      "OOD Detection": 1913,
+      "Human Review Required": 962
+    },
+    "category_errors": {
+      "Reliable Prediction": 0,
+      "Uncertain Prediction": 1,
+      "OOD Detection": 46,
+      "Human Review Required": 333
+    }
+  },
+  "v2_rule_reproduction": {
+    "review_rate": 0.6814763231197771,
+    "errors_caught": 611,
+    "errors": 611,
+    "reliable_error": 0.0
+  },
+  "note": "FROZEN evaluation for reporting only. Thresholds were fitted on CALIB and the operating point chosen on VAL; no selection or tuning used CRC-VAL."
+}

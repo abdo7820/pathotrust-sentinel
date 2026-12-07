@@ -1,0 +1,546 @@
+{
+  "seed": 0,
+  "val_optimism_caveat": "Val metrics are optimistic: #1 found no material leakage but slide-level disjointness cannot be proven (100K tiles from 86 slides, image-level split). Only CRC-VAL is a clean estimate.",
+  "crcval_role": "shifted evaluation distribution ONLY; no threshold fitted on it.",
+  "per_dim_shift": {
+    "val": {
+      "mean_abs_shift": 0.007662903541718606,
+      "max_abs_shift": 0.03408071716895963,
+      "frac_gt_0p5": 0.0,
+      "frac_gt_1p0": 0.0,
+      "std_ratio_median": 0.9992767703432839,
+      "std_ratio_iqr": [
+        0.9945949218819229,
+        1.0044614514922807
+      ]
+    },
+    "crcval": {
+      "mean_abs_shift": 0.22539229255278298,
+      "max_abs_shift": 0.9868964357554939,
+      "frac_gt_0p5": 0.080078125,
+      "frac_gt_1p0": 0.0,
+      "std_ratio_median": 0.9227129280069133,
+      "std_ratio_iqr": [
+        0.8471901500579524,
+        0.9997163256703763
+      ]
+    }
+  },
+  "frechet": {
+    "train_vs_val": 0.42637041951147603,
+    "train_vs_crcval": 31.508554311331977,
+    "train_half_vs_train_half_control": 0.7435896754769018,
+    "train_vs_calib": 0.4150817239953999
+  },
+  "mmd": {
+    "train_vs_val": {
+      "mmd2": 0.00031905995450487445,
+      "mmd": 0.017862249424551054,
+      "gamma": 0.003906922414898872,
+      "n": 2000
+    },
+    "train_vs_crcval": {
+      "mmd2": 0.03295569199835757,
+      "mmd": 0.18153702652174727,
+      "gamma": 0.004174810368567705,
+      "n": 2000
+    },
+    "train_half_vs_train_half_control": {
+      "mmd2": 0.00036850387944875607,
+      "mmd": 0.019196454866687133,
+      "gamma": 0.003910918720066547,
+      "n": 2000
+    },
+    "train_vs_crcval_n5000_check": {
+      "mmd2": 0.031649012742918536,
+      "mmd": 0.17790169404173345,
+      "gamma": 0.004122655838727951,
+      "n": 5000
+    }
+  },
+  "per_class_drift": {
+    "val": {
+      "ADI": {
+        "cos_dist": 0.000298320738963187,
+        "std_euclid_per_dim": 0.021926513700498685,
+        "n_ref": 8325,
+        "n_test": 1041
+      },
+      "BACK": {
+        "cos_dist": 0.0004948836357868691,
+        "std_euclid_per_dim": 0.025932946708451234,
+        "n_ref": 8452,
+        "n_test": 1057
+      },
+      "DEB": {
+        "cos_dist": 0.0006064893834480944,
+        "std_euclid_per_dim": 0.024143766512448952,
+        "n_ref": 9209,
+        "n_test": 1151
+      },
+      "LYM": {
+        "cos_dist": 0.0006783725274164265,
+        "std_euclid_per_dim": 0.03338816662608565,
+        "n_ref": 9245,
+        "n_test": 1156
+      },
+      "MUC": {
+        "cos_dist": 0.0007984293323166636,
+        "std_euclid_per_dim": 0.031890084902254666,
+        "n_ref": 7116,
+        "n_test": 890
+      },
+      "MUS": {
+        "cos_dist": 0.0004145872892036273,
+        "std_euclid_per_dim": 0.022069537217558385,
+        "n_ref": 10828,
+        "n_test": 1354
+      },
+      "NORM": {
+        "cos_dist": 0.000572939515497084,
+        "std_euclid_per_dim": 0.02701543459098689,
+        "n_ref": 7010,
+        "n_test": 876
+      },
+      "STR": {
+        "cos_dist": 0.0022309344660941255,
+        "std_euclid_per_dim": 0.03816895849021889,
+        "n_ref": 8356,
+        "n_test": 1045
+      },
+      "TUM": {
+        "cos_dist": 0.0004837726578265089,
+        "std_euclid_per_dim": 0.025809982298375826,
+        "n_ref": 11453,
+        "n_test": 1432
+      }
+    },
+    "crcval": {
+      "ADI": {
+        "cos_dist": 0.16075633141021217,
+        "std_euclid_per_dim": 0.4957595549134648,
+        "n_ref": 8325,
+        "n_test": 1338
+      },
+      "BACK": {
+        "cos_dist": 0.06759485409030219,
+        "std_euclid_per_dim": 0.35010426686351537,
+        "n_ref": 8452,
+        "n_test": 847
+      },
+      "DEB": {
+        "cos_dist": 0.30718639300697903,
+        "std_euclid_per_dim": 0.5595325474627298,
+        "n_ref": 9209,
+        "n_test": 339
+      },
+      "LYM": {
+        "cos_dist": 0.2920421327072734,
+        "std_euclid_per_dim": 0.6537609780212814,
+        "n_ref": 9245,
+        "n_test": 634
+      },
+      "MUC": {
+        "cos_dist": 0.21394691027727386,
+        "std_euclid_per_dim": 0.5651934468699433,
+        "n_ref": 7116,
+        "n_test": 1035
+      },
+      "MUS": {
+        "cos_dist": 0.11090031028483205,
+        "std_euclid_per_dim": 0.3382122943881829,
+        "n_ref": 10828,
+        "n_test": 592
+      },
+      "NORM": {
+        "cos_dist": 0.17062714458332684,
+        "std_euclid_per_dim": 0.5127647556095741,
+        "n_ref": 7010,
+        "n_test": 741
+      },
+      "STR": {
+        "cos_dist": 0.2718217802165718,
+        "std_euclid_per_dim": 0.4597586250724818,
+        "n_ref": 8356,
+        "n_test": 421
+      },
+      "TUM": {
+        "cos_dist": 0.15156795888862484,
+        "std_euclid_per_dim": 0.45532024730825943,
+        "n_ref": 11453,
+        "n_test": 1233
+      }
+    }
+  },
+  "knn_density": {
+    "val": {
+      "mean": 0.15401033062239786,
+      "median": 0.14075741171836853,
+      "p95": 0.284219804406166
+    },
+    "calib": {
+      "mean": 0.15389294656621413,
+      "median": 0.1396898627281189,
+      "p95": 0.2846397757530213
+    },
+    "crcval": {
+      "mean": 0.27330209471721173,
+      "median": 0.25021645426750183,
+      "p95": 0.4898962259292596
+    }
+  },
+  "score_distribution_shift": {
+    "knn": {
+      "val_vs_crcval": {
+        "ks_stat": 0.5955508619724522,
+        "ks_p": 0.0,
+        "wasserstein": 0.12925636720827238,
+        "wasserstein_over_iqr": 1.751107576808927,
+        "median_ref": 0.11334243416786194,
+        "median_test": 0.22933894395828247,
+        "median_shift": 0.11599650979042053
+      },
+      "val_vs_calib_control": {
+        "ks_stat": 0.012148949658289054,
+        "ks_p": 0.44802842104218177,
+        "wasserstein": 0.0010604346366201221,
+        "wasserstein_over_iqr": 0.014366295193056251,
+        "median_ref": 0.11334243416786194,
+        "median_test": 0.11348658800125122,
+        "median_shift": 0.00014415383338928223
+      }
+    },
+    "maha": {
+      "val_vs_crcval": {
+        "ks_stat": 0.4005445986011711,
+        "ks_p": 0.0,
+        "wasserstein": 680.8153749683579,
+        "wasserstein_over_iqr": 1.1530183821016171,
+        "median_ref": 954.6129093550746,
+        "median_test": 1443.7314200545718,
+        "median_shift": 489.11851069949716
+      },
+      "val_vs_calib_control": {
+        "ks_stat": 0.007354026995480573,
+        "ks_p": 0.9477930658496463,
+        "wasserstein": 4.770386411331088,
+        "wasserstein_over_iqr": 0.008079052595203433,
+        "median_ref": 954.6129093550746,
+        "median_test": 958.4451514175068,
+        "median_shift": 3.832242062432215
+      }
+    },
+    "energy": {
+      "val_vs_crcval": {
+        "ks_stat": 0.2228840304362525,
+        "ks_p": 6.8573407870856e-183,
+        "wasserstein": 0.03726125667984176,
+        "wasserstein_over_iqr": 34038.235967753186,
+        "median_ref": -1.8747042711465172e-07,
+        "median_test": -3.4791387197087436e-07,
+        "median_shift": -1.6044344485622264e-07
+      },
+      "val_vs_calib_control": {
+        "ks_stat": 0.010453107299371878,
+        "ks_p": 0.6413852238227932,
+        "wasserstein": 0.00036919780536205757,
+        "wasserstein_over_iqr": 337.2629679580549,
+        "median_ref": -1.8747042711465172e-07,
+        "median_test": -1.8802750672557465e-07,
+        "median_shift": -5.570796109229284e-10
+      }
+    },
+    "entropy": {
+      "val_vs_crcval": {
+        "ks_stat": 0.3645775301764159,
+        "ks_p": 0.0,
+        "wasserstein": 0.040780086034098925,
+        "wasserstein_over_iqr": 1475.0012952302616,
+        "median_ref": 4.460989310943637e-06,
+        "median_test": 5.977579590224304e-05,
+        "median_shift": 5.53148065912994e-05
+      },
+      "val_vs_calib_control": {
+        "ks_stat": 0.01186937742399552,
+        "ks_p": 0.4779809761202083,
+        "wasserstein": 0.0006704400582324637,
+        "wasserstein_over_iqr": 24.24957989152478,
+        "median_ref": 4.460989310943637e-06,
+        "median_test": 4.385677909670867e-06,
+        "median_shift": -7.531140127277013e-08
+      }
+    },
+    "mi": {
+      "val_vs_crcval": {
+        "ks_stat": 0.4070322704261376,
+        "ks_p": 0.0,
+        "wasserstein": 0.024999137598667138,
+        "wasserstein_over_iqr": 70165.10513877054,
+        "median_ref": 1.0837048591838538e-08,
+        "median_test": 1.592770786373876e-06,
+        "median_shift": 1.5819337377820375e-06
+      },
+      "val_vs_calib_control": {
+        "ks_stat": 0.010416569225139338,
+        "ks_p": 0.6457430167381557,
+        "wasserstein": 0.00037778914507384206,
+        "wasserstein_over_iqr": 1060.3411809616046,
+        "median_ref": 1.0837048591838538e-08,
+        "median_test": 1.0374812120517163e-08,
+        "median_shift": -4.622364713213756e-10
+      }
+    }
+  },
+  "detection": {
+    "knn": {
+      "auroc": 0.8858297490919643,
+      "fpr95": 0.4348130373925215,
+      "far_at_val95": 0.498050139275766,
+      "thr_val95": 0.22978840470314024
+    },
+    "maha": {
+      "auroc": 0.7794393906733975,
+      "fpr95": 0.5815836832633473,
+      "far_at_val95": 0.26852367688022283,
+      "thr_val95": 1906.765471164723
+    },
+    "energy": {
+      "auroc": 0.4827700615865685,
+      "fpr95": 0.9876024795040992,
+      "far_at_val95": 0.2532033426183844,
+      "thr_val95": -8.103422206997479e-09
+    },
+    "entropy": {
+      "auroc": 0.744954268199285,
+      "fpr95": 0.73625274945011,
+      "far_at_val95": 0.2434540389972145,
+      "thr_val95": 0.0009374324449128191
+    },
+    "mi": {
+      "auroc": 0.7620205972733031,
+      "fpr95": 0.8348330333933214,
+      "far_at_val95": 0.30153203342618384,
+      "thr_val95": 2.4559140729252043e-05
+    },
+    "conf": {
+      "auroc": 0.745151429324163,
+      "fpr95": 0.7344531093781244,
+      "far_at_val95": 0.24331476323119777,
+      "thr_val95": -0.999913714455691
+    },
+    "margin": {
+      "auroc": 0.7458462625023742,
+      "fpr95": 0.73375324935013,
+      "far_at_val95": 0.24526462395543175,
+      "thr_val95": -0.9998497200007055
+    },
+    "knn_density_new": {
+      "auroc": 0.840149421369208,
+      "fpr95": 0.5127974405118976,
+      "far_at_val95": 0.38217270194986075,
+      "thr_val95": 0.284219804406166
+    },
+    "combined_rank_knn_maha_energy": {
+      "auroc": 0.8067779410691678,
+      "fpr95": 0.585882823435313,
+      "far_at_val95": 0.299025069637883,
+      "thr_val95": 0.7907020525123281
+    }
+  },
+  "loco": {
+    "MUC": {
+      "knn": {
+        "auroc": 0.9482020332864287,
+        "fpr95": 0.1196760647870426,
+        "far_at_val95": 0.5431422147273749,
+        "thr_val95": 0.5067090481519695
+      },
+      "maha": {
+        "auroc": 0.9450432988163467,
+        "fpr95": 0.14397120575884823,
+        "far_at_val95": 0.5459527824620574,
+        "thr_val95": 2884.1409804019954
+      },
+      "n_fit": 72878,
+      "n_held": 7116,
+      "n_indist": 10002
+    },
+    "STR": {
+      "knn": {
+        "auroc": 0.9361423909569452,
+        "fpr95": 0.14307138572285544,
+        "far_at_val95": 0.4651747247486836,
+        "thr_val95": 0.45911303162574724
+      },
+      "maha": {
+        "auroc": 0.9272395401245266,
+        "fpr95": 0.1998600279944011,
+        "far_at_val95": 0.4401627573001436,
+        "thr_val95": 2840.6147731289725
+      },
+      "n_fit": 71638,
+      "n_held": 8356,
+      "n_indist": 10002
+    }
+  },
+  "synthetic_proxy": {
+    "label": "SYNTHETIC EMBEDDING-LEVEL PROXY ONLY -- not image corruption; see image_corruption.py (BLOCKED).",
+    "val_subsample": "random 2000 of val, seed 0 (NOT the first 2000 rows: shard order is class-grouped)",
+    "note": "First run used X_val[:2000] = ADI+BACK only; this section was recomputed with a random subsample + clean control.",
+    "clean_control": {
+      "frechet_vs_train": 3.822020835770774,
+      "mmd_vs_train": 0.017025422851922406,
+      "mean_knn_density": 0.15545925509929656,
+      "mean_maha": 1038.0637672136534
+    },
+    "configs": [
+      {
+        "kind": "gaussian_noise",
+        "strength": 0.1,
+        "frechet_vs_train": 3.930184177003621,
+        "mmd_vs_train": 0.017213541720108264,
+        "mean_knn_density": 0.15880699583888053,
+        "mean_maha": 1160.6589391351972,
+        "auroc_knn_density": 0.516141875,
+        "auroc_maha": 0.590653
+      },
+      {
+        "kind": "gaussian_noise",
+        "strength": 0.25,
+        "frechet_vs_train": 4.790122532682301,
+        "mmd_vs_train": 0.02071189052844422,
+        "mean_knn_density": 0.17568045336008073,
+        "mean_maha": 1804.5388966821251,
+        "auroc_knn_density": 0.59499,
+        "auroc_maha": 0.8971297500000001
+      },
+      {
+        "kind": "gaussian_noise",
+        "strength": 0.5,
+        "frechet_vs_train": 9.448990786781412,
+        "mmd_vs_train": 0.04543912865405098,
+        "mean_knn_density": 0.22843690273165704,
+        "mean_maha": 4104.304724068047,
+        "auroc_knn_density": 0.794516875,
+        "auroc_maha": 0.9999337500000001
+      },
+      {
+        "kind": "norm_scale",
+        "strength": 0.5,
+        "frechet_vs_train": 21.017427283959268,
+        "mmd_vs_train": 0.2881958820360839,
+        "mean_knn_density": 0.15545925509929656,
+        "mean_maha": 437.18722697192203,
+        "auroc_knn_density": 0.5,
+        "auroc_maha": 0.042581499999999994
+      },
+      {
+        "kind": "norm_scale",
+        "strength": 2.0,
+        "frechet_vs_train": 83.90449380487811,
+        "mmd_vs_train": 0.2858391697442203,
+        "mean_knn_density": 0.15545925509929656,
+        "mean_maha": 4864.960017244341,
+        "auroc_knn_density": 0.5,
+        "auroc_maha": 0.9990217499999999
+      },
+      {
+        "kind": "mean_shift",
+        "strength": 0.5,
+        "frechet_vs_train": 3.841626167203189,
+        "mmd_vs_train": 0.019204259433571756,
+        "mean_knn_density": 0.15550065612792968,
+        "mean_maha": 1041.2643182713064,
+        "auroc_knn_density": 0.50027875,
+        "auroc_maha": 0.5025885
+      },
+      {
+        "kind": "mean_shift",
+        "strength": 1.0,
+        "frechet_vs_train": 3.892439356348534,
+        "mmd_vs_train": 0.02451136266755583,
+        "mean_knn_density": 0.15571504738926886,
+        "mean_maha": 1050.6543984981156,
+        "auroc_knn_density": 0.50138425,
+        "auroc_maha": 0.5096937500000001
+      },
+      {
+        "kind": "dim_dropout",
+        "strength": 0.1,
+        "frechet_vs_train": 10.731315969341873,
+        "mmd_vs_train": 0.10462915140102354,
+        "mean_knn_density": 0.19789731007814407,
+        "mean_maha": 2238.1807562121257,
+        "auroc_knn_density": 0.69252625,
+        "auroc_maha": 0.96418525
+      },
+      {
+        "kind": "dim_dropout",
+        "strength": 0.25,
+        "frechet_vs_train": 19.953239523435762,
+        "mmd_vs_train": 0.15492899205668118,
+        "mean_knn_density": 0.2567362263202667,
+        "mean_maha": 3458.1384787951756,
+        "auroc_knn_density": 0.869884375,
+        "auroc_maha": 0.998596
+      }
+    ]
+  },
+  "monitoring": {
+    "batch_size": 256,
+    "sample_thr_95_calib": {
+      "knn_density": 0.2846397757530213,
+      "maha": 1872.9440057771635
+    },
+    "batch_thr_99_null": {
+      "mean_knn_density": 0.16484772581607104,
+      "mean_maha": 1107.117420068735,
+      "mmd": 0.06242440465014453,
+      "diag_frechet": 0.5915531204674124,
+      "frac_flagged": 0.11332031249999996
+    },
+    "alert_rule": "alert if >=2 batch metrics exceed their 99th-pct calib-batch null, OR frac_flagged >= 0.20 (2x the ~9.75% no-shift union expectation)",
+    "val_batch_alert_rate": 0.02564102564102564,
+    "n_val_batches": 39,
+    "crcval_batch_alert_rate": 1.0,
+    "n_crcval_batches": 28,
+    "per_sample_flagged": {
+      "val": 0.06938612277544491,
+      "crcval": 0.38899721448467967
+    },
+    "synthetic_proxy_batch_alert_rate_gaussian_noise_0.5": 1.0,
+    "synthetic_proxy_batch_alert_rate_norm_scale_2.0": 1.0
+  },
+  "image_corruption": {
+    "status": "BLOCKED",
+    "reason": "No raw histology images are reachable: local workspace holds only embeddings + manifest.csv, and Drive holds the raw dataset only as split archive parts (NCT-CRC-HE-100K.part08...), not extracted images. Downloading/extracting the ~15 GB dataset is out of scope.",
+    "needed": "Extracted raw tiles locally (or a representative sample, e.g. 2,000 val tiles), plus a phikon2 embedding extractor, to re-embed corrupted tiles and score them with drift.py.",
+    "pipeline_ready": true,
+    "corruptions": {
+      "brightness": [
+        0.7,
+        1.3
+      ],
+      "contrast": [
+        0.7,
+        1.3
+      ],
+      "saturation": [
+        0.5,
+        1.5
+      ],
+      "gaussian_noise": [
+        10.0,
+        25.0
+      ],
+      "gaussian_blur": [
+        1.0,
+        2.0
+      ],
+      "jpeg": [
+        75,
+        30
+      ]
+    }
+  }
+}

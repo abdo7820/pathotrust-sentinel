@@ -1,0 +1,55 @@
+{
+ "n_rows": 107180,
+ "columns": [
+  "image_id",
+  "class",
+  "path",
+  "split",
+  "patient_id",
+  "valid",
+  "h",
+  "w",
+  "c",
+  "md5",
+  "error"
+ ],
+ "patient_id_unique_values": [
+  "unknown"
+ ],
+ "n_samples_without_patient_id": 107180,
+ "n_unique_patients_recoverable": 0,
+ "n_unique_slides_recoverable": 0,
+ "path_directories": [
+  "data/raw/CRC_VAL_HE_7K/ADI",
+  "data/raw/CRC_VAL_HE_7K/BACK",
+  "data/raw/CRC_VAL_HE_7K/DEB",
+  "data/raw/CRC_VAL_HE_7K/LYM",
+  "data/raw/CRC_VAL_HE_7K/MUC",
+  "data/raw/CRC_VAL_HE_7K/MUS",
+  "data/raw/CRC_VAL_HE_7K/NORM",
+  "data/raw/CRC_VAL_HE_7K/STR",
+  "data/raw/CRC_VAL_HE_7K/TUM",
+  "data/raw/NCT_CRC_HE_100K/ADI",
+  "data/raw/NCT_CRC_HE_100K/BACK",
+  "data/raw/NCT_CRC_HE_100K/DEB",
+  "data/raw/NCT_CRC_HE_100K/LYM",
+  "data/raw/NCT_CRC_HE_100K/MUC",
+  "data/raw/NCT_CRC_HE_100K/MUS",
+  "data/raw/NCT_CRC_HE_100K/NORM",
+  "data/raw/NCT_CRC_HE_100K/STR",
+  "data/raw/NCT_CRC_HE_100K/TUM"
+ ],
+ "path_contains_slide_info": false,
+ "crcval_ids_match_TCGA_tag_pattern": true,
+ "suffix_shared_between_100k_and_crcval": 0,
+ "suffix_in_more_than_one_class": 0,
+ "per_split_cluster_ids_available": {
+  "train": false,
+  "val": false,
+  "calib": false,
+  "crcval": false
+ },
+ "patient_level_bootstrap_possible": false,
+ "slide_level_bootstrap_possible": false,
+ "verdict": "No patient or slide identifiers exist in the manifest, filenames, or paths. patient_id is 'unknown' for all 107,180 rows; the CRC-VAL 'TCGA' token is a source tag, not a barcode; the 8-character suffixes are unique random-looking strings with no shared values between datasets or classes. Patient/slide-level resampling is NOT possible. All intervals in this audit are image-level (tile-level) and exploratory."
+}

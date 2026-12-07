@@ -1,0 +1,23 @@
+# PathoTrust v3 — API + dashboard
+# Usage (from the repo root, Docker Desktop running):
+#   docker compose up --build
+#   API:       http://localhost:8000/docs
+#   Dashboard: http://localhost:8501
+# Stop: docker compose down
+#
+# Both services run from the same image. Each loads the v3 models
+# in-process (about 400 MB RAM each), so give Docker Desktop at
+# least 2 GB of memory.
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    command: uvicorn production.app:create_app --factory --host 0.0.0.0 --port 8000
+
+  dashboard:
+    build: .
+    ports:
+      - "8501:8501"
+    command: streamlit run production/dashboard.py --server.port 8501 --server.address 0.0.0.0

@@ -1,0 +1,456 @@
+{
+  "config": {
+    "block": 2048,
+    "date": "2026-12-07 17:05 UTC",
+    "embedding_source": "data/embeddings/phikon2 (phikon2, 49 train + 4 crcval shards, Drive PathoTrust/embeddings_phikon2)",
+    "manifest_drive_id": "1KENr6hB_tefqfqXDMm8358NqotBVwjYS",
+    "manifest_path": "data/manifest.csv",
+    "seed": 0,
+    "threshold": 0.98,
+    "threshold_ladder": [
+      0.99,
+      0.995,
+      0.999,
+      0.9999
+    ],
+    "versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "python": "3.12.3",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "torch": "2.15.0+cpu"
+    }
+  },
+  "identifiers": {
+    "all_crcval_have_tcga_tag": true,
+    "any_nct100k_has_tcga_tag": false,
+    "crcval": {
+      "alphabet": [
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "K",
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "V",
+        "W",
+        "Y"
+      ],
+      "alphabet_is_20_letter": true,
+      "max_multiplicity": 1,
+      "n": 7180,
+      "n_duplicated_suffixes": 0,
+      "n_unique": 7180,
+      "suffix_lengths": {
+        "8": 7180
+      }
+    },
+    "cross_dataset_suffix_overlap": 0,
+    "n_crcval": 7180,
+    "n_nct100k": 100000,
+    "n_total": 107180,
+    "nct100k": {
+      "alphabet": [
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "K",
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "V",
+        "W",
+        "Y"
+      ],
+      "alphabet_is_20_letter": true,
+      "max_multiplicity": 1,
+      "n": 100000,
+      "n_duplicated_suffixes": 0,
+      "n_unique": 100000,
+      "suffix_lengths": {
+        "8": 100000
+      }
+    },
+    "slide_key_recoverable": false,
+    "suffixes_in_multiple_classes": 0
+  },
+  "manifest": {
+    "class_balance": {
+      "calib": {
+        "counts": {
+          "ADI": 1041,
+          "BACK": 1057,
+          "DEB": 1152,
+          "LYM": 1156,
+          "MUC": 890,
+          "MUS": 1354,
+          "NORM": 877,
+          "STR": 1045,
+          "TUM": 1432
+        },
+        "n": 10004,
+        "proportions": {
+          "ADI": 0.1041,
+          "BACK": 0.1057,
+          "DEB": 0.1152,
+          "LYM": 0.1156,
+          "MUC": 0.089,
+          "MUS": 0.1353,
+          "NORM": 0.0877,
+          "STR": 0.1045,
+          "TUM": 0.1431
+        }
+      },
+      "crcval": {
+        "counts": {
+          "ADI": 1338,
+          "BACK": 847,
+          "DEB": 339,
+          "LYM": 634,
+          "MUC": 1035,
+          "MUS": 592,
+          "NORM": 741,
+          "STR": 421,
+          "TUM": 1233
+        },
+        "n": 7180,
+        "proportions": {
+          "ADI": 0.1864,
+          "BACK": 0.118,
+          "DEB": 0.0472,
+          "LYM": 0.0883,
+          "MUC": 0.1442,
+          "MUS": 0.0825,
+          "NORM": 0.1032,
+          "STR": 0.0586,
+          "TUM": 0.1717
+        }
+      },
+      "train": {
+        "counts": {
+          "ADI": 8325,
+          "BACK": 8452,
+          "DEB": 9209,
+          "LYM": 9245,
+          "MUC": 7116,
+          "MUS": 10828,
+          "NORM": 7010,
+          "STR": 8356,
+          "TUM": 11453
+        },
+        "n": 79994,
+        "proportions": {
+          "ADI": 0.1041,
+          "BACK": 0.1057,
+          "DEB": 0.1151,
+          "LYM": 0.1156,
+          "MUC": 0.089,
+          "MUS": 0.1354,
+          "NORM": 0.0876,
+          "STR": 0.1045,
+          "TUM": 0.1432
+        }
+      },
+      "val": {
+        "counts": {
+          "ADI": 1041,
+          "BACK": 1057,
+          "DEB": 1151,
+          "LYM": 1156,
+          "MUC": 890,
+          "MUS": 1354,
+          "NORM": 876,
+          "STR": 1045,
+          "TUM": 1432
+        },
+        "n": 10002,
+        "proportions": {
+          "ADI": 0.1041,
+          "BACK": 0.1057,
+          "DEB": 0.1151,
+          "LYM": 0.1156,
+          "MUC": 0.089,
+          "MUS": 0.1354,
+          "NORM": 0.0876,
+          "STR": 0.1045,
+          "TUM": 0.1432
+        }
+      }
+    },
+    "image_id": {
+      "n_duplicated_image_ids": 0,
+      "n_rows": 107180,
+      "n_unique_image_ids": 107180,
+      "pass": true
+    },
+    "md5": {
+      "n_duplicate_files": 0,
+      "n_unique_md5": 107180,
+      "n_with_md5": 107180,
+      "pass": true
+    },
+    "patient_id": {
+      "any_real_patient_id": false,
+      "distinct_values": {
+        "unknown": 107180
+      },
+      "n_unknown": 107180
+    },
+    "split_disjoint": {
+      "n_image_ids_in_multiple_splits": 0,
+      "pass": true,
+      "split_counts": {
+        "calib": 10004,
+        "crcval": 7180,
+        "train": 79994,
+        "val": 10002
+      }
+    }
+  },
+  "near_duplicates": {
+    "all_finite": true,
+    "by_split": {
+      "images_involved": {
+        "calib x train": 17,
+        "crcval x crcval": 2,
+        "train x train": 93,
+        "train x val": 20,
+        "val x val": 4
+      },
+      "n_cross_split_pairs": 20,
+      "n_within_split_pairs": 57,
+      "pair_counts": {
+        "calib x train": 9,
+        "crcval x crcval": 1,
+        "train x train": 54,
+        "train x val": 11,
+        "val x val": 2
+      }
+    },
+    "coverage": {
+      "n_extra": 0,
+      "n_loaded": 107180,
+      "n_manifest": 107180,
+      "n_missing": 0
+    },
+    "embedding_dim": 1024,
+    "max_sim": {
+      "frac_gt_0.99": 0.0,
+      "frac_gt_0.999": 0.0,
+      "mean": 0.9143,
+      "n": 107180,
+      "n_gt_0.99": 0,
+      "n_gt_0.999": 0,
+      "percentiles": {
+        "p100": 0.9867,
+        "p50": 0.9219,
+        "p90": 0.9561,
+        "p95": 0.9623,
+        "p99": 0.9717,
+        "p99.9": 0.9806
+      }
+    },
+    "n_embeddings": 107180,
+    "n_pairs_gt_threshold": 77,
+    "provenance": {
+      "crcval": {
+        "model_id": [
+          "phikon2"
+        ],
+        "n_images": 7180,
+        "n_shards": 4,
+        "prep_version": [
+          "v1"
+        ]
+      },
+      "train": {
+        "model_id": [
+          "phikon2"
+        ],
+        "n_images": 100000,
+        "n_shards": 49,
+        "prep_version": [
+          "v1"
+        ]
+      }
+    },
+    "threshold_counts": {
+      "> 0.99": 0,
+      "> 0.995": 0,
+      "> 0.999": 0,
+      "> 0.9999": 0
+    },
+    "top_pairs": [
+      {
+        "cosine": 0.986663,
+        "image_id_a": "DEB-MFACKAFR",
+        "image_id_b": "DEB-PNKWWETR",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.986569,
+        "image_id_a": "DEB-MQPTQRIS",
+        "image_id_b": "DEB-SNLIRSAH",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.985559,
+        "image_id_a": "MUC-CFYAGGQG",
+        "image_id_b": "MUC-QQKKTHMH",
+        "split_a": "train",
+        "split_b": "calib"
+      },
+      {
+        "cosine": 0.984896,
+        "image_id_a": "MUC-HFNEDDFE",
+        "image_id_b": "MUC-TKGWWIVF",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.984874,
+        "image_id_a": "MUC-QQKKTHMH",
+        "image_id_b": "MUC-YDCADSSW",
+        "split_a": "calib",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.984549,
+        "image_id_a": "MUC-CFYAGGQG",
+        "image_id_b": "MUC-KGTFLFGA",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.984448,
+        "image_id_a": "MUC-GNFEVWFA",
+        "image_id_b": "MUC-KWTQIQTC",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.984003,
+        "image_id_a": "MUC-QDQTTIVQ",
+        "image_id_b": "MUC-SESCVGSK",
+        "split_a": "train",
+        "split_b": "val"
+      },
+      {
+        "cosine": 0.98394,
+        "image_id_a": "MUC-AAIDLQIA",
+        "image_id_b": "MUC-QDQTTIVQ",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983865,
+        "image_id_a": "DEB-CTERLASL",
+        "image_id_b": "DEB-HHNGAFID",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983829,
+        "image_id_a": "MUC-VFYYWRMK",
+        "image_id_b": "MUC-VWCYDTYY",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983819,
+        "image_id_a": "MUC-CPYCMQEN",
+        "image_id_b": "MUC-FRKMTCAA",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983732,
+        "image_id_a": "MUC-RPATVNHT",
+        "image_id_b": "MUC-WWQIDCLA",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983717,
+        "image_id_a": "MUC-AGNMHSLF",
+        "image_id_b": "MUC-TWCFSATP",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983619,
+        "image_id_a": "MUC-KVVHFIDH",
+        "image_id_b": "MUC-QKHPMWAG",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983559,
+        "image_id_a": "DEB-GETGLCYA",
+        "image_id_b": "DEB-PNDWCIIR",
+        "split_a": "calib",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983535,
+        "image_id_a": "MUC-GHGANYTI",
+        "image_id_b": "MUC-KKSGYMPF",
+        "split_a": "val",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983275,
+        "image_id_a": "MUC-HNFGRGQW",
+        "image_id_b": "MUC-TKGWWIVF",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.983176,
+        "image_id_a": "MUC-IVWMYTPH",
+        "image_id_b": "MUC-NGINDTCD",
+        "split_a": "train",
+        "split_b": "train"
+      },
+      {
+        "cosine": 0.982934,
+        "image_id_a": "MUC-CWYVDFCC",
+        "image_id_b": "MUC-QMMHDDLI",
+        "split_a": "train",
+        "split_b": "train"
+      }
+    ]
+  },
+  "verdict": {
+    "cross_split_pairs": 20,
+    "exact_duplicate_files_md5": 0,
+    "leakage": "leakage_detected",
+    "note": "Sensitivity run at threshold 0.98 (below the 0.99 near-duplicate criterion). Pairs in this grey zone are highly similar same-class tiles; without slide mapping they cannot be confirmed as same-slide tiles.",
+    "slide_level_disjointness": "cannot_be_determined",
+    "threshold": 0.98
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "seed": 0,
+  "n_per_stratum": 10,
+  "moderate_band": [
+    0.7,
+    0.95
+  ],
+  "splits": {
+    "val": {
+      "counts": {
+        "n": 10002,
+        "n_correct": 9991,
+        "n_incorrect": 11
+      },
+      "strata": {
+        "correct_high_conf": {
+          "available": 9957,
+          "selected": [
+            "ADI-DDMFWTAC",
+            "ADI-GRVDDLLR",
+            "ADI-MRPEFECF",
+            "BACK-KHTRGLCP",
+            "DEB-MHRRMAPR",
+            "DEB-TPVWFKEH",
+            "MUC-SWVAMNEN",
+            "MUS-QWEMERYD",
+            "STR-NDWDMLCF",
+            "STR-WVNMCRAS"
+          ]
+        },
+        "correct_moderate": {
+          "available": 12,
+          "selected": [
+            "DEB-FDIGTGVD",
+            "DEB-NWPKGLDA",
+            "DEB-TYEWQVYI",
+            "MUS-GVFAEPIY",
+            "MUS-QNEVRDAR",
+            "NORM-MTKTQILS",
+            "STR-GVGPPYNI",
+            "STR-SHCAFHTY",
+            "TUM-EREDFTQH",
+            "TUM-PSFFCTLP"
+          ]
+        },
+        "correct_low": {
+          "available": 6,
+          "selected": [
+            "DEB-HAAALVRW",
+            "DEB-IDKANEQF",
+            "DEB-YIFYIWEW",
+            "MUC-AWHCMSHS",
+            "MUC-DYGWLWTQ",
+            "STR-VNICLFTL"
+          ]
+        },
+        "incorrect": {
+          "available": 11,
+          "selected": [
+            "DEB-KLFAERYT",
+            "DEB-YIPEFATQ",
+            "LYM-IDQTMGWS",
+            "LYM-INVAHPYT",
+            "LYM-MLPRDCFM",
+            "MUC-DCELDNEQ",
+            "NORM-LDRSSAYM",
+            "STR-QNQTAPLP",
+            "STR-WQLVIAKL",
+            "TUM-KWRWWKLA"
+          ]
+        },
+        "incorrect_weak_class": {
+          "STR": {
+            "available": 2,
+            "selected": [
+              "STR-QNQTAPLP",
+              "STR-WQLVIAKL"
+            ]
+          },
+          "MUS": {
+            "available": 0,
+            "selected": []
+          }
+        }
+      }
+    },
+    "crcval": {
+      "counts": {
+        "n": 7180,
+        "n_correct": 6794,
+        "n_incorrect": 386
+      },
+      "strata": {
+        "correct_high_conf": {
+          "available": 6511,
+          "selected": [
+            "ADI-TCGA-KGVEWTYK",
+            "DEB-TCGA-AFFMDFQV",
+            "LYM-TCGA-EKCAGWTE",
+            "LYM-TCGA-QGNCGYED",
+            "MUC-TCGA-ETAEHCRH",
+            "MUC-TCGA-KRECKGQA",
+            "MUC-TCGA-LLEVYCAE",
+            "NORM-TCGA-KGKHLPEP",
+            "TUM-TCGA-KANHACPC",
+            "TUM-TCGA-PQWKCQDV"
+          ]
+        },
+        "correct_moderate": {
+          "available": 101,
+          "selected": [
+            "ADI-TCGA-EGKPSLAP",
+            "ADI-TCGA-FNHVQGAF",
+            "ADI-TCGA-MQDGPMHY",
+            "ADI-TCGA-PAMWLPHK",
+            "ADI-TCGA-RCPEGYFP",
+            "ADI-TCGA-TAIMWSKE",
+            "MUS-TCGA-KMEDCVVS",
+            "MUS-TCGA-QGQEHAAD",
+            "STR-TCGA-GMFWMTQN",
+            "TUM-TCGA-GPLFAAEG"
+          ]
+        },
+        "correct_low": {
+          "available": 49,
+          "selected": [
+            "ADI-TCGA-DCSPVPEN",
+            "ADI-TCGA-KGEENAHP",
+            "ADI-TCGA-YHSLNETK",
+            "MUS-TCGA-CFQATEYQ",
+            "MUS-TCGA-GFFRYAQE",
+            "MUS-TCGA-KQAVRLVY",
+            "MUS-TCGA-RMFDKQII",
+            "MUS-TCGA-TIWMLCHF",
+            "STR-TCGA-ARNKCYGY",
+            "TUM-TCGA-HNAHRVNQ"
+          ]
+        },
+        "incorrect": {
+          "available": 386,
+          "selected": [
+            "MUS-TCGA-APAQNVNE",
+            "MUS-TCGA-IPDHYFAA",
+            "STR-TCGA-DSSNQPKQ",
+            "STR-TCGA-FITESETE",
+            "STR-TCGA-HSQCVVHI",
+            "STR-TCGA-NCAGKDKL",
+            "STR-TCGA-TGEDVDLH",
+            "STR-TCGA-TGSEDAQF",
+            "STR-TCGA-TIVEYGCF",
+            "STR-TCGA-WGEYVEGS"
+          ]
+        },
+        "incorrect_weak_class": {
+          "STR": {
+            "available": 180,
+            "selected": [
+              "STR-TCGA-AYAGLEGM",
+              "STR-TCGA-FGPDWCLD",
+              "STR-TCGA-IALGAGVT",
+              "STR-TCGA-LDYKVELG",
+              "STR-TCGA-MAYEMVVL",
+              "STR-TCGA-MMNDERNP",
+              "STR-TCGA-QCAHGYTG",
+              "STR-TCGA-WERSTCWK",
+              "STR-TCGA-WSPKRYER",
+              "STR-TCGA-YWFHNLFQ"
+            ]
+          },
+          "MUS": {
+            "available": 121,
+            "selected": [
+              "MUS-TCGA-CLSQHIHV",
+              "MUS-TCGA-FIHLSPNH",
+              "MUS-TCGA-GYRWLLLM",
+              "MUS-TCGA-KYVTPPKE",
+              "MUS-TCGA-LCPHPHQK",
+              "MUS-TCGA-NMWVKIEQ",
+              "MUS-TCGA-RPAMNPDL",
+              "MUS-TCGA-SDVPPANL",
+              "MUS-TCGA-SFDRGATE",
+              "MUS-TCGA-SFVLWYQQ"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

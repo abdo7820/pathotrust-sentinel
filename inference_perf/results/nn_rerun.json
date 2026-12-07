@@ -1,0 +1,67 @@
+{
+  "matmul": {
+    "fit_s": 0.11498679600003925,
+    "single_ms_mean": 21.785803439993288,
+    "single_ms_p95": 71.75868700005594,
+    "batch1000_ms_mean": 1916.4874915999917,
+    "per_query_batch_ms": 1.9164874915999917,
+    "recall_at_10": 1.0,
+    "max_score_dev": 4.76837158203125e-07,
+    "decision_flips_val_1000": 0,
+    "recall_at_10_crcval": 1.0,
+    "max_score_dev_crcval": 3.5762786865234375e-07,
+    "decision_flips_crcval_1000": 0
+  },
+  "faiss_flat": {
+    "fit_s": 0.5575828839998849,
+    "single_ms_mean": 35.88389352000377,
+    "single_ms_p95": 78.7775361500394,
+    "batch1000_ms_mean": 6247.109443799945,
+    "per_query_batch_ms": 6.247109443799945,
+    "recall_at_10": 1.0,
+    "max_score_dev": 7.748603820800781e-07,
+    "decision_flips_val_1000": 0,
+    "recall_at_10_crcval": 1.0,
+    "max_score_dev_crcval": 9.5367431640625e-07,
+    "decision_flips_crcval_1000": 0
+  },
+  "faiss_hnsw64": {
+    "fit_s": 33.581850326999984,
+    "single_ms_mean": 0.11351946000104363,
+    "single_ms_p95": 0.12584894993779014,
+    "batch1000_ms_mean": 158.7334866000674,
+    "per_query_batch_ms": 0.15873348660006742,
+    "recall_at_10": 0.999,
+    "max_score_dev": 0.3846399784088135,
+    "decision_flips_val_1000": 1,
+    "recall_at_10_crcval": 0.9709,
+    "max_score_dev_crcval": 0.13198453187942505,
+    "decision_flips_crcval_1000": 3
+  },
+  "faiss_hnsw16": {
+    "fit_s": 32.606206838999924,
+    "single_ms_mean": 0.07720052000877331,
+    "single_ms_p95": 0.09184850003975953,
+    "batch1000_ms_mean": 79.10450019994641,
+    "per_query_batch_ms": 0.07910450019994641,
+    "recall_at_10": 0.9887,
+    "max_score_dev": 0.3913990259170532,
+    "decision_flips_val_1000": 1,
+    "recall_at_10_crcval": 0.8555,
+    "max_score_dev_crcval": 0.237573504447937,
+    "decision_flips_crcval_1000": 14
+  },
+  "faiss_hnsw128": {
+    "fit_s": 33.09861515700004,
+    "single_ms_mean": 0.18402917999992496,
+    "single_ms_p95": 0.21145165003417785,
+    "batch1000_ms_mean": 256.0954002000017,
+    "per_query_batch_ms": 0.25609540020000165,
+    "recall_at_10": 1.0,
+    "max_score_dev": 8.344650268554688e-07,
+    "decision_flips_val_1000": 0,
+    "recall_at_10_crcval": 0.9873,
+    "max_score_dev_crcval": 0.13198453187942505,
+    "decision_flips_crcval_1000": 2
+  }
+}

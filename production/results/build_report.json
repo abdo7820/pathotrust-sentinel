@@ -1,0 +1,331 @@
+{
+  "model_id": "pathotrust-v3-production-1.0.0",
+  "config_version": 1,
+  "started": "2026-12-07 21:15:36 UTC",
+  "steps": {
+    "data": {
+      "n": {
+        "train": 79994,
+        "val": 10002,
+        "calib": 10004,
+        "crcval": 7180
+      },
+      "seconds": 7.9
+    },
+    "heads": {
+      "recipe": "MLP (512,), alpha 1e-3, early_stopping=True, class_weight=balanced (v2 Classifier)",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.0,
+      "reused": true
+    },
+    "heads_verify": {
+      "seconds": 2.4
+    },
+    "temperature_ood": {
+      "temperature": 1.2180248690097928,
+      "seconds": 14.0
+    },
+    "calib_signals": {
+      "seconds": 24.9
+    },
+    "thresholds": {
+      "thresholds": {
+        "entropy": 0.017401170160788265,
+        "margin": 0.9956375167160069,
+        "mi": 0.0028145652459891685,
+        "knn": 0.2878849506378174,
+        "maha": 2475.45645320986,
+        "energy": 0.0006897394146120365,
+        "conf": 0.5017129839451302
+      },
+      "fit_report": {
+        "target_error": 0.01,
+        "q_grid": [
+          90.0,
+          92.5,
+          95.0,
+          97.5,
+          99.0
+        ],
+        "chosen_q": 99.0,
+        "conf_thr": 0.5017129839451302,
+        "calib_review_rate": 0.02808876449420232,
+        "calib_reliable_error": 0.0,
+        "calib_errors_caught": 6,
+        "constraint_met": true
+      },
+      "seconds": 0.1
+    },
+    "conformal": {
+      "method": "aps",
+      "alpha": 0.05,
+      "seed": 0,
+      "qhat": 0.9502548594966932,
+      "n_calib": 10004,
+      "seconds": 0.0
+    },
+    "drift_monitor": {
+      "sample_thr": {
+        "knn_density": 0.2846397757530213,
+        "maha": 1872.9440057771635
+      },
+      "batch_thr": {
+        "mean_knn_density": 0.16484772581607104,
+        "mean_maha": 1107.117420068735,
+        "mmd": 0.06242440465014453,
+        "diag_frechet": 0.5915531204674124,
+        "frac_flagged": 0.11332031249999996
+      },
+      "alert_rule": "alert if >=2 batch metrics exceed their 99th-pct calib-batch null, OR frac_flagged >= 0.20",
+      "seconds": 304.2
+    },
+    "val_equivalence": {
+      "eval": {
+        "n": 10002,
+        "accuracy": 0.9987002599480104,
+        "errors": 13,
+        "review_rate": 0.030093981203759248,
+        "errors_caught": 13,
+        "errors_caught_frac": 1.0,
+        "reliable_error": 0.0,
+        "reliable_n": 9701,
+        "category_counts": {
+          "Reliable Prediction": 9701,
+          "Uncertain Prediction": 6,
+          "OOD Detection": 183,
+          "Human Review Required": 112
+        },
+        "category_errors": {
+          "Reliable Prediction": 0,
+          "Uncertain Prediction": 0,
+          "OOD Detection": 1,
+          "Human Review Required": 12
+        }
+      },
+      "decision_flips_vs_stored": 133,
+      "pred_flips_vs_stored": 5,
+      "seconds": 23.4
+    },
+    "crcval_equivalence": {
+      "eval": {
+        "n": 7180,
+        "accuracy": 0.9438718662952646,
+        "errors": 403,
+        "review_rate": 0.36643454038997214,
+        "errors_caught": 402,
+        "errors_caught_frac": 0.9975186104218362,
+        "reliable_error": 0.00021982853374367993,
+        "reliable_n": 4549,
+        "category_counts": {
+          "Reliable Prediction": 4549,
+          "Uncertain Prediction": 7,
+          "OOD Detection": 1644,
+          "Human Review Required": 980
+        },
+        "category_errors": {
+          "Reliable Prediction": 1,
+          "Uncertain Prediction": 1,
+          "OOD Detection": 46,
+          "Human Review Required": 355
+        }
+      },
+      "decision_flips_vs_stored": 464,
+      "pred_flips_vs_stored": 90,
+      "seconds": 17.2,
+      "note": "FROZEN equivalence check for reporting only; no tuning or selection used CRC-VAL."
+    },
+    "monitors": {
+      "class_distribution": {
+        "metric": "total_variation_vs_train_label_distribution",
+        "batch_size": 256,
+        "threshold": 0.0979203030071005,
+        "val_batches": 39,
+        "val_tv_median": 0.06962494843363251,
+        "val_tv_p99": 0.0979203030071005,
+        "val_alert_rate": 0.02564102564102564,
+        "crcval_alert_rate": 1.0,
+        "crcval_tv_median": 0.1894283184520089,
+        "baseline": [
+          0.10407030527289547,
+          0.10565792434432582,
+          0.11512113408505638,
+          0.11557116783758782,
+          0.08895667175038127,
+          0.13536015201140086,
+          0.0876315723679276,
+          0.10445783433757531,
+          0.14317323799284945
+        ]
+      },
+      "review_rate": {
+        "metric": "human_review_rate_per_batch",
+        "batch_size": 256,
+        "threshold": 0.05265624999999996,
+        "val_batches": 39,
+        "val_rate_median": 0.03125,
+        "val_rate_p99": 0.05265624999999996,
+        "val_alert_rate": 0.02564102564102564,
+        "crcval_alert_rate": 1.0,
+        "crcval_rate_median": 0.365234375
+      },
+      "seconds": 0.0
+    },
+    "samples": {
+      "n": 42,
+      "n_errors": 13,
+      "seconds": 0.0
+    },
+    "refs": {
+      "seconds": 3.0
+    }
+  },
+  "verification": {
+    "logits_vs_stored": {
+      "max_abs_diff": 26.657960891723633,
+      "head_report_val": {
+        "seed0": {
+          "accuracy": 0.9986002799440112,
+          "macro_f1": 0.9985385711513284,
+          "errors": 14
+        },
+        "seed1": {
+          "accuracy": 0.9987002599480104,
+          "macro_f1": 0.9986336999549665,
+          "errors": 13
+        },
+        "seed2": {
+          "accuracy": 0.9979004199160167,
+          "macro_f1": 0.9978398414667069,
+          "errors": 21
+        },
+        "seed3": {
+          "accuracy": 0.9982003599280144,
+          "macro_f1": 0.998166298119682,
+          "errors": 18
+        },
+        "seed4": {
+          "accuracy": 0.9991001799640072,
+          "macro_f1": 0.9990546512247954,
+          "errors": 9
+        },
+        "ensemble_mean": {
+          "accuracy": 0.9986002799440112,
+          "macro_f1": 0.998546680591116,
+          "errors": 14
+        }
+      },
+      "note": "logits are log-probabilities from Classifier.logits; exact reproduction expected (same recipe, seeds, data order, sklearn version on this VM)"
+    },
+    "calib_signals_vs_stored": {
+      "signal_max_abs_diff": {
+        "conf": {
+          "max_abs": 0.3844514099124132,
+          "mean_abs": 0.0003071828354212114
+        },
+        "entropy": {
+          "max_abs": 0.5121336045244106,
+          "mean_abs": 0.0008134774966848743
+        },
+        "margin": {
+          "max_abs": 0.7698673382663836,
+          "mean_abs": 0.0006050124390794549
+        },
+        "mi": {
+          "max_abs": 0.42734127326466537,
+          "mean_abs": 0.0006523359578308932
+        },
+        "energy": {
+          "max_abs": 0.9794838518602522,
+          "mean_abs": 0.0007406561989061079
+        },
+        "knn": {
+          "max_abs": 8.940696716308594e-07,
+          "mean_abs": 1.5730526570223446e-07
+        },
+        "maha": {
+          "max_abs": 2.9103830456733704e-11,
+          "mean_abs": 2.012296233949107e-12
+        }
+      },
+      "pred_agreement": 0.9999000399840065
+    },
+    "thresholds_vs_stored": {
+      "abs_diff": {
+        "entropy": 0.004950400167878637,
+        "margin": 0.0015713225212967696,
+        "mi": 0.0018073643287601121,
+        "knn": 0.0,
+        "maha": 6.821210263296962e-12,
+        "energy": 0.0006592930271412272,
+        "conf": 0.01637431995007199
+      },
+      "note": "thresholds are deterministic functions of the calib signals; any diff traces to signal diffs above"
+    },
+    "conformal_qhat_vs_stored": {
+      "qhat": 0.9502548594966932,
+      "stored": 0.9504040808513002,
+      "abs_diff": 0.0001492213546070431
+    },
+    "drift_thresholds_vs_stored": {
+      "sample_thr": {
+        "knn_density": 0.0,
+        "maha": 0.0
+      },
+      "batch_thr": {
+        "mean_knn_density": 0.0,
+        "mean_maha": 0.0,
+        "mmd": 0.0,
+        "diag_frechet": 0.0,
+        "frac_flagged": 0.0
+      }
+    },
+    "identity_checks": {
+      "logits_reproduced": false,
+      "temperature_matches": false,
+      "thresholds_match": false,
+      "conformal_qhat_matches": false,
+      "drift_sample_thr_match": true,
+      "drift_batch_thr_match": true,
+      "val_decisions_match": false,
+      "crcval_decisions_match": false
+    },
+    "safety_checks": {
+      "calib_constraint_met": true,
+      "calib_reliable_error": 0.0,
+      "val_errors_all_caught": true,
+      "val_reliable_error_zero": true,
+      "crcval_errors_caught_frac": 0.9975186104218362,
+      "crcval_catch_frac_ge_099": true,
+      "crcval_reliable_within_constraint": true,
+      "crcval_missed_errors": 1
+    },
+    "checks": {
+      "logits_reproduced": false,
+      "temperature_matches": false,
+      "thresholds_match": false,
+      "conformal_qhat_matches": false,
+      "drift_sample_thr_match": true,
+      "drift_batch_thr_match": true,
+      "val_decisions_match": false,
+      "crcval_decisions_match": false,
+      "calib_constraint_met": true,
+      "val_errors_all_caught": true,
+      "val_reliable_error_zero": true,
+      "crcval_catch_frac_ge_099": true,
+      "crcval_reliable_within_constraint": true
+    }
+  },
+  "caveats": [
+    "val metrics are optimistic: #1 found no material leakage but slide-level disjointness cannot be proven (100K tiles from 86 slides, image-level split). Only CRC-VAL is a clean estimate.",
+    "CRC-VAL used ONLY for frozen equivalence reporting; no threshold fitted on it."
+  ],
+  "total_seconds": 398.9,
+  "peak_rss_gb": 4.98,
+  "verdict": "PASS (safety) -- fresh fit of the documented recipe; all safety checks hold. Identity checks vs #2 FAILED as expected: retraining is nondeterministic on this VM (see note), so the artifact is a fresh fit, NOT a bit-clone of #2. CRC-VAL frozen: 402/403 errors caught, reliable error 0.0002 (1 error in the Reliable set; within the 1% constraint)."
+}

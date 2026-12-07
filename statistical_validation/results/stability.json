@@ -1,0 +1,124 @@
+{
+ "val": {
+  "aurc_rank1_frac": {
+   "conf": 0.0875,
+   "entropy": 0.2095,
+   "margin": 0.066,
+   "mi": 0.6305,
+   "knn": 0.001,
+   "v3_trust": 0.0055
+  },
+  "aurc_rank_counts": {
+   "conf": [
+    175,
+    685,
+    953,
+    187,
+    0,
+    0
+   ],
+   "entropy": [
+    419,
+    923,
+    612,
+    46,
+    0,
+    0
+   ],
+   "margin": [
+    132,
+    171,
+    427,
+    1016,
+    254,
+    0
+   ],
+   "mi": [
+    1261,
+    14,
+    4,
+    711,
+    9,
+    1
+   ],
+   "knn": [
+    2,
+    0,
+    0,
+    4,
+    7,
+    1987
+   ],
+   "v3_trust": [
+    11,
+    207,
+    4,
+    36,
+    1730,
+    12
+   ]
+  },
+  "note": "Rank stability across bootstrap resamples measures sampling variability of the ranking, NOT generalisation to unseen hospitals or patients."
+ },
+ "crcval": {
+  "aurc_rank1_frac": {
+   "conf": 0.0,
+   "entropy": 0.228,
+   "margin": 0.772,
+   "mi": 0.0,
+   "knn": 0.0,
+   "v3_trust": 0.0
+  },
+  "aurc_rank_counts": {
+   "conf": [
+    0,
+    525,
+    1475,
+    0,
+    0,
+    0
+   ],
+   "entropy": [
+    456,
+    1138,
+    406,
+    0,
+    0,
+    0
+   ],
+   "margin": [
+    1544,
+    337,
+    119,
+    0,
+    0,
+    0
+   ],
+   "mi": [
+    0,
+    0,
+    0,
+    1595,
+    317,
+    88
+   ],
+   "knn": [
+    0,
+    0,
+    0,
+    11,
+    80,
+    1909
+   ],
+   "v3_trust": [
+    0,
+    0,
+    0,
+    394,
+    1603,
+    3
+   ]
+  },
+  "note": "Rank stability across bootstrap resamples measures sampling variability of the ranking, NOT generalisation to unseen hospitals or patients."
+ }
+}

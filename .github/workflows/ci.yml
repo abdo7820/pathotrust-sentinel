@@ -1,6 +1,6 @@
-name: CI
+name: CI/CD
 
-# CI + CD. Two jobs, run in parallel on every push / PR to main:
+# CI + CD. Two jobs on every push / PR to main, in order:
 #
 # 1) test — install deps, download the runtime files from Hugging Face
 #    (v3 production models + medtrust package + stored #2 logits/signals
@@ -20,13 +20,18 @@ name: CI
 #    - the 3 drift tests: they load real CRC-VAL embeddings from
 #      data/embeddings/phikon2/crcval and need torch to read the shards.
 #
-# 2) docker — build the image with docker compose (this also bakes the
-#    377 MB models into the image), start both services (API on 8000,
-#    dashboard on 8501) and check they answer. Then, ONLY on a push to
-#    main (never on PRs), push the image to the GitHub Container
-#    Registry (GHCR) — that is the deploy step. The image is then
-#    runnable anywhere with: docker run -p 8000:8000
-#    ghcr.io/<owner>/pathotrust-sentinel:latest
+# 2) docker — runs ONLY after test passes (needs: test), so a failing
+#    test suite can never deploy an image. It builds the image with
+#    docker compose (this also bakes the 377 MB models into the image),
+#    starts both services (API on 8000, dashboard on 8501) and checks
+#    they answer. Then, ONLY on a push to main (never on PRs), it
+#    pushes the image to the GitHub Container Registry (GHCR) — that
+#    is the deploy step. The image is then runnable anywhere with:
+#      docker run -p 8000:8000 ghcr.io/abdo7800/pathotrust-sentinel:latest
+#    The image name is lowercased on purpose: Docker image names must
+#    be all lowercase, and the GitHub owner name is Abdo7800 (capital
+#    A), so ghcr.io/${{ github.repository }} would fail the push with
+#    "invalid reference format".
 
 on:
   push:
@@ -65,6 +70,7 @@ jobs:
             --deselect "production/tests/test_service.py::test_sample_drift_flags_match_monitor"
 
   docker:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -108,10 +114,11 @@ jobs:
       - name: Push image to GHCR
         if: github.event_name == 'push'
         run: |
-          docker tag pathotrust-sentinel:latest ghcr.io/${{ github.repository }}:latest
-          docker tag pathotrust-sentinel:latest ghcr.io/${{ github.repository }}:${{ github.sha }}
-          docker push ghcr.io/${{ github.repository }}:latest
-          docker push ghcr.io/${{ github.repository }}:${{ github.sha }}
+          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          docker tag pathotrust-sentinel:latest "$IMAGE:latest"
+          docker tag pathotrust-sentinel:latest "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
 
       - name: Stop services
         if: always()

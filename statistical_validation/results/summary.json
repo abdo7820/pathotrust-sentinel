@@ -1,0 +1,142 @@
+{
+ "meta": {
+  "seed": 0,
+  "n_boot": 2000,
+  "level": 0.95,
+  "unit": "tile (image-level, exploratory)",
+  "clustering_respected": false,
+  "note": "All intervals exploratory: no patient/slide IDs exist, so no interval here is a patient-level interval."
+ },
+ "alignment": {
+  "calib": {
+   "n": 10004,
+   "logits_shape_ok": true,
+   "signals_len_ok": true,
+   "ids_unique": true,
+   "manifest_n": 10004,
+   "ids_match_manifest": true,
+   "ids_in_manifest_only": 0,
+   "manifest_only_ids": 0
+  },
+  "val": {
+   "n": 10002,
+   "logits_shape_ok": true,
+   "signals_len_ok": true,
+   "ids_unique": true,
+   "manifest_n": 10002,
+   "ids_match_manifest": true,
+   "ids_in_manifest_only": 0,
+   "manifest_only_ids": 0
+  },
+  "crcval": {
+   "n": 7180,
+   "logits_shape_ok": true,
+   "signals_len_ok": true,
+   "ids_unique": true,
+   "manifest_n": 7180,
+   "ids_match_manifest": true,
+   "ids_in_manifest_only": 0,
+   "manifest_only_ids": 0
+  },
+  "pred_rule": {
+   "calib": {
+    "n_diff_vs_argmax_mean_logits": 0,
+    "n_diff_vs_argmax_mean_probs": 0
+   },
+   "val": {
+    "n_diff_vs_argmax_mean_logits": 1,
+    "n_diff_vs_argmax_mean_probs": 0
+   },
+   "crcval": {
+    "n_diff_vs_argmax_mean_logits": 19,
+    "n_diff_vs_argmax_mean_probs": 0
+   }
+  },
+  "signal_recompute_max_abs_diff": {
+   "calib_conf": 0.0,
+   "calib_entropy": 0.0,
+   "calib_margin": 0.0,
+   "calib_mi": 1.1921034647489972e-07,
+   "calib_energy": 0.0,
+   "val_conf": 0.0,
+   "val_entropy": 0.0,
+   "val_margin": 0.0,
+   "val_mi": 1.2679617511501817e-07,
+   "val_energy": 0.0,
+   "crcval_conf": 0.0,
+   "crcval_entropy": 0.0,
+   "crcval_margin": 0.0,
+   "crcval_mi": 2.2072410721385438e-07,
+   "crcval_energy": 0.0
+  },
+  "T_ens": 1.3097799735649787,
+  "T_s0": 1.2510108974999752
+ },
+ "taskA_metrics": {
+  "calib": {
+   "accuracy_claimed": 0.999500199920032,
+   "accuracy_recomputed": 0.999500199920032,
+   "accuracy_abs_diff": 0.0,
+   "macro_f1_claimed": 0.9994926488961019,
+   "macro_f1_recomputed": 0.9994926488961019,
+   "macro_f1_abs_diff": 0.0,
+   "errors_claimed": 5,
+   "errors_recomputed": 5,
+   "per_class_f1_max_abs_diff": 0.0
+  },
+  "val": {
+   "accuracy_claimed": 0.999000199960008,
+   "accuracy_recomputed": 0.999000199960008,
+   "accuracy_abs_diff": 0.0,
+   "macro_f1_claimed": 0.9989455086089996,
+   "macro_f1_recomputed": 0.9989455086089996,
+   "macro_f1_abs_diff": 0.0,
+   "errors_claimed": 10,
+   "errors_recomputed": 10,
+   "per_class_f1_max_abs_diff": 1.1102230246251565e-16
+  },
+  "crcval": {
+   "accuracy_claimed": 0.947075208913649,
+   "accuracy_recomputed": 0.947075208913649,
+   "accuracy_abs_diff": 0.0,
+   "macro_f1_claimed": 0.9194501932336626,
+   "macro_f1_recomputed": 0.9194501932336626,
+   "macro_f1_abs_diff": 0.0,
+   "errors_claimed": 380,
+   "errors_recomputed": 380,
+   "per_class_f1_max_abs_diff": 1.1102230246251565e-16
+  }
+ },
+ "taskA_v3": {
+  "val_review_claimed": 0.03349330133973205,
+  "val_review_recomputed": 0.03349330133973205,
+  "val_errors_caught_claimed": 10,
+  "val_errors_caught_recomputed": 10,
+  "crcval_review_claimed": 0.40167130919220057,
+  "crcval_review_recomputed": 0.40167130919220057,
+  "crcval_errors_caught_claimed": 380,
+  "crcval_errors_caught_recomputed": 380
+ },
+ "taskA_conformal_max_abs_diff": {
+  "calibrated.split_a0.1": 0.0,
+  "calibrated.split_a0.05": 0.0,
+  "calibrated.aps_a0.1": 0.0,
+  "calibrated.aps_a0.05": 0.0,
+  "calibrated.raps_a0.1": 0.0,
+  "calibrated.raps_a0.05": 0.0,
+  "calibrated.aps-det_a0.1": 0.0,
+  "calibrated.aps-det_a0.05": 0.0,
+  "calibrated.top1": 0.0,
+  "raw.split_a0.1": 0.0,
+  "raw.split_a0.05": 0.0,
+  "raw.aps_a0.1": 0.0,
+  "raw.aps_a0.05": 0.0,
+  "raw.raps_a0.1": 0.0,
+  "raw.raps_a0.05": 0.0,
+  "raw.aps-det_a0.1": 0.0,
+  "raw.aps-det_a0.05": 0.0,
+  "raw.top1": 0.0
+ },
+ "taskD_aurc_max_abs_diff": 0.0,
+ "elapsed_seconds": 38.4
+}

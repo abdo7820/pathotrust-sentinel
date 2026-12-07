@@ -1,0 +1,54 @@
+{
+ "val": {
+  "n": 10002,
+  "review_rate": 0.03349330133973205,
+  "errors_caught": 10,
+  "errors_total": 10,
+  "reliable_n": 9667,
+  "reliable_errors": 0,
+  "reliable_error_rate": 0.0,
+  "category_counts": {
+   "Reliable Prediction": 9667,
+   "Uncertain Prediction": 6,
+   "OOD Detection": 199,
+   "Human Review Required": 130
+  },
+  "category_errors": {
+   "Reliable Prediction": 0,
+   "Uncertain Prediction": 0,
+   "OOD Detection": 1,
+   "Human Review Required": 9
+  }
+ },
+ "crcval": {
+  "n": 7180,
+  "review_rate": 0.40167130919220057,
+  "errors_caught": 380,
+  "errors_total": 380,
+  "reliable_n": 4296,
+  "reliable_errors": 0,
+  "reliable_error_rate": 0.0,
+  "category_counts": {
+   "Reliable Prediction": 4296,
+   "Uncertain Prediction": 9,
+   "OOD Detection": 1913,
+   "Human Review Required": 962
+  },
+  "category_errors": {
+   "Reliable Prediction": 0,
+   "Uncertain Prediction": 1,
+   "OOD Detection": 46,
+   "Human Review Required": 333
+  }
+ },
+ "comparison": {
+  "val_review_claimed": 0.03349330133973205,
+  "val_review_recomputed": 0.03349330133973205,
+  "val_errors_caught_claimed": 10,
+  "val_errors_caught_recomputed": 10,
+  "crcval_review_claimed": 0.40167130919220057,
+  "crcval_review_recomputed": 0.40167130919220057,
+  "crcval_errors_caught_claimed": 380,
+  "crcval_errors_caught_recomputed": 380
+ }
+}

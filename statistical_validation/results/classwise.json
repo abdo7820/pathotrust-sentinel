@@ -1,0 +1,521 @@
+{
+ "note": "Task text as received was truncated mid-sentence after 'conformal coverage, if'. The list was completed as: conformal coverage (from the corrected #3 results, independently recomputed here) + a brief interpretation. No other items were assumed.",
+ "classes": {
+  "STR": {
+   "crcval": {
+    "n": 421,
+    "errors": 178,
+    "recall": 0.5771971496437055,
+    "precision": 0.6694214876033058,
+    "f1": 0.6198979591836734,
+    "error_rate": 0.4228028503562945,
+    "entropy_correct_median": 0.006388129246737552,
+    "entropy_correct_iqr": [
+     0.0007606420118077538,
+     0.07520685806830521
+    ],
+    "entropy_error_median": 0.37097230846835727,
+    "entropy_error_iqr": [
+     0.026978492341308485,
+     0.7134818019718554
+    ],
+    "mi_correct_median": 0.00016014114953577518,
+    "mi_correct_iqr": [
+     7.653870852664113e-06,
+     0.008464779704809189
+    ],
+    "mi_error_median": 0.08846108615398407,
+    "mi_error_iqr": [
+     0.0024097231216728687,
+     0.21556511521339417
+    ],
+    "knn_correct_median": 0.36400842666625977,
+    "knn_correct_iqr": [
+     0.307294636964798,
+     0.44922614097595215
+    ],
+    "knn_error_median": 0.4412468373775482,
+    "knn_error_iqr": [
+     0.39295002818107605,
+     0.47315844893455505
+    ],
+    "within_class_selective_risk_entropy": {
+     "50%": {
+      "coverage": 0.498812351543943,
+      "accepted": 210,
+      "errors": 45,
+      "risk": 0.21428571428571427,
+      "selective_accuracy": 0.7857142857142857
+     },
+     "80%": {
+      "coverage": 0.8004750593824228,
+      "accepted": 337,
+      "errors": 111,
+      "risk": 0.3293768545994065,
+      "selective_accuracy": 0.6706231454005935
+     },
+     "90%": {
+      "coverage": 0.9002375296912114,
+      "accepted": 379,
+      "errors": 144,
+      "risk": 0.37994722955145116,
+      "selective_accuracy": 0.6200527704485488
+     }
+    },
+    "conformal_coverage": {
+     "aps_a0.05": {
+      "coverage": 0.6555819477434679,
+      "mean_size": 1.3800475059382422,
+      "n": 421,
+      "clopper_pearson_lo": 0.6080325139267726,
+      "clopper_pearson_hi": 0.7009266388319036
+     },
+     "split_a0.1": {
+      "coverage": 0.09026128266033254,
+      "mean_size": 0.12114014251781473,
+      "n": 421,
+      "clopper_pearson_lo": 0.06466640943189231,
+      "clopper_pearson_hi": 0.12178472338316985
+     }
+    },
+    "recall_bootstrap_ci": {
+     "point": 0.5771971496437055,
+     "boot_mean": 0.5768347211948247,
+     "boot_se": 0.024001346075880583,
+     "lo": 0.5282520740344702,
+     "hi": 0.6224738378497466,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "val": {
+    "n": 1045,
+    "errors": 2,
+    "recall": 0.9980861244019139,
+    "precision": 0.9990421455938697,
+    "f1": 0.9985639061752035,
+    "error_rate": 0.00191387559808609,
+    "entropy_correct_median": 7.473155934833566e-05,
+    "entropy_correct_iqr": [
+     1.6971424557305345e-05,
+     0.00047368580403889786
+    ],
+    "entropy_error_median": 0.6590982755705799,
+    "entropy_error_iqr": [
+     0.6447002607888934,
+     0.6734962903522663
+    ],
+    "mi_correct_median": 5.68182258575689e-07,
+    "mi_correct_iqr": [
+     3.877221388393082e-08,
+     5.570884241024032e-06
+    ],
+    "mi_error_median": 0.1905793696641922,
+    "mi_error_iqr": [
+     0.14129392057657242,
+     0.23986481875181198
+    ],
+    "knn_correct_median": 0.15342342853546143,
+    "knn_correct_iqr": [
+     0.11706766486167908,
+     0.1990005373954773
+    ],
+    "knn_error_median": 0.1912427842617035,
+    "knn_error_iqr": [
+     0.175607368350029,
+     0.206878200173378
+    ],
+    "within_class_selective_risk_entropy": {
+     "50%": {
+      "coverage": 0.4995215311004785,
+      "accepted": 522,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "80%": {
+      "coverage": 0.8,
+      "accepted": 836,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "90%": {
+      "coverage": 0.8995215311004785,
+      "accepted": 940,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     }
+    },
+    "conformal_coverage": {
+     "aps_a0.05": {
+      "coverage": 0.999043062200957,
+      "mean_size": 1.0057416267942583,
+      "n": 1045,
+      "clopper_pearson_lo": 0.9946799317642612,
+      "clopper_pearson_hi": 0.9999757727260361
+     },
+     "split_a0.1": {
+      "coverage": 0.6411483253588517,
+      "mean_size": 0.6411483253588517,
+      "n": 1045,
+      "clopper_pearson_lo": 0.6112222764377566,
+      "clopper_pearson_hi": 0.6702766943973568
+     }
+    },
+    "recall_bootstrap_ci": {
+     "point": 0.9980861244019139,
+     "boot_mean": 0.9980966135916781,
+     "boot_se": 0.0013091921429325476,
+     "lo": 0.9951921920115496,
+     "hi": 1.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  },
+  "MUS": {
+   "crcval": {
+    "n": 592,
+    "errors": 124,
+    "recall": 0.7905405405405406,
+    "precision": 0.7112462006079028,
+    "f1": 0.7488000000000001,
+    "error_rate": 0.20945945945945943,
+    "entropy_correct_median": 2.5659312453027148e-06,
+    "entropy_correct_iqr": [
+     1.051823005690795e-06,
+     4.102997466600657e-05
+    ],
+    "entropy_error_median": 0.43695184194654685,
+    "entropy_error_iqr": [
+     0.2363890117293761,
+     0.700546100702035
+    ],
+    "mi_correct_median": 9.391030175720516e-09,
+    "mi_correct_iqr": [
+     1.7991679257534088e-09,
+     7.535638815170387e-07
+    ],
+    "mi_error_median": 0.18958956003189087,
+    "mi_error_iqr": [
+     0.07373279333114624,
+     0.2908921092748642
+    ],
+    "knn_correct_median": 0.26876941323280334,
+    "knn_correct_iqr": [
+     0.23289595544338226,
+     0.3080561012029648
+    ],
+    "knn_error_median": 0.3132517635822296,
+    "knn_error_iqr": [
+     0.29638896882534027,
+     0.3471447378396988
+    ],
+    "within_class_selective_risk_entropy": {
+     "50%": {
+      "coverage": 0.5,
+      "accepted": 296,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "80%": {
+      "coverage": 0.8006756756756757,
+      "accepted": 474,
+      "errors": 51,
+      "risk": 0.10759493670886076,
+      "selective_accuracy": 0.8924050632911392
+     },
+     "90%": {
+      "coverage": 0.9003378378378378,
+      "accepted": 533,
+      "errors": 88,
+      "risk": 0.1651031894934334,
+      "selective_accuracy": 0.8348968105065666
+     }
+    },
+    "conformal_coverage": {
+     "aps_a0.05": {
+      "coverage": 0.9121621621621622,
+      "mean_size": 1.2347972972972974,
+      "n": 592,
+      "clopper_pearson_lo": 0.8864073669902729,
+      "clopper_pearson_hi": 0.9337036618829834
+     },
+     "split_a0.1": {
+      "coverage": 0.6216216216216216,
+      "mean_size": 0.6216216216216216,
+      "n": 592,
+      "clopper_pearson_lo": 0.5811809598804576,
+      "clopper_pearson_hi": 0.6608423477362133
+     }
+    },
+    "recall_bootstrap_ci": {
+     "point": 0.7905405405405406,
+     "boot_mean": 0.7902929078045433,
+     "boot_se": 0.016737919312095697,
+     "lo": 0.7569441612289287,
+     "hi": 0.8222610334418268,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "val": {
+    "n": 1354,
+    "errors": 0,
+    "recall": 1.0,
+    "precision": 0.9985250737463127,
+    "f1": 0.9992619926199262,
+    "error_rate": 0.0,
+    "entropy_correct_median": 3.65754654852028e-06,
+    "entropy_correct_iqr": [
+     1.0672934522310737e-06,
+     1.4176242349605434e-05
+    ],
+    "entropy_error_median": null,
+    "entropy_error_iqr": null,
+    "mi_correct_median": 1.161890850198688e-08,
+    "mi_correct_iqr": [
+     9.279372825687915e-10,
+     2.4765495254541747e-07
+    ],
+    "mi_error_median": null,
+    "mi_error_iqr": null,
+    "knn_correct_median": 0.10433882474899292,
+    "knn_correct_iqr": [
+     0.0776529610157013,
+     0.14178292453289032
+    ],
+    "knn_error_median": null,
+    "knn_error_iqr": null,
+    "within_class_selective_risk_entropy": {
+     "50%": {
+      "coverage": 0.5,
+      "accepted": 677,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "80%": {
+      "coverage": 0.7998522895125554,
+      "accepted": 1083,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "90%": {
+      "coverage": 0.9002954209748892,
+      "accepted": 1219,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     }
+    },
+    "conformal_coverage": {
+     "aps_a0.05": {
+      "coverage": 1.0,
+      "mean_size": 1.0014771048744462,
+      "n": 1354,
+      "clopper_pearson_lo": 0.9972792769823733,
+      "clopper_pearson_hi": 1.0
+     },
+     "split_a0.1": {
+      "coverage": 0.9298375184638109,
+      "mean_size": 0.9298375184638109,
+      "n": 1354,
+      "clopper_pearson_lo": 0.9149075306260339,
+      "clopper_pearson_hi": 0.9428667919640221
+     }
+    },
+    "recall_bootstrap_ci": {
+     "point": 1.0,
+     "boot_mean": 1.0,
+     "boot_se": 0.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  },
+  "ADI": {
+   "crcval": {
+    "n": 1338,
+    "errors": 58,
+    "recall": 0.9566517189835575,
+    "precision": 1.0,
+    "f1": 0.9778456837280366,
+    "error_rate": 0.0433482810164425,
+    "entropy_correct_median": 0.00022463341072937427,
+    "entropy_correct_iqr": [
+     5.0337731974076535e-05,
+     0.0022851982576123503
+    ],
+    "entropy_error_median": 0.19784106782420308,
+    "entropy_error_iqr": [
+     0.07888172817982278,
+     0.43431683733114856
+    ],
+    "mi_correct_median": 3.260262019466609e-05,
+    "mi_correct_iqr": [
+     1.829841949074762e-06,
+     0.005203878041356802
+    ],
+    "mi_error_median": 0.17252302169799805,
+    "mi_error_iqr": [
+     0.02789369225502014,
+     0.36143992841243744
+    ],
+    "knn_correct_median": 0.20272958278656006,
+    "knn_correct_iqr": [
+     0.16390274465084076,
+     0.2503746896982193
+    ],
+    "knn_error_median": 0.30840474367141724,
+    "knn_error_iqr": [
+     0.2735978364944458,
+     0.350897416472435
+    ],
+    "within_class_selective_risk_entropy": {
+     "50%": {
+      "coverage": 0.5,
+      "accepted": 669,
+      "errors": 1,
+      "risk": 0.0014947683109118087,
+      "selective_accuracy": 0.9985052316890882
+     },
+     "80%": {
+      "coverage": 0.7997010463378177,
+      "accepted": 1070,
+      "errors": 5,
+      "risk": 0.004672897196261682,
+      "selective_accuracy": 0.9953271028037384
+     },
+     "90%": {
+      "coverage": 0.8998505231689088,
+      "accepted": 1204,
+      "errors": 23,
+      "risk": 0.01910299003322259,
+      "selective_accuracy": 0.9808970099667774
+     }
+    },
+    "conformal_coverage": {
+     "aps_a0.05": {
+      "coverage": 0.968609865470852,
+      "mean_size": 1.0515695067264574,
+      "n": 1338,
+      "clopper_pearson_lo": 0.9578047878433441,
+      "clopper_pearson_hi": 0.977285041701506
+     },
+     "split_a0.1": {
+      "coverage": 0.45590433482810166,
+      "mean_size": 0.45665171898355755,
+      "n": 1338,
+      "clopper_pearson_lo": 0.42896583716064574,
+      "clopper_pearson_hi": 0.48303691276522115
+     }
+    },
+    "recall_bootstrap_ci": {
+     "point": 0.9566517189835575,
+     "boot_mean": 0.9566339666769278,
+     "boot_se": 0.0056541735931295535,
+     "lo": 0.945277170836005,
+     "hi": 0.9671789469505347,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "val": {
+    "n": 1041,
+    "errors": 0,
+    "recall": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "error_rate": 0.0,
+    "entropy_correct_median": 9.39444752062357e-07,
+    "entropy_correct_iqr": [
+     3.3617325694284426e-07,
+     5.143504729762371e-06
+    ],
+    "entropy_error_median": null,
+    "entropy_error_iqr": null,
+    "mi_correct_median": 1.419916628719875e-09,
+    "mi_correct_iqr": [
+     1.1890910478484784e-10,
+     1.442829500319931e-08
+    ],
+    "mi_error_median": null,
+    "mi_error_iqr": null,
+    "knn_correct_median": 0.10902422666549683,
+    "knn_correct_iqr": [
+     0.08962798118591309,
+     0.1322183609008789
+    ],
+    "knn_error_median": null,
+    "knn_error_iqr": null,
+    "within_class_selective_risk_entropy": {
+     "50%": {
+      "coverage": 0.49951969260326606,
+      "accepted": 520,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "80%": {
+      "coverage": 0.8001921229586936,
+      "accepted": 833,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     },
+     "90%": {
+      "coverage": 0.9000960614793467,
+      "accepted": 937,
+      "errors": 0,
+      "risk": 0.0,
+      "selective_accuracy": 1.0
+     }
+    },
+    "conformal_coverage": {
+     "aps_a0.05": {
+      "coverage": 1.0,
+      "mean_size": 1.0,
+      "n": 1041,
+      "clopper_pearson_lo": 0.9964626789382004,
+      "clopper_pearson_hi": 1.0
+     },
+     "split_a0.1": {
+      "coverage": 0.9750240153698367,
+      "mean_size": 0.9750240153698367,
+      "n": 1041,
+      "clopper_pearson_lo": 0.9636174488502234,
+      "clopper_pearson_hi": 0.9836214652308002
+     }
+    },
+    "recall_bootstrap_ci": {
+     "point": 1.0,
+     "boot_mean": 1.0,
+     "boot_se": 0.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  }
+ }
+}

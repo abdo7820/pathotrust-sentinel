@@ -1,6 +1,6 @@
 name: CI
 
-# Two jobs, run in parallel on every push / PR to main:
+# CI + CD. Two jobs, run in parallel on every push / PR to main:
 #
 # 1) test — install deps, download the runtime files from Hugging Face
 #    (v3 production models + medtrust package + stored #2 logits/signals
@@ -22,8 +22,11 @@ name: CI
 #
 # 2) docker — build the image with docker compose (this also bakes the
 #    377 MB models into the image), start both services (API on 8000,
-#    dashboard on 8501) and check they answer. No image is pushed to
-#    any registry — this job only proves the image builds and runs.
+#    dashboard on 8501) and check they answer. Then, ONLY on a push to
+#    main (never on PRs), push the image to the GitHub Container
+#    Registry (GHCR) — that is the deploy step. The image is then
+#    runnable anywhere with: docker run -p 8000:8000
+#    ghcr.io/<owner>/pathotrust-sentinel:latest
 
 on:
   push:
@@ -63,6 +66,9 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -90,6 +96,22 @@ jobs:
       - name: Show service logs on failure
         if: failure()
         run: docker compose logs
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image to GHCR
+        if: github.event_name == 'push'
+        run: |
+          docker tag pathotrust-sentinel:latest ghcr.io/${{ github.repository }}:latest
+          docker tag pathotrust-sentinel:latest ghcr.io/${{ github.repository }}:${{ github.sha }}
+          docker push ghcr.io/${{ github.repository }}:latest
+          docker push ghcr.io/${{ github.repository }}:${{ github.sha }}
 
       - name: Stop services
         if: always()

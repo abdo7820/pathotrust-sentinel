@@ -1,16 +1,29 @@
 name: CI
 
-# Runs on every push / PR to main, and manually from the Actions tab.
-# What it does: install deps, download the runtime files from
-# Hugging Face (v3 production models + medtrust package + stored #2
-# logits/signals — all public; the models are 377 MB), then run the
-# full production test suite (35 tests, no skips).
+# Two jobs, run in parallel on every push / PR to main:
 #
-# Why the download step exists: the models and the stored #2 results
-# are not in this repo by design (they live on Hugging Face), and the
-# medtrust package is fetched the same way so CI never depends on it
-# being committed here — but medtrust/ SHOULD still be in this repo
-# (it is project code); the download is only a safety net.
+# 1) test — install deps, download the runtime files from Hugging Face
+#    (v3 production models + medtrust package + stored #2 logits/signals
+#    — all public; the models are 377 MB), then run the production
+#    test suite.
+#    Why the download step exists: the models and the stored #2 results
+#    are not in this repo by design (they live on Hugging Face), and the
+#    medtrust package is fetched the same way so CI never depends on it
+#    being committed here — but medtrust/ SHOULD still be in this repo
+#    (it is project code); the download is only a safety net.
+#    4 tests are deselected in CI — they are NOT broken, they need the
+#    full dataset, which is deliberately not in this repo and not on
+#    Hugging Face. All 35 tests pass on a machine with the full data
+#    (verified on the build VM). They are:
+#    - test_smoke.py: the final unbiased-agreement check needs
+#      data/manifest.csv + the full val embeddings (410 MB).
+#    - the 3 drift tests: they load real CRC-VAL embeddings from
+#      data/embeddings/phikon2/crcval and need torch to read the shards.
+#
+# 2) docker — build the image with docker compose (this also bakes the
+#    377 MB models into the image), start both services (API on 8000,
+#    dashboard on 8501) and check they answer. No image is pushed to
+#    any registry — this job only proves the image builds and runs.
 
 on:
   push:
@@ -41,4 +54,43 @@ jobs:
           python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='abdo7800/pathotrust-v3', allow_patterns=['production/artifacts/heads.joblib', 'production/artifacts/refs.npz', 'production/artifacts/manifest.json', 'medtrust/*.py', 'trust_engine_v3/results/logits.npz', 'trust_engine_v3/results/signals.npz'], local_dir='.')"
 
       - name: Run production tests
-        run: python -m pytest production/tests/ -q
+        run: |
+          python -m pytest production/tests/ -q \
+            --deselect production/tests/test_smoke.py \
+            --deselect "production/tests/test_api.py::test_drift_batch_endpoint_crcval_alerts" \
+            --deselect "production/tests/test_service.py::test_drift_batch_structure" \
+            --deselect "production/tests/test_service.py::test_sample_drift_flags_match_monitor"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build image and start services
+        run: docker compose up -d --build
+
+      - name: Wait for API and check endpoints
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health > /dev/null; then echo "API is up"; break; fi
+            sleep 5
+          done
+          curl -sf http://localhost:8000/health
+          curl -sf http://localhost:8000/version
+
+      - name: Wait for dashboard
+        run: |
+          for i in $(seq 1 24); do
+            if curl -sf http://localhost:8501/_stcore/health > /dev/null; then echo "Dashboard is up"; break; fi
+            sleep 5
+          done
+          curl -sf http://localhost:8501/_stcore/health
+
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop services
+        if: always()
+        run: docker compose down

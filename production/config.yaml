@@ -1,0 +1,51 @@
+config_version: 1
+model_id: pathotrust-v3-production-1.0.0
+artifact_dir: artifacts
+hf_repo_id: abdo7800/pathotrust-v3
+hf_subfolder: production/artifacts
+heads_file: artifacts/heads.joblib
+refs_file: artifacts/refs.npz
+manifest_file: artifacts/manifest.json
+heads_sha256: 9b77e7ebcf8c5dfcf39581f867c244c1e939f630bc6210afd54ee51ff96e6510
+refs_sha256: 6d91fab0b6062b694c7270c6afe9065f2bada2f6524cfaf5b79ec0498437339d
+temperature: 1.2180248690097928
+thresholds:
+  entropy: 0.017401170160788265
+  margin: 0.9956375167160069
+  mi: 0.0028145652459891685
+  knn: 0.2878849506378174
+  maha: 2475.45645320986
+  energy: 0.0006897394146120365
+  conf: 0.5017129839451302
+conformal:
+  method: aps
+  alpha: 0.05
+  seed: 0
+  qhat: 0.9502548594966932
+nn_search:
+  mode: exact
+  k: 10
+  hnsw_ef_search: 128
+drift_monitor:
+  batch_size: 256
+  sample_thr:
+    knn_density: 0.2846397757530213
+    maha: 1872.9440057771635
+  batch_thr:
+    mean_knn_density: 0.16484772581607104
+    mean_maha: 1107.117420068735
+    mmd: 0.06242440465014453
+    diag_frechet: 0.5915531204674124
+    frac_flagged: 0.11332031249999996
+  min_votes: 2
+  flagged_frac_alert: 0.2
+class_distribution_monitor:
+  batch_size: 256
+  threshold: 0.0979203030071005
+review_rate_monitor:
+  batch_size: 256
+  threshold: 0.05265624999999996
+log_file: logs/predictions.jsonl
+notes:
+- 'Embedding-mode service: input is a 1024-d phikon2 embedding. Image upload needs
+  the backbone (see report).'

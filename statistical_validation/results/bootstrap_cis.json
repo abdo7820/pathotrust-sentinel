@@ -1,0 +1,2158 @@
+{
+ "val": {
+  "n": 10002,
+  "seed": 0,
+  "n_reps": 2000,
+  "level": 0.95,
+  "unit": "tile (image-level, exploratory)",
+  "clustering_respected": false,
+  "accuracy": {
+   "point": 0.999000199960008,
+   "boot_mean": 0.9990077484503099,
+   "boot_se": 0.00031400298257331776,
+   "lo": 0.9984003199360127,
+   "hi": 0.9996000799840032,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "macro_f1": {
+   "point": 0.9989455086089996,
+   "boot_mean": 0.9989528055933551,
+   "boot_se": 0.0003328264786924545,
+   "lo": 0.9982677701222541,
+   "hi": 0.999572206680791,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "nll": {
+   "point": 0.00492846885633022,
+   "boot_mean": 0.004931406140401817,
+   "boot_se": 0.0016603722131754166,
+   "lo": 0.0021101630339388708,
+   "hi": 0.008594539380587985,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "brier": {
+   "point": 0.0019262035363552935,
+   "boot_mean": 0.0019199819536229862,
+   "boot_se": 0.0005200571906222033,
+   "lo": 0.0009616782583287034,
+   "hi": 0.002981097090497494,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "ece": {
+   "point": 0.0010088702660592608,
+   "boot_mean": 0.0009935865737042736,
+   "boot_se": 0.00027430649915595055,
+   "lo": 0.0004768125787769686,
+   "hi": 0.001572194979397364,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "per_class_recall": {
+   "ADI": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "BACK": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "DEB": {
+    "point": 0.9991311902693311,
+    "boot_mean": 0.9991274156712895,
+    "boot_se": 0.0008547907565238406,
+    "lo": 0.9972948602344455,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "LYM": {
+    "point": 0.9974048442906575,
+    "boot_mean": 0.9974398581267839,
+    "boot_se": 0.0014709278746792005,
+    "lo": 0.9939704547937387,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUC": {
+    "point": 0.9977528089887641,
+    "boot_mean": 0.9977984773572789,
+    "boot_se": 0.0016006782967578099,
+    "lo": 0.9942396313364056,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUS": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "NORM": {
+    "point": 0.9988584474885844,
+    "boot_mean": 0.9988407929789036,
+    "boot_se": 0.0011545027297685442,
+    "lo": 0.9963941222924187,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "STR": {
+    "point": 0.9980861244019139,
+    "boot_mean": 0.9980966135916781,
+    "boot_se": 0.0013091921429325476,
+    "lo": 0.9951921920115496,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "TUM": {
+    "point": 0.9993016759776536,
+    "boot_mean": 0.9992998555016668,
+    "boot_se": 0.0006886118378032374,
+    "lo": 0.9978540388508791,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   }
+  },
+  "per_class_precision": {
+   "ADI": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "BACK": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "DEB": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "LYM": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUC": {
+    "point": 0.9988751406074241,
+    "boot_mean": 0.9988998880061029,
+    "boot_se": 0.00110882737677586,
+    "lo": 0.9965436791414858,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUS": {
+    "point": 0.9985250737463127,
+    "boot_mean": 0.9985067983353788,
+    "boot_se": 0.0010263188454080177,
+    "lo": 0.9962741481266622,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "NORM": {
+    "point": 0.9954493742889647,
+    "boot_mean": 0.9954715955067265,
+    "boot_se": 0.0021935046591886696,
+    "lo": 0.9908354070387487,
+    "hi": 0.9989071336530889,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "STR": {
+    "point": 0.9990421455938697,
+    "boot_mean": 0.9990379561924426,
+    "boot_se": 0.0009412566280448719,
+    "lo": 0.997041347103045,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "TUM": {
+    "point": 0.9986043265875785,
+    "boot_mean": 0.998651969698887,
+    "boot_se": 0.0009919967726667103,
+    "lo": 0.996468801692518,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   }
+  },
+  "aurc": {
+   "conf": {
+    "point": 6.514028017461587e-06,
+    "boot_mean": 6.5367318247471354e-06,
+    "boot_se": 4.299832526094087e-06,
+    "lo": 9.608126340742832e-07,
+    "hi": 1.7326641837036234e-05,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "entropy": {
+    "point": 6.452651162647641e-06,
+    "boot_mean": 6.4752991129668684e-06,
+    "boot_se": 4.261567329758163e-06,
+    "lo": 9.414536984934196e-07,
+    "hi": 1.7312474976794806e-05,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "margin": {
+    "point": 6.909286411658848e-06,
+    "boot_mean": 6.930797848183523e-06,
+    "boot_se": 4.657992332436556e-06,
+    "lo": 9.803784087292613e-07,
+    "hi": 1.866777660320896e-05,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "mi": {
+    "point": 4.363120080397913e-06,
+    "boot_mean": 4.392481082700075e-06,
+    "boot_se": 1.9105917791061132e-06,
+    "lo": 1.2605755001254504e-06,
+    "hi": 8.614315756413301e-06,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "knn": {
+    "point": 6.58801657486348e-05,
+    "boot_mean": 6.504284461437512e-05,
+    "boot_se": 3.1475094778347225e-05,
+    "lo": 1.318481941693349e-05,
+    "hi": 0.0001335315100867721,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "v3_trust": {
+    "point": 1.7888971524175238e-05,
+    "boot_mean": 1.7701786139628464e-05,
+    "boot_se": 1.0140332004895306e-05,
+    "lo": 3.479833673821369e-06,
+    "hi": 4.0178069060487764e-05,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   }
+  },
+  "risk_at_coverage": {
+   "conf": {
+    "50%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "entropy": {
+    "50%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "margin": {
+    "50%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.0,
+     "boot_mean": 5.2620500947169015e-08,
+     "boot_se": 2.3532603425592394e-06,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "mi": {
+    "50%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "knn": {
+    "50%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.00012496875781054737,
+     "boot_mean": 0.00012228192951762063,
+     "boot_se": 0.00012361975048337973,
+     "lo": 0.0,
+     "hi": 0.00037490627343164207,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.00022217285047767163,
+     "boot_mean": 0.0002176183070428793,
+     "boot_se": 0.00015069474943354302,
+     "lo": 0.0,
+     "hi": 0.000555432126194179,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.0005262050094716902,
+     "boot_mean": 0.0005228372974110713,
+     "boot_se": 0.00022638534861097598,
+     "lo": 0.00010524100189433803,
+     "hi": 0.0009471690170490423,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "v3_trust": {
+    "50%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.0,
+     "boot_mean": 0.0,
+     "boot_se": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.0,
+     "boot_mean": 2.777160630970895e-07,
+     "boot_se": 6.5677332392120376e-06,
+     "lo": 0.0,
+     "hi": 0.0,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.00010524100189433803,
+     "boot_mean": 0.00010297832035360976,
+     "boot_se": 0.0001041049508911813,
+     "lo": 0.0,
+     "hi": 0.0003157230056830141,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  },
+  "conformal": {
+   "split_a0.1": {
+    "coverage": {
+     "point": 0.8914217156568687,
+     "boot_mean": 0.8915143971205759,
+     "boot_se": 0.00308353839807596,
+     "lo": 0.8854229154169166,
+     "hi": 0.8974230153969206,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 0.8914217156568687,
+     "boot_mean": 0.8915143971205759,
+     "boot_se": 0.00308353839807596,
+     "lo": 0.8854229154169166,
+     "hi": 0.8974230153969206,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "split_a0.05": {
+    "coverage": {
+     "point": 0.945510897820436,
+     "boot_mean": 0.9456069286142771,
+     "boot_se": 0.0022519607771335597,
+     "lo": 0.9411092781443711,
+     "hi": 0.9499100179964007,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 0.945510897820436,
+     "boot_mean": 0.9456069286142771,
+     "boot_se": 0.0022519607771335597,
+     "lo": 0.9411092781443711,
+     "hi": 0.9499100179964007,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "aps_a0.1": {
+    "coverage": {
+     "point": 0.999000199960008,
+     "boot_mean": 0.9990054489102179,
+     "boot_se": 0.0003170291853026219,
+     "lo": 0.9983003399320136,
+     "hi": 0.9996000799840032,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0010997800439911,
+     "boot_mean": 1.0010985302939412,
+     "boot_se": 0.0003538728304584545,
+     "lo": 1.000499900019996,
+     "hi": 1.0017996400719855,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "aps_a0.05": {
+    "coverage": {
+     "point": 0.9993001399720056,
+     "boot_mean": 0.9992989402119575,
+     "boot_se": 0.00026413168632077156,
+     "lo": 0.9988002399520096,
+     "hi": 0.9998000399920016,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0021995600879825,
+     "boot_mean": 1.0021899120175963,
+     "boot_se": 0.0005180142414210272,
+     "lo": 1.0012997400519896,
+     "hi": 1.0032993401319736,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "raps_a0.1": {
+    "coverage": {
+     "point": 0.999000199960008,
+     "boot_mean": 0.9990054489102179,
+     "boot_se": 0.0003170291853026219,
+     "lo": 0.9983003399320136,
+     "hi": 0.9996000799840032,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0010997800439911,
+     "boot_mean": 1.0010985302939412,
+     "boot_se": 0.0003538728304584545,
+     "lo": 1.000499900019996,
+     "hi": 1.0017996400719855,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "raps_a0.05": {
+    "coverage": {
+     "point": 0.9993001399720056,
+     "boot_mean": 0.9992989402119575,
+     "boot_se": 0.00026413168632077156,
+     "lo": 0.9988002399520096,
+     "hi": 0.9998000399920016,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0020995800839831,
+     "boot_mean": 1.0020866326734652,
+     "boot_se": 0.00046772770863868373,
+     "lo": 1.0011997600479905,
+     "hi": 1.002999400119976,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  },
+  "aurc_rank_counts": {
+   "conf": [
+    175,
+    685,
+    953,
+    187,
+    0,
+    0
+   ],
+   "entropy": [
+    419,
+    923,
+    612,
+    46,
+    0,
+    0
+   ],
+   "margin": [
+    132,
+    171,
+    427,
+    1016,
+    254,
+    0
+   ],
+   "mi": [
+    1261,
+    14,
+    4,
+    711,
+    9,
+    1
+   ],
+   "knn": [
+    2,
+    0,
+    0,
+    4,
+    7,
+    1987
+   ],
+   "v3_trust": [
+    11,
+    207,
+    4,
+    36,
+    1730,
+    12
+   ]
+  },
+  "aurc_rank1_frac": {
+   "conf": 0.0875,
+   "entropy": 0.2095,
+   "margin": 0.066,
+   "mi": 0.6305,
+   "knn": 0.001,
+   "v3_trust": 0.0055
+  },
+  "aurc_paired_differences": {
+   "conf_minus_entropy": {
+    "mean_diff": 6.143271178026739e-08,
+    "se": 1.0991982608262444e-07,
+    "lo": -1.2994796423583316e-07,
+    "hi": 3.008380971782151e-07,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "conf_minus_margin": {
+    "mean_diff": -3.940660234363878e-07,
+    "se": 3.8176098669507696e-07,
+    "lo": -1.3439670875426018e-06,
+    "hi": 5.996342720971538e-08,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "conf_minus_mi": {
+    "mean_diff": 2.14425074204706e-06,
+    "se": 3.0542774891849205e-06,
+    "lo": -1.5383422539354594e-06,
+    "hi": 9.118913486947885e-06,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "conf_minus_knn": {
+    "mean_diff": -5.850611278962798e-05,
+    "se": 3.0363054389727548e-05,
+    "lo": -0.00012444454076811828,
+    "hi": -9.30813004454857e-06,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "conf_minus_v3_trust": {
+    "mean_diff": -1.116505431488133e-05,
+    "se": 1.0235547675213235e-05,
+    "lo": -3.385821422779994e-05,
+    "hi": 4.555157120686245e-06,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "entropy_minus_margin": {
+    "mean_diff": -4.5549873521665524e-07,
+    "se": 4.3297471803756894e-07,
+    "lo": -1.525781907003614e-06,
+    "hi": 1.198676400495065e-07,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "entropy_minus_mi": {
+    "mean_diff": 2.0828180302667927e-06,
+    "se": 3.021295444786742e-06,
+    "lo": -1.5666566602774131e-06,
+    "hi": 9.011891543968583e-06,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "entropy_minus_knn": {
+    "mean_diff": -5.856754550140825e-05,
+    "se": 3.034914848849581e-05,
+    "lo": -0.0001245313963558757,
+    "hi": -9.36956175356106e-06,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "entropy_minus_v3_trust": {
+    "mean_diff": -1.1226487026661596e-05,
+    "se": 1.0218959715498352e-05,
+    "lo": -3.3885021971940535e-05,
+    "hi": 4.375454356232158e-06,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "margin_minus_mi": {
+    "mean_diff": 2.538316765483448e-06,
+    "se": 3.41156433642121e-06,
+    "lo": -1.4858869755359018e-06,
+    "hi": 1.0150246457421094e-05,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "margin_minus_knn": {
+    "mean_diff": -5.8112046766191595e-05,
+    "se": 3.033545734771116e-05,
+    "lo": -0.0001243116145563056,
+    "hi": -9.178765081210953e-06,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "margin_minus_v3_trust": {
+    "mean_diff": -1.0770988291444941e-05,
+    "se": 1.0359119591433748e-05,
+    "lo": -3.359974582459958e-05,
+    "hi": 5.6093243388301116e-06,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "mi_minus_knn": {
+    "mean_diff": -6.065036353167504e-05,
+    "se": 3.0721808522041736e-05,
+    "lo": -0.00012746700321970681,
+    "hi": -1.0360812564573333e-05,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "mi_minus_v3_trust": {
+    "mean_diff": -1.330930505692839e-05,
+    "se": 9.466689568736549e-06,
+    "lo": -3.379163491671031e-05,
+    "hi": -9.425719819506574e-07,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "knn_minus_v3_trust": {
+    "mean_diff": 4.734105847474665e-05,
+    "se": 2.332939568592719e-05,
+    "lo": 7.225457730584982e-06,
+    "hi": 9.633851257832417e-05,
+    "level": 0.95,
+    "includes_zero": false
+   }
+  },
+  "v3_reliable_error_rate": {
+   "point": 0.0,
+   "reliable_n": 9667,
+   "reliable_errors": 0,
+   "clopper_pearson_lo": 0.0,
+   "clopper_pearson_hi": 0.00038152226280554975,
+   "level": 0.95,
+   "method": "exact Clopper-Pearson (bootstrap percentile is degenerate at 0 events)"
+  }
+ },
+ "crcval": {
+  "n": 7180,
+  "seed": 1,
+  "n_reps": 2000,
+  "level": 0.95,
+  "unit": "tile (image-level, exploratory)",
+  "clustering_respected": false,
+  "accuracy": {
+   "point": 0.947075208913649,
+   "boot_mean": 0.9469713788300835,
+   "boot_se": 0.0026680824860952886,
+   "lo": 0.9415041782729805,
+   "hi": 0.9520891364902507,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "macro_f1": {
+   "point": 0.9194501932336626,
+   "boot_mean": 0.9192919506874038,
+   "boot_se": 0.003544465583158469,
+   "lo": 0.9121388959889543,
+   "hi": 0.9262577010210082,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "nll": {
+   "point": 0.24614325105381563,
+   "boot_mean": 0.2466696525103738,
+   "boot_se": 0.015233887178904733,
+   "lo": 0.2184363231035642,
+   "hi": 0.2778749853447138,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "brier": {
+   "point": 0.08679972797445766,
+   "boot_mean": 0.08701164025938439,
+   "boot_se": 0.004314451838423376,
+   "lo": 0.078389638418747,
+   "hi": 0.09562277250605915,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "ece": {
+   "point": 0.036917967395512494,
+   "boot_mean": 0.03624026742764551,
+   "boot_se": 0.0023208563126625734,
+   "lo": 0.03187049697629302,
+   "hi": 0.04095149232775739,
+   "level": 0.95,
+   "n_reps": 2000,
+   "unit": "tile (image-level, exploratory)",
+   "clustering_respected": false
+  },
+  "per_class_recall": {
+   "ADI": {
+    "point": 0.9566517189835575,
+    "boot_mean": 0.9566339666769278,
+    "boot_se": 0.0056541735931295535,
+    "lo": 0.945277170836005,
+    "hi": 0.9671789469505347,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "BACK": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "DEB": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "LYM": {
+    "point": 0.998422712933754,
+    "boot_mean": 0.9983650327794037,
+    "boot_se": 0.0016103799422480033,
+    "lo": 0.9950083194675541,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUC": {
+    "point": 0.9922705314009662,
+    "boot_mean": 0.992153249621614,
+    "boot_se": 0.002741668346097787,
+    "lo": 0.9864590336331712,
+    "hi": 0.9970703839557927,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUS": {
+    "point": 0.7905405405405406,
+    "boot_mean": 0.7902929078045433,
+    "boot_se": 0.016737919312095697,
+    "lo": 0.7569441612289287,
+    "hi": 0.8222610334418268,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "NORM": {
+    "point": 0.9959514170040485,
+    "boot_mean": 0.9959300451219391,
+    "boot_se": 0.0023853307644928217,
+    "lo": 0.9905913978494624,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "STR": {
+    "point": 0.5771971496437055,
+    "boot_mean": 0.5768347211948247,
+    "boot_se": 0.024001346075880583,
+    "lo": 0.5282520740344702,
+    "hi": 0.6224738378497466,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "TUM": {
+    "point": 0.9935117599351176,
+    "boot_mean": 0.9934683820829366,
+    "boot_se": 0.0023634739051293127,
+    "lo": 0.9885048003181276,
+    "hi": 0.9975768831222931,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   }
+  },
+  "per_class_precision": {
+   "ADI": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "BACK": {
+    "point": 1.0,
+    "boot_mean": 1.0,
+    "boot_se": 0.0,
+    "lo": 1.0,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "DEB": {
+    "point": 0.9186991869918699,
+    "boot_mean": 0.9185715985785137,
+    "boot_se": 0.01467527883493082,
+    "lo": 0.8875370440729483,
+    "hi": 0.9460920477105088,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "LYM": {
+    "point": 0.9952830188679245,
+    "boot_mean": 0.9952421722383205,
+    "boot_se": 0.002738877645694484,
+    "lo": 0.9892129234306649,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUC": {
+    "point": 0.9990272373540856,
+    "boot_mean": 0.9990145293388609,
+    "boot_se": 0.0009660130929693504,
+    "lo": 0.9969573264278581,
+    "hi": 1.0,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "MUS": {
+    "point": 0.7112462006079028,
+    "boot_mean": 0.7108124053158663,
+    "boot_se": 0.017726096288167667,
+    "lo": 0.6759682944467705,
+    "hi": 0.7438853307597824,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "NORM": {
+    "point": 0.9906040268456375,
+    "boot_mean": 0.9904977937163658,
+    "boot_se": 0.003592803403721681,
+    "lo": 0.9828269484808454,
+    "hi": 0.9972375690607734,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "STR": {
+    "point": 0.6694214876033058,
+    "boot_mean": 0.6693897492366209,
+    "boot_se": 0.023849984930807224,
+    "lo": 0.6216197551142303,
+    "hi": 0.7154701968718388,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "TUM": {
+    "point": 0.9768740031897927,
+    "boot_mean": 0.9767794595463024,
+    "boot_se": 0.004295041983083807,
+    "lo": 0.9680741934045431,
+    "hi": 0.985133890776352,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   }
+  },
+  "aurc": {
+   "conf": {
+    "point": 0.004845281353318849,
+    "boot_mean": 0.004863525761264814,
+    "boot_se": 0.0005368491889503427,
+    "lo": 0.003868958344964634,
+    "hi": 0.005998016591331769,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "entropy": {
+    "point": 0.0048355584289957124,
+    "boot_mean": 0.00485398220394489,
+    "boot_se": 0.0005404757035185228,
+    "lo": 0.003859140349285741,
+    "hi": 0.006001909922073221,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "margin": {
+    "point": 0.00481427177777814,
+    "boot_mean": 0.004831760528530109,
+    "boot_se": 0.0005242057040849488,
+    "lo": 0.003853580970195543,
+    "hi": 0.005920011921451432,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "mi": {
+    "point": 0.007413320806571541,
+    "boot_mean": 0.007443103949964508,
+    "boot_se": 0.0010450697140323103,
+    "lo": 0.005660489674536666,
+    "hi": 0.009757127464088832,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "knn": {
+    "point": 0.009377888416393889,
+    "boot_mean": 0.00941063933386423,
+    "boot_se": 0.000689879275042551,
+    "lo": 0.00811340341078416,
+    "hi": 0.010807406349617476,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   },
+   "v3_trust": {
+    "point": 0.007966235186841409,
+    "boot_mean": 0.007993028436382024,
+    "boot_se": 0.000662423391251205,
+    "lo": 0.006777285694157193,
+    "hi": 0.009318379931525842,
+    "level": 0.95,
+    "n_reps": 2000,
+    "unit": "tile (image-level, exploratory)",
+    "clustering_respected": false
+   }
+  },
+  "risk_at_coverage": {
+   "conf": {
+    "50%": {
+     "point": 0.0025069637883008357,
+     "boot_mean": 0.002520473537604457,
+     "boot_se": 0.0008288288800154823,
+     "lo": 0.0011142061281337048,
+     "hi": 0.004178272980501393,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0030176415970287838,
+     "boot_mean": 0.003013463324048282,
+     "boot_se": 0.0008427899719898124,
+     "lo": 0.001392757660167131,
+     "hi": 0.004648328690807767,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0033824114604058893,
+     "boot_mean": 0.0033780342220453637,
+     "boot_se": 0.0008314812537725082,
+     "lo": 0.0017906884202148826,
+     "hi": 0.005173099880620772,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.00383008356545961,
+     "boot_mean": 0.003987552228412256,
+     "boot_se": 0.0008521283885149618,
+     "lo": 0.002437325905292479,
+     "hi": 0.005745125348189415,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.012225317239244816,
+     "boot_mean": 0.012178272980501394,
+     "boot_se": 0.0016217157825177623,
+     "lo": 0.009285051067780872,
+     "hi": 0.01547508511296812,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.02682891071690368,
+     "boot_mean": 0.026885134144553582,
+     "boot_se": 0.0024027868649549723,
+     "lo": 0.022284122562674095,
+     "hi": 0.0318135170796071,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "entropy": {
+    "50%": {
+     "point": 0.0025069637883008357,
+     "boot_mean": 0.00252075208913649,
+     "boot_se": 0.0008289179477921438,
+     "lo": 0.0011142061281337048,
+     "hi": 0.004178272980501393,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0030176415970287838,
+     "boot_mean": 0.0030135793871866293,
+     "boot_se": 0.0008425826259905289,
+     "lo": 0.001392757660167131,
+     "hi": 0.004648328690807767,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0033824114604058893,
+     "boot_mean": 0.003378531635495424,
+     "boot_se": 0.0008312336078572947,
+     "lo": 0.0017906884202148826,
+     "hi": 0.005173099880620772,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.00383008356545961,
+     "boot_mean": 0.003984157381615599,
+     "boot_se": 0.0008544098926565474,
+     "lo": 0.002437325905292479,
+     "hi": 0.005745125348189415,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.011915815536985454,
+     "boot_mean": 0.012143299288146085,
+     "boot_se": 0.0016212098000952418,
+     "lo": 0.009285051067780872,
+     "hi": 0.01547508511296812,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.02682891071690368,
+     "boot_mean": 0.026858012021697696,
+     "boot_se": 0.002350688516695058,
+     "lo": 0.022430728632165373,
+     "hi": 0.0318135170796071,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "margin": {
+    "50%": {
+     "point": 0.0025069637883008357,
+     "boot_mean": 0.0025199164345403903,
+     "boot_se": 0.000829352753346793,
+     "lo": 0.0011142061281337048,
+     "hi": 0.004178272980501393,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0030176415970287838,
+     "boot_mean": 0.002999535747446611,
+     "boot_se": 0.0008400105613567315,
+     "lo": 0.001392757660167131,
+     "hi": 0.004642525533890436,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.0033824114604058893,
+     "boot_mean": 0.0033386390768006366,
+     "boot_se": 0.000827472308904552,
+     "lo": 0.0017906884202148826,
+     "hi": 0.004974134500596896,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.004004178272980502,
+     "boot_mean": 0.004074251392757661,
+     "boot_se": 0.0008459874390328472,
+     "lo": 0.002607068245125356,
+     "hi": 0.005919220055710306,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.012225317239244816,
+     "boot_mean": 0.01224396471680594,
+     "boot_se": 0.0016216891570634123,
+     "lo": 0.009130300216651191,
+     "hi": 0.01547508511296812,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.026682304647412402,
+     "boot_mean": 0.02686079753701803,
+     "boot_se": 0.0024258546702613077,
+     "lo": 0.022284122562674095,
+     "hi": 0.03196012314909837,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "mi": {
+    "50%": {
+     "point": 0.0036211699164345403,
+     "boot_mean": 0.003635933147632312,
+     "boot_se": 0.001002850192742373,
+     "lo": 0.0019498607242339832,
+     "hi": 0.00584958217270195,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.003481894150417827,
+     "boot_mean": 0.003491991643454039,
+     "boot_se": 0.000905120149268333,
+     "lo": 0.0018570102135561746,
+     "hi": 0.005571030640668524,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.004178272980501393,
+     "boot_mean": 0.004159968165539196,
+     "boot_se": 0.0009145722517170849,
+     "lo": 0.00238758456028651,
+     "hi": 0.005968961400716275,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.006267409470752089,
+     "boot_mean": 0.006328255571030641,
+     "boot_se": 0.0010798024706310575,
+     "lo": 0.004352367688022284,
+     "hi": 0.008530640668523676,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.017022593624264934,
+     "boot_mean": 0.017439801918910553,
+     "boot_se": 0.0021069785703245443,
+     "lo": 0.013618074899411947,
+     "hi": 0.02181987000928505,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.041636123735522654,
+     "boot_mean": 0.041421272540683174,
+     "boot_se": 0.0027891887989103976,
+     "lo": 0.03591848702536285,
+     "hi": 0.04691760738894588,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "knn": {
+    "50%": {
+     "point": 0.0002785515320334262,
+     "boot_mean": 0.0002934540389972145,
+     "boot_se": 0.0002931007249797489,
+     "lo": 0.0,
+     "hi": 0.0008356545961002785,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.0018570102135561746,
+     "boot_mean": 0.00199744661095636,
+     "boot_se": 0.0007804977357076773,
+     "lo": 0.0006963788300835655,
+     "hi": 0.003714020427112349,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.007958615200955034,
+     "boot_mean": 0.007974134500596898,
+     "boot_se": 0.001394539800336351,
+     "lo": 0.005372065260644648,
+     "hi": 0.010943095901313172,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.022284122562674095,
+     "boot_mean": 0.022204474233983286,
+     "boot_se": 0.002011520591387082,
+     "lo": 0.018279944289693595,
+     "hi": 0.026288300835654595,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.03419993809965955,
+     "boot_mean": 0.03442610646858557,
+     "boot_se": 0.002379184005519416,
+     "lo": 0.03001779634787992,
+     "hi": 0.03915196533580935,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.044714851194839464,
+     "boot_mean": 0.04461222694619557,
+     "boot_se": 0.0028049539260045094,
+     "lo": 0.03928676147192495,
+     "hi": 0.05028588183550799,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "v3_trust": {
+    "50%": {
+     "point": 0.001671309192200557,
+     "boot_mean": 0.0017058495821727017,
+     "boot_se": 0.0006935163095421761,
+     "lo": 0.0005571030640668524,
+     "hi": 0.003064066852367688,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "60%": {
+     "point": 0.002785515320334262,
+     "boot_mean": 0.0027159935004642524,
+     "boot_se": 0.000802390875369313,
+     "lo": 0.001160631383472609,
+     "hi": 0.0044103992571959145,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "70%": {
+     "point": 0.005372065260644648,
+     "boot_mean": 0.005285913251094311,
+     "boot_se": 0.001149258775869297,
+     "lo": 0.0031834460803820135,
+     "hi": 0.007560684440907282,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "80%": {
+     "point": 0.023676880222841225,
+     "boot_mean": 0.023741556406685238,
+     "boot_se": 0.002058403125269225,
+     "lo": 0.019672701949860726,
+     "hi": 0.027681058495821725,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "90%": {
+     "point": 0.02460538532961931,
+     "boot_mean": 0.024688331785824823,
+     "boot_se": 0.00204293304954678,
+     "lo": 0.02073661405137728,
+     "hi": 0.028628907458991024,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "95%": {
+     "point": 0.033866002052484974,
+     "boot_mean": 0.0339931095147339,
+     "boot_se": 0.002353171861560389,
+     "lo": 0.029467819967746663,
+     "hi": 0.03870400234569711,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  },
+  "conformal": {
+   "split_a0.1": {
+    "coverage": {
+     "point": 0.6334261838440112,
+     "boot_mean": 0.6334636490250697,
+     "boot_se": 0.0057768035706536715,
+     "lo": 0.6222841225626741,
+     "hi": 0.6444289693593315,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 0.6353760445682451,
+     "boot_mean": 0.635416643454039,
+     "boot_se": 0.0057619350518021495,
+     "lo": 0.6240947075208914,
+     "hi": 0.6462395543175488,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "split_a0.05": {
+    "coverage": {
+     "point": 0.7434540389972145,
+     "boot_mean": 0.7434189415041783,
+     "boot_se": 0.005324376508988407,
+     "lo": 0.7327298050139276,
+     "hi": 0.7540389972144846,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 0.746100278551532,
+     "boot_mean": 0.7460576601671309,
+     "boot_se": 0.005291643637450219,
+     "lo": 0.7352367688022284,
+     "hi": 0.7565459610027855,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "aps_a0.1": {
+    "coverage": {
+     "point": 0.9579387186629527,
+     "boot_mean": 0.9578567548746518,
+     "boot_se": 0.002359533204153132,
+     "lo": 0.9530640668523677,
+     "hi": 0.9623955431754875,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0344011142061282,
+     "boot_mean": 1.0344749999999998,
+     "boot_se": 0.0025528303879375452,
+     "lo": 1.0295264623955431,
+     "hi": 1.0395577994428968,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "aps_a0.05": {
+    "coverage": {
+     "point": 0.9649025069637883,
+     "boot_mean": 0.9648449164345404,
+     "boot_se": 0.0021439331553897226,
+     "lo": 0.9605849582172702,
+     "hi": 0.9690807799442896,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0582172701949861,
+     "boot_mean": 1.058325348189415,
+     "boot_se": 0.003469840316939163,
+     "lo": 1.0516713091922005,
+     "hi": 1.0651810584958217,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "raps_a0.1": {
+    "coverage": {
+     "point": 0.9571030640668524,
+     "boot_mean": 0.9570224930362117,
+     "boot_se": 0.0023840713870362643,
+     "lo": 0.9523676880222841,
+     "hi": 0.9615598885793872,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0317548746518106,
+     "boot_mean": 1.0318259052924792,
+     "boot_se": 0.002376909487073013,
+     "lo": 1.027158774373259,
+     "hi": 1.0364937325905292,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   },
+   "raps_a0.05": {
+    "coverage": {
+     "point": 0.9626740947075209,
+     "boot_mean": 0.9626095403899722,
+     "boot_se": 0.002216705524381899,
+     "lo": 0.958217270194986,
+     "hi": 0.9668523676880223,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    },
+    "mean_size": {
+     "point": 1.0501392757660166,
+     "boot_mean": 1.0502472841225627,
+     "boot_se": 0.003069528442254141,
+     "lo": 1.0444289693593314,
+     "hi": 1.0565459610027854,
+     "level": 0.95,
+     "n_reps": 2000,
+     "unit": "tile (image-level, exploratory)",
+     "clustering_respected": false
+    }
+   }
+  },
+  "aurc_rank_counts": {
+   "conf": [
+    0,
+    525,
+    1475,
+    0,
+    0,
+    0
+   ],
+   "entropy": [
+    456,
+    1138,
+    406,
+    0,
+    0,
+    0
+   ],
+   "margin": [
+    1544,
+    337,
+    119,
+    0,
+    0,
+    0
+   ],
+   "mi": [
+    0,
+    0,
+    0,
+    1595,
+    317,
+    88
+   ],
+   "knn": [
+    0,
+    0,
+    0,
+    11,
+    80,
+    1909
+   ],
+   "v3_trust": [
+    0,
+    0,
+    0,
+    394,
+    1603,
+    3
+   ]
+  },
+  "aurc_rank1_frac": {
+   "conf": 0.0,
+   "entropy": 0.228,
+   "margin": 0.772,
+   "mi": 0.0,
+   "knn": 0.0,
+   "v3_trust": 0.0
+  },
+  "aurc_paired_differences": {
+   "conf_minus_entropy": {
+    "mean_diff": 9.543557319923155e-06,
+    "se": 1.1881462810365464e-05,
+    "lo": -1.3854692023536684e-05,
+    "hi": 3.3738258845443134e-05,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "conf_minus_margin": {
+    "mean_diff": 3.17652327347049e-05,
+    "se": 2.0954562698034008e-05,
+    "lo": -6.468351045851642e-06,
+    "hi": 7.350854120293434e-05,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "conf_minus_mi": {
+    "mean_diff": -0.0025795781886996947,
+    "se": 0.0006293538195656297,
+    "lo": -0.004068031168343595,
+    "hi": -0.0016984558645892977,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "conf_minus_knn": {
+    "mean_diff": -0.004547113572599416,
+    "se": 0.0006585457522294458,
+    "lo": -0.0058454709639406905,
+    "hi": -0.003237579203837702,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "conf_minus_v3_trust": {
+    "mean_diff": -0.0031295026751172106,
+    "se": 0.0003654425199073463,
+    "lo": -0.003900514538661549,
+    "hi": -0.0024466971398045246,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "entropy_minus_margin": {
+    "mean_diff": 2.222167541478174e-05,
+    "se": 2.9810133191706644e-05,
+    "lo": -3.3775528600768464e-05,
+    "hi": 8.210350245155888e-05,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "entropy_minus_mi": {
+    "mean_diff": -0.0025891217460196174,
+    "se": 0.0006257227081679649,
+    "lo": -0.004062746655395722,
+    "hi": -0.0017094155423205924,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "entropy_minus_knn": {
+    "mean_diff": -0.0045566571299193405,
+    "se": 0.0006606874965045201,
+    "lo": -0.005861702527785171,
+    "hi": -0.0032479442241616836,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "entropy_minus_v3_trust": {
+    "mean_diff": -0.0031390462324371337,
+    "se": 0.00036657147229073755,
+    "lo": -0.003908558231924709,
+    "hi": -0.0024543016542580226,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "margin_minus_mi": {
+    "mean_diff": -0.002611343421434399,
+    "se": 0.0006415308097297435,
+    "lo": -0.004128619913984888,
+    "hi": -0.0017110696620729208,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "margin_minus_knn": {
+    "mean_diff": -0.004578878805334121,
+    "se": 0.0006501710744864226,
+    "lo": -0.005880078784755952,
+    "hi": -0.003283086154524487,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "margin_minus_v3_trust": {
+    "mean_diff": -0.0031612679078519153,
+    "se": 0.0003627955971784439,
+    "lo": -0.003915650109650025,
+    "hi": -0.0024771495521870596,
+    "level": 0.95,
+    "includes_zero": false
+   },
+   "mi_minus_knn": {
+    "mean_diff": -0.001967535383899723,
+    "se": 0.0010509040416068296,
+    "lo": -0.0037927792690749178,
+    "hi": 0.0003404743619399324,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "mi_minus_v3_trust": {
+    "mean_diff": -0.0005499244864175161,
+    "se": 0.0006873633388447323,
+    "lo": -0.0016822649811149668,
+    "hi": 0.0009885311609537223,
+    "level": 0.95,
+    "includes_zero": true
+   },
+   "knn_minus_v3_trust": {
+    "mean_diff": 0.0014176108974822067,
+    "se": 0.0005809376791588224,
+    "lo": 0.00022689376155789133,
+    "hi": 0.0025894609522173957,
+    "level": 0.95,
+    "includes_zero": false
+   }
+  },
+  "v3_reliable_error_rate": {
+   "point": 0.0,
+   "reliable_n": 4296,
+   "reliable_errors": 0,
+   "clopper_pearson_lo": 0.0,
+   "clopper_pearson_hi": 0.0008583091545738133,
+   "level": 0.95,
+   "method": "exact Clopper-Pearson (bootstrap percentile is degenerate at 0 events)"
+  }
+ }
+}

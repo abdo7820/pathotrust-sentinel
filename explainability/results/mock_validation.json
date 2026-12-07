@@ -1,0 +1,91 @@
+{
+  "label": "SYNTHETIC / MOCK ONLY \u2014 not histology results",
+  "methods": {
+    "linear_ig_exact": {
+      "max_abs_error_vs_closed_form": 1.6298145055770874e-09,
+      "localisation_mass_gt": 1.0
+    },
+    "cnn_ig": {
+      "prob_target": 0.7414668798446655,
+      "localisation_mass_gt": 0.9713399437077249,
+      "localisation_mass_distractor": 0.001801302886029896,
+      "deletion_auc": 0.6311396956443787,
+      "insertion_auc": 0.8155099153518677,
+      "random_deletion_auc": 0.7070788741111755,
+      "random_insertion_auc": 0.7494470477104187,
+      "faithfulness": 0.14200204610824585
+    },
+    "cnn_gradcam": {
+      "prob_target": 0.7414668798446655,
+      "localisation_mass_gt": 0.8922627261881936,
+      "localisation_mass_distractor": 0.0017510858599952964,
+      "deletion_auc": 0.6312958598136902,
+      "insertion_auc": 0.815409243106842,
+      "random_deletion_auc": 0.7070788741111755,
+      "random_insertion_auc": 0.7494470477104187,
+      "faithfulness": 0.1417452096939087
+    },
+    "cnn_patch_occlusion": {
+      "prob_target": 0.7414668798446655,
+      "localisation_mass_gt": 1.0,
+      "localisation_mass_distractor": 0.0,
+      "deletion_auc": 0.630095899105072,
+      "insertion_auc": 0.816176176071167,
+      "random_deletion_auc": 0.7070788741111755,
+      "random_insertion_auc": 0.7494470477104187,
+      "faithfulness": 0.1437121033668518
+    },
+    "cnn_ig_stability": {
+      "pearson_mean": 0.9987419200236762,
+      "pearson_min": 0.9986488267312081,
+      "topk_overlap_mean": 0.7750611246943766,
+      "topk_overlap_min": 0.6601466992665037
+    },
+    "cnn_ig_baseline_stability": {
+      "pairwise_pearson": {
+        "zero_vs_grey": 0.9859126514997745,
+        "zero_vs_channel_mean": 0.9997661146690686,
+        "grey_vs_channel_mean": 0.989299371544341
+      },
+      "mean": 0.9916593792377281,
+      "min": 0.9859126514997745
+    },
+    "cnn_patch_sensitivity": {
+      "delta_least": 0.003015279769897461,
+      "delta_most": 0.2375493049621582,
+      "ratio_most_over_least": 78.7818454969558
+    },
+    "cnn_saturated_occlusion": {
+      "prob_target": 1.0,
+      "localisation_mass_gt": 1.0,
+      "deletion_auc": 0.9906976222991943,
+      "random_deletion_auc": 0.99976780017217,
+      "faithfulness": 0.009109556674957275,
+      "diagnosis": {
+        "saturated": true,
+        "faithfulness_collapsed": true,
+        "prob": 1.0,
+        "faithfulness": 0.009109556674957275,
+        "deletion_minus_random_gap": 0.009070177872975704,
+        "verdict": "SATURATED: prob ~1.0 and faithfulness collapsed toward random \u2014 occlusion cannot measure attribution here; use IG (gradient-based, not prob-drop-based) or lower the decision threshold for the explanation."
+      }
+    },
+    "vit_gradcam_applicability": {
+      "applicable": false,
+      "reason": "No Conv2d layer: Grad-CAM needs a convolutional feature map. Pure ViT / MLP-head models cannot use Grad-CAM; use IG or attention attribution.",
+      "conv_layers": [],
+      "vit_markers": [
+        "encoder.layers.0.self_attn",
+        "encoder.layers.0.self_attn.out_proj"
+      ]
+    },
+    "vit": {
+      "gradcam_refused": true,
+      "prob_target": 0.3433925211429596,
+      "ig_localisation_mass_gt": 0.4523529646767517,
+      "attention_localisation_mass_gt": 0.06255705119301923,
+      "attention_patch_sum": 0.9999999403953552
+    }
+  },
+  "runtime_seconds": 1.7
+}

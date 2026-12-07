@@ -1,0 +1,303 @@
+{
+  "config": {
+    "block": 2048,
+    "date": "2026-12-07 16:56 UTC",
+    "embedding_source": "data/embeddings/phikon2 (phikon2, 49 train + 4 crcval shards, Drive PathoTrust/embeddings_phikon2)",
+    "manifest_drive_id": "1KENr6hB_tefqfqXDMm8358NqotBVwjYS",
+    "manifest_path": "data/manifest.csv",
+    "seed": 0,
+    "threshold": 0.99,
+    "threshold_ladder": [
+      0.99,
+      0.995,
+      0.999,
+      0.9999
+    ],
+    "versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "python": "3.12.3",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "torch": "2.15.0+cpu"
+    }
+  },
+  "identifiers": {
+    "all_crcval_have_tcga_tag": true,
+    "any_nct100k_has_tcga_tag": false,
+    "crcval": {
+      "alphabet": [
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "K",
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "V",
+        "W",
+        "Y"
+      ],
+      "alphabet_is_20_letter": true,
+      "max_multiplicity": 1,
+      "n": 7180,
+      "n_duplicated_suffixes": 0,
+      "n_unique": 7180,
+      "suffix_lengths": {
+        "8": 7180
+      }
+    },
+    "cross_dataset_suffix_overlap": 0,
+    "n_crcval": 7180,
+    "n_nct100k": 100000,
+    "n_total": 107180,
+    "nct100k": {
+      "alphabet": [
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "K",
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "V",
+        "W",
+        "Y"
+      ],
+      "alphabet_is_20_letter": true,
+      "max_multiplicity": 1,
+      "n": 100000,
+      "n_duplicated_suffixes": 0,
+      "n_unique": 100000,
+      "suffix_lengths": {
+        "8": 100000
+      }
+    },
+    "slide_key_recoverable": false,
+    "suffixes_in_multiple_classes": 0
+  },
+  "manifest": {
+    "class_balance": {
+      "calib": {
+        "counts": {
+          "ADI": 1041,
+          "BACK": 1057,
+          "DEB": 1152,
+          "LYM": 1156,
+          "MUC": 890,
+          "MUS": 1354,
+          "NORM": 877,
+          "STR": 1045,
+          "TUM": 1432
+        },
+        "n": 10004,
+        "proportions": {
+          "ADI": 0.1041,
+          "BACK": 0.1057,
+          "DEB": 0.1152,
+          "LYM": 0.1156,
+          "MUC": 0.089,
+          "MUS": 0.1353,
+          "NORM": 0.0877,
+          "STR": 0.1045,
+          "TUM": 0.1431
+        }
+      },
+      "crcval": {
+        "counts": {
+          "ADI": 1338,
+          "BACK": 847,
+          "DEB": 339,
+          "LYM": 634,
+          "MUC": 1035,
+          "MUS": 592,
+          "NORM": 741,
+          "STR": 421,
+          "TUM": 1233
+        },
+        "n": 7180,
+        "proportions": {
+          "ADI": 0.1864,
+          "BACK": 0.118,
+          "DEB": 0.0472,
+          "LYM": 0.0883,
+          "MUC": 0.1442,
+          "MUS": 0.0825,
+          "NORM": 0.1032,
+          "STR": 0.0586,
+          "TUM": 0.1717
+        }
+      },
+      "train": {
+        "counts": {
+          "ADI": 8325,
+          "BACK": 8452,
+          "DEB": 9209,
+          "LYM": 9245,
+          "MUC": 7116,
+          "MUS": 10828,
+          "NORM": 7010,
+          "STR": 8356,
+          "TUM": 11453
+        },
+        "n": 79994,
+        "proportions": {
+          "ADI": 0.1041,
+          "BACK": 0.1057,
+          "DEB": 0.1151,
+          "LYM": 0.1156,
+          "MUC": 0.089,
+          "MUS": 0.1354,
+          "NORM": 0.0876,
+          "STR": 0.1045,
+          "TUM": 0.1432
+        }
+      },
+      "val": {
+        "counts": {
+          "ADI": 1041,
+          "BACK": 1057,
+          "DEB": 1151,
+          "LYM": 1156,
+          "MUC": 890,
+          "MUS": 1354,
+          "NORM": 876,
+          "STR": 1045,
+          "TUM": 1432
+        },
+        "n": 10002,
+        "proportions": {
+          "ADI": 0.1041,
+          "BACK": 0.1057,
+          "DEB": 0.1151,
+          "LYM": 0.1156,
+          "MUC": 0.089,
+          "MUS": 0.1354,
+          "NORM": 0.0876,
+          "STR": 0.1045,
+          "TUM": 0.1432
+        }
+      }
+    },
+    "image_id": {
+      "n_duplicated_image_ids": 0,
+      "n_rows": 107180,
+      "n_unique_image_ids": 107180,
+      "pass": true
+    },
+    "md5": {
+      "n_duplicate_files": 0,
+      "n_unique_md5": 107180,
+      "n_with_md5": 107180,
+      "pass": true
+    },
+    "patient_id": {
+      "any_real_patient_id": false,
+      "distinct_values": {
+        "unknown": 107180
+      },
+      "n_unknown": 107180
+    },
+    "split_disjoint": {
+      "n_image_ids_in_multiple_splits": 0,
+      "pass": true,
+      "split_counts": {
+        "calib": 10004,
+        "crcval": 7180,
+        "train": 79994,
+        "val": 10002
+      }
+    }
+  },
+  "near_duplicates": {
+    "all_finite": true,
+    "by_split": {
+      "images_involved": {},
+      "n_cross_split_pairs": 0,
+      "n_within_split_pairs": 0,
+      "pair_counts": {}
+    },
+    "coverage": {
+      "n_extra": 0,
+      "n_loaded": 107180,
+      "n_manifest": 107180,
+      "n_missing": 0
+    },
+    "embedding_dim": 1024,
+    "max_sim": {
+      "frac_gt_0.99": 0.0,
+      "frac_gt_0.999": 0.0,
+      "mean": 0.9143,
+      "n": 107180,
+      "n_gt_0.99": 0,
+      "n_gt_0.999": 0,
+      "percentiles": {
+        "p100": 0.9867,
+        "p50": 0.9219,
+        "p90": 0.9561,
+        "p95": 0.9623,
+        "p99": 0.9717,
+        "p99.9": 0.9806
+      }
+    },
+    "n_embeddings": 107180,
+    "n_pairs_gt_threshold": 0,
+    "provenance": {
+      "crcval": {
+        "model_id": [
+          "phikon2"
+        ],
+        "n_images": 7180,
+        "n_shards": 4,
+        "prep_version": [
+          "v1"
+        ]
+      },
+      "train": {
+        "model_id": [
+          "phikon2"
+        ],
+        "n_images": 100000,
+        "n_shards": 49,
+        "prep_version": [
+          "v1"
+        ]
+      }
+    },
+    "threshold_counts": {
+      "> 0.99": 0,
+      "> 0.995": 0,
+      "> 0.999": 0,
+      "> 0.9999": 0
+    },
+    "top_pairs": []
+  },
+  "verdict": {
+    "cross_split_pairs": 0,
+    "exact_duplicate_files_md5": 0,
+    "leakage": "no_leakage_detected",
+    "note": "No leakage was found by any check the available data supports. Slide/patient-level disjointness CANNOT be determined from the identifiers: they carry no slide or patient key (see identifiers section). Residual risk: tiles from the same slide may sit in different splits; the near-duplicate search bounds that risk to pairs with cosine > 0.99, of which none cross splits.",
+    "slide_level_disjointness": "cannot_be_determined",
+    "threshold": 0.99
+  }
+}

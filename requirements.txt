@@ -1,0 +1,15 @@
+# PathoTrust v3 — runtime + test dependencies
+# Install: pip install -r requirements.txt
+# faiss-cpu is intentionally NOT listed: it is only needed for the
+# optional approximate-HNSW path and is imported lazily.
+fastapi
+uvicorn
+streamlit
+huggingface_hub
+numpy
+scipy
+scikit-learn==1.9.1
+joblib
+pyyaml
+pytest
+httpx

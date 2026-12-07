@@ -88,7 +88,7 @@ jobs:
             if curl -sf http://localhost:8000/health > /dev/null; then echo "API is up"; break; fi
             sleep 5
           done
-          curl -sf http://localhost:8000/health
+          curl -sf http://localhost:8000/health || { echo "API did not come up — api container logs:"; docker compose logs api; exit 1; }
           curl -sf http://localhost:8000/version
 
       - name: Wait for dashboard

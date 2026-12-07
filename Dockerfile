@@ -3,12 +3,16 @@
 # production/, medtrust/, conformal/, inference_perf/,
 # shift_detection/ and trust_engine_v3/).
 #
-# The v3 models (377 MB) are downloaded from the public Hugging Face
-# repo at BUILD time and baked into the image, so the container
-# starts instantly with no download at runtime. If you would rather
-# keep the image small, delete the RUN snapshot_download line below:
-# the service will then download the models on first start instead
-# (config.py resolver falls back to Hugging Face).
+# The v3 models (377 MB) and the medtrust package are downloaded from
+# the public Hugging Face repo at BUILD time and baked into the image,
+# so the container starts instantly with no download at runtime — and
+# the image never depends on medtrust/ being committed in this repo
+# (the service unpickles medtrust.classifier from heads.joblib, so a
+# missing medtrust/ used to crash the container on startup with
+# "No module named 'medtrust'"). If you would rather keep the image
+# small, delete the RUN snapshot_download line below: the service will
+# then download the models on first start instead (config.py resolver
+# falls back to Hugging Face) — but medtrust/ must then be in the repo.
 
 FROM python:3.12-slim
 
@@ -19,7 +23,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='abdo7800/pathotrust-v3', allow_patterns=['production/artifacts/heads.joblib', 'production/artifacts/refs.npz', 'production/artifacts/manifest.json'], local_dir='.')"
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='abdo7800/pathotrust-v3', allow_patterns=['production/artifacts/heads.joblib', 'production/artifacts/refs.npz', 'production/artifacts/manifest.json', 'medtrust/*.py'], local_dir='.')"
 
 EXPOSE 8000 8501
 

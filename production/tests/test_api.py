@@ -117,3 +117,67 @@ def test_web_ui_and_samples(client):
     one = client.get("/samples/0").json()
     assert len(one["embedding"]) == 1024
     assert client.get(f"/samples/{len(listed)}").status_code == 404
+
+
+def _tiny_png():
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), (200, 120, 140)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_explain_image_no_embedder_503(client, monkeypatch):
+    monkeypatch.delenv("EMBEDDER_URL", raising=False)
+    r = client.post("/explain_image", content=_tiny_png())
+    assert r.status_code == 503
+
+
+def test_explain_image_bad_image_422(client, monkeypatch):
+    monkeypatch.setenv("EMBEDDER_URL", "http://127.0.0.1:9")
+    r = client.post("/explain_image", content=b"not an image at all")
+    assert r.status_code == 422
+
+
+def test_explain_image_returns_grid(client, monkeypatch, service):
+    import production.app as app_mod
+    from production.samples import load_samples
+    s = load_samples()
+    base = s["embeddings"][0].astype(float)
+    rng = np.random.default_rng(0)
+    calls = {"n": 0}
+
+    async def fake_embed(url, data):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return base
+        return base + rng.normal(0, 0.05, 1024)
+
+    monkeypatch.setenv("EMBEDDER_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(app_mod, "_embed_bytes", fake_embed)
+    r = client.post("/explain_image", content=_tiny_png())
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["embedding"]) == 1024
+    assert body["report"]["predicted_class"] in service.classes
+    hm = body["heatmap"]
+    assert hm["grid"] == 4
+    assert hm["method"] in ("prob_drop", "embedding_shift")
+    vals = hm["values"]
+    assert len(vals) == 4 and all(len(row) == 4 for row in vals)
+    assert all(0.0 <= v <= 1.0 for row in vals for v in row)
+    assert max(v for row in vals for v in row) > 0
+    assert calls["n"] == 17  # base + 16 masked variants
+
+
+def test_monitoring_dashboard_static(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "/static/dashboard-3d.html" in page.text
+    dash = client.get("/static/dashboard-3d.html")
+    assert dash.status_code == 200
+    assert "per_class_f1_reproduction" in dash.text
+    assert "reproduction ensemble" in dash.text
+    js = client.get("/static/assets/three.min.js")
+    assert js.status_code == 200
+    assert len(js.content) > 100_000

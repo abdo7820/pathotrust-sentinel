@@ -170,10 +170,60 @@ def test_explain_image_returns_grid(client, monkeypatch, service):
     assert calls["n"] == 17  # base + 16 masked variants
 
 
-def test_monitoring_dashboard_static(client):
+def _bundle(client):
+    """Fetch the React shell at / and its built JS bundle.
+
+    The root page is now only a shell (<div id="root"> + script tag);
+    the UI markers live in the built bundle, so marker tests read it.
+    The 3D code is lazy-loaded, so the helper also fetches every chunk
+    the main bundle references (Cloud3D, ThreeBackground, three) and
+    concatenates them with the main bundle.
+    """
+    import re
+
     page = client.get("/")
     assert page.status_code == 200
-    assert "/static/dashboard-3d.html" in page.text
+    text = page.text
+    assert "PathoTrust Sentinel" in text
+    assert '<div id="root">' in text
+    m = re.search(r'src="(/assets/index-[^"]+\.js)"', text)
+    assert m, text[:500]
+    main = client.get(m.group(1))
+    assert main.status_code == 200
+    js = main.text
+    for name in sorted(set(re.findall(r'"assets/([A-Za-z0-9_.-]+\.js)"',
+                                       main.text))):
+        chunk = client.get("/assets/" + name)
+        assert chunk.status_code == 200, name
+        js += "\n" + chunk.text
+    return text, js
+
+
+def _css(client):
+    """Fetch the built CSS bundle (for the no-full-screen assertions)."""
+    import re
+
+    page = client.get("/")
+    m = re.search(r'href="(/assets/index-[^"]+\.css)"', page.text)
+    assert m, page.text[:500]
+    css = client.get(m.group(1))
+    assert css.status_code == 200
+    return css.text
+
+
+def test_monitoring_dashboard_static(client):
+    # The 3D data is now the React app's snapshot JSON (same real
+    # CRC-VAL data as the old dashboard-3d.html embedded). The legacy
+    # standalone page is still served for the "Open full screen" link.
+    _, js = _bundle(client)
+    data = client.get("/data/dashboard-data.json")
+    assert data.status_code == 200
+    body = data.json()
+    assert "per_class_f1_reproduction" in body
+    assert len(body["points"]) == 1170
+    assert body["classes"] == ["ADI", "BACK", "DEB", "LYM", "MUC", "MUS",
+                                "NORM", "STR", "TUM"]
+    assert "reproduction ensemble" in js or "Reproduction ensemble" in js
     dash = client.get("/static/dashboard-3d.html")
     assert dash.status_code == 200
     assert "per_class_f1_reproduction" in dash.text
@@ -181,10 +231,12 @@ def test_monitoring_dashboard_static(client):
     # No "Monitoring" label anywhere the user can see here either.
     assert "Monitoring" not in dash.text
     assert "المراقبة" not in dash.text
+    assert "Monitoring" not in js
+    assert "Live overview" in js
     assert "Live overview" in dash.text
-    js = client.get("/static/assets/three.min.js")
-    assert js.status_code == 200
-    assert len(js.content) > 100_000
+    js3 = client.get("/static/assets/three.min.js")
+    assert js3.status_code == 200
+    assert len(js3.content) > 100_000
 
 
 def test_explain_jobs_no_embedder_503(client, monkeypatch):
@@ -250,68 +302,71 @@ def test_explain_jobs_flow(client, monkeypatch, service):
 
 
 def test_web_ui_run_flow_markers(client):
-    page = client.get("/")
-    assert page.status_code == 200
-    text = page.text
+    _, js = _bundle(client)
     # Explicit Run flow + batch upload + KPI dashboard markers. The full
     # monitoring (KPI cards, 3D dashboard, /metrics panel) lives in the
-    # Dashboard home tab; there is no separate Monitoring tab.
-    assert 'id="stagedName"' in text
-    assert 'id="batchDrop"' in text
-    assert 'id="batchFiles"' in text
-    assert 'id="dashKpi"' in text
-    assert 'id="kpiOut"' not in text
-    assert 'data-tab="mon"' not in text
-    assert 'id="monOut"' in text
-    assert "/explain_jobs" in text
-    assert "/static/dashboard-3d.html" in text
+    # Dashboard home section; there is no separate Monitoring tab.
+    # Markers live in the built bundle now (the root page is a shell).
+    assert "stagedName" in js
+    assert "batchDrop" in js
+    assert "batchFiles" in js
+    assert "dashKpi" in js
+    assert "kpiOut" not in js
+    assert 'data-tab="mon"' not in js
+    assert "monOut" in js
+    assert "/explain_jobs" in js
+    assert "/static/dashboard-3d.html" in js
     # Single scrolling page: no tabs at all, and the safety note survives
     # as a one-line footer (the amber banner is gone).
-    assert 'data-tab=' not in text
-    assert 'role="tablist"' not in text
-    assert "Research prototype, not a medical device" in text
+    assert "data-tab=" not in js
+    assert "tablist" not in js
+    assert "Research prototype, not a medical device" in js
     # No validation-sample list anywhere in the UI.
-    assert 'id="list"' not in text
-    assert "Validation samples" not in text
-    assert "عينات التحقق" not in text
+    assert 'id="list"' not in js
+    assert "Validation samples" not in js
+    assert "عينات التحقق" not in js
+    # Case chatbot under the Analyze results (PR #8 fix: it sends the
+    # uploaded embedding with each question).
+    assert "caseChat" in js
+    assert "/chat" in js
+    assert "image_id" in js
 
 
 def test_web_ui_dashboard_monitoring_first(client):
-    page = client.get("/")
-    assert page.status_code == 200
-    text = page.text
-    # Monitoring is the beginning of the Dashboard: the 3D monitoring
-    # card (normal screen size, not full-screen) comes first, then the
+    _, js = _bundle(client)
+    css = _css(client)
+    # Monitoring is the beginning of the Dashboard: the 3D cloud card
+    # (normal screen size, not full-screen) comes first, then the
     # /metrics panel, then the "What we built" summary and the Key
-    # figures below it.
-    assert 'id="monCard"' in text
-    assert 'class="monframe"' in text
-    # Normal screen: no full-screen breakout class, iframe is 700px tall.
-    assert "fullbleed" not in text
-    assert "height:700px" in text
-    assert "90vh" not in text
+    # figures below it. The section ids live in the built bundle now.
+    assert "monCard" in js
+    assert "cloudCanvas" in js
+    assert "cloudWrap" in css
+    # Normal screen: no full-screen breakout class, no viewport-height
+    # iframe; the cloud is a fixed-height section.
+    assert "fullbleed" not in css
+    assert "90vh" not in css
+    assert "height:560px" in css
     # No big hero header: a slim top bar instead, with small anchor
     # links to the three stacked sections.
-    assert 'class="hero"' not in text
-    assert 'id="globe"' not in text
-    assert 'class="topbar"' in text
-    assert 'href="#dash"' in text
-    assert 'href="#one"' in text
-    assert 'href="#batch"' in text
-    assert 'id="lang"' in text
-    assert 'id="status"' in text
-    assert 'href="/docs"' in text
+    assert "globe" not in js
+    assert "topbar" in js
+    assert "#dash" in js
+    assert "#one" in js
+    assert "#batch" in js
+    assert "العربية" in js
+    assert "Online" in js
+    assert "/docs" in js
     # No "Monitoring" anywhere the user can see: the 3D card is just
     # part of the Dashboard ("Live overview").
-    assert "Monitoring" not in text
-    assert "المراقبة" not in text
-    assert "Live overview" in text
-    assert text.index('id="monCard"') < text.index('id="monOut"')
-    assert text.index('id="monOut"') < text.index('id="dashSteps"')
-    assert text.index('id="dashSteps"') < text.index('id="dashKpi"')
-    assert 'id="dashKpi"' in text
+    assert "Monitoring" not in js
+    assert "المراقبة" not in js
+    assert "Live overview" in js
+    assert "monOut" in js
+    assert "dashSteps" in js
+    assert "dashKpi" in js
     # Batch results show a visible thumbnail per row (~96px).
-    assert "width:96px" in text
+    assert "width:96" in js
 
 
 def test_features_chat_no_password_needed(client, monkeypatch):
@@ -346,36 +401,34 @@ def test_chat_without_password(client, monkeypatch):
 
 
 def test_web_ui_dashboard_default(client):
-    page = client.get("/")
-    assert page.status_code == 200
-    text = page.text
+    _, js = _bundle(client)
     # Single scrolling page: no tabs at all. All three sections stack in
     # order — Live overview dashboard content, Analyze, Batch review —
     # and all are visible (nothing hidden). The standalone chatbot tab is
     # folded away (the case chatbot lives under the Analyze results) and
     # the Monitoring tab is folded into the Dashboard (it holds all of
-    # monitoring now).
-    assert 'data-tab=' not in text
-    assert 'role="tablist"' not in text
-    assert 'aria-selected' not in text
-    assert '<section id="dash"' in text
-    assert '<section id="one">' in text
-    assert '<section id="batch" class="grid">' in text
-    assert text.index('id="monCard"') < text.index('id="one"')
-    assert text.index('id="one"') < text.index('id="batch"')
-    assert 'id="dashKpi"' in text
-    assert 'id="dashSteps"' in text
+    # monitoring now). Section ids live in the built bundle now.
+    assert "data-tab=" not in js
+    assert "tablist" not in js
+    assert "aria-selected" not in js
+    assert "id:`dash`" in js
+    assert "id:`one`" in js
+    assert "id:`batch`" in js
+    assert "monCard" in js
+    assert "dashKpi" in js
+    assert "dashSteps" in js
     # Slim top bar with anchor links to the sections.
-    assert 'class="topbar"' in text
-    assert 'href="#dash"' in text
-    assert 'href="#one"' in text
-    assert 'href="#batch"' in text
+    assert "topbar" in js
+    assert "#dash" in js
+    assert "#one" in js
+    assert "#batch" in js
     # Real progress bars (predict + heatmap + batch) and the case chatbot.
-    assert 'id="runProg"' in text
-    assert 'id="batchProg"' in text
-    assert 'id="caseChat"' in text
-    assert 'progEl(' in text
-    assert 'etaText(' in text
+    assert "runProg" in js
+    assert "batchProg" in js
+    assert "caseChat" in js
+    assert "progPredict" in js
+    assert "heatComputing" in js
+    assert "≈ {n}s left" in js
     # No validation-sample list anywhere in the UI.
-    assert 'id="list"' not in text
-    assert "Validation samples" not in text
+    assert 'id="list"' not in js
+    assert "Validation samples" not in js

@@ -8,3 +8,6 @@ venv
 /data
 production/logs
 production/tests
+# React frontend build output and deps (built in the node stage)
+frontend/dist
+frontend/node_modules

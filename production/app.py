@@ -378,7 +378,7 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         except ServiceError as exc:
             raise HTTPException(422, str(exc)) from exc
         box = Toolbox(service, samples, None, None,
-                      dict(embedding=x, image_id=None))
+                      dict(embedding=x, image_id=None, source="upload"))
         return box.similar_cases()
 
     @app.get("/features")
@@ -418,11 +418,13 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         try:
             if req.embedding is not None:
                 case = dict(embedding=validate_embedding(req.embedding),
-                            image_id=req.image_id or "uploaded case")
+                            image_id=req.image_id or "uploaded case",
+                            source="upload")
             elif req.sample is not None and req.sample <= len(samples["image_ids"]):
                 i = req.sample - 1
                 case = dict(embedding=samples["embeddings"][i].astype(float),
-                            image_id=samples["image_ids"][i])
+                            image_id=samples["image_ids"][i],
+                            source="sample")
         except ServiceError as exc:
             raise HTTPException(422, str(exc)) from exc
         toolbox = Toolbox(service, samples, index_cache[0], _analytics, case)

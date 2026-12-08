@@ -7,6 +7,8 @@ Endpoints:
   GET  /               the React web interface (frontend/dist, built by
                        Vite — see frontend/README.md; CI and Docker build
                        it, never commit a prebuilt dist/)
+  GET  /analyze        the Test page — same React shell (SPA fallback),
+                       so a direct visit or refresh loads the app
   GET  /samples        staged val samples; /samples/{i} adds the embedding
   GET  /features       which optional features are configured
   POST /chat           chatbot (CHAT_PASSWORD + GROQ_API_KEY)
@@ -55,6 +57,7 @@ from typing import Literal
 import httpx
 import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image as PILImage
 from pydantic import BaseModel, Field
@@ -611,6 +614,18 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         data = await _read_image_body(request)
         img = _open_tile_image(data)
         return await _explain_pipeline(url, data, img)
+
+    # SPA route: the Test page (/analyze) serves the same built
+    # React shell, so a direct visit or refresh loads the app
+    # instead of a 404. Registered before the static mount (which
+    # would 404 on /analyze); every API route above takes
+    # precedence, and /assets + /data keep being served by the
+    # mount below. Both spellings are registered so /analyze/
+    # does not depend on the redirect-slashes behaviour.
+    @app.get("/analyze")
+    @app.get("/analyze/")
+    def spa_analyze():
+        return FileResponse(FRONTEND_DIST / "index.html")
 
     # React frontend (Vite build) at / — mounted LAST so every API
     # route above takes precedence. StaticFiles(html=True) serves

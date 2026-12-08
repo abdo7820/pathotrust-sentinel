@@ -1,10 +1,14 @@
-// PathoTrust Sentinel — React single page.
-// One scrolling page: slim top bar -> Live overview (3D embedding
-// cloud, charts, KPIs, live /metrics) -> Analyze (upload + Run +
-// report + case chatbot) -> Batch review -> small footer disclaimer.
-// No tabs, no banner, no "Monitoring" label anywhere. The 3D
-// background and the embedding cloud are lazy-loaded so the three.js
-// chunk never blocks the first paint.
+// PathoTrust Sentinel — React app, two pages, Command Center look.
+// Home (/) — Command Center Live overview (big KPI tiles, 3D
+// embedding cloud, drift, class distribution, live /metrics,
+// What we built) + Batch review. Test (/analyze) — the full Analyze
+// flow: upload + Run + annotated image + heatmap image + full
+// report + case chatbot. Client-side routing (a lightweight route
+// switch on the pathname) with real hrefs, and the FastAPI SPA
+// fallback serves the same shell on a direct visit or refresh of
+// /analyze. No tabs, no banner, no monitoring label anywhere.
+// The 3D background and the embedding cloud are lazy-loaded so the
+// three.js chunk never blocks the first paint.
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { T } from './i18n.js'
@@ -26,6 +30,11 @@ function initialLang() {
   }
 }
 
+function currentRoute() {
+  const p = window.location.pathname.replace(/\/+$/, '')
+  return p === '/analyze' ? 'analyze' : 'home'
+}
+
 export default function App() {
   const [lang, setLang] = useState(initialLang)
   const [feat, setFeat] = useState({})
@@ -33,6 +42,7 @@ export default function App() {
   const [model, setModel] = useState('')
   const [mon, setMon] = useState(null)
   const [monErr, setMonErr] = useState('')
+  const [route, setRoute] = useState(currentRoute)
   const imgInputRef = useRef(null)
   const caseHook = useOpenCase(lang)
   const t = (k) => T[lang][k]
@@ -41,6 +51,40 @@ export default function App() {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
   }, [lang])
+
+  useEffect(() => {
+    const onPop = () => setRoute(currentRoute())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // Scroll to an anchor after the route renders (the browser's own
+  // anchor scroll fires before React mounts, so do it ourselves).
+  function scrollToHash(hash) {
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return
+    }
+    const el = document.getElementById(hash)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1)
+    if (hash) {
+      const id = setTimeout(() => scrollToHash(hash), 60)
+      return () => clearTimeout(id)
+    }
+    return undefined
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route])
+
+  function navigate(path) {
+    const [pathname, hash] = path.split('#')
+    window.history.pushState(null, '', path)
+    setRoute(pathname === '/analyze' ? 'analyze' : 'home')
+    setTimeout(() => scrollToHash(hash || ''), 60)
+  }
 
   async function loadMon() {
     setMonErr('')
@@ -81,18 +125,31 @@ export default function App() {
         <ThreeBackground />
       </Suspense>
       <div className="wrap">
-        <TopBar lang={lang} t={t} online={online} feat={feat} onLang={toggleLang} />
-        <LiveOverview
+        <TopBar
           lang={lang}
           t={t}
-          mon={mon}
-          monErr={monErr}
-          onRefresh={loadMon}
           online={online}
-          model={model}
+          feat={feat}
+          onLang={toggleLang}
+          route={route}
+          onNavigate={navigate}
         />
-        <Analyze lang={lang} t={t} feat={feat} caseHook={caseHook} imgInputRef={imgInputRef} />
-        <Batch lang={lang} t={t} caseHook={caseHook} />
+        {route === 'analyze' ? (
+          <Analyze lang={lang} t={t} feat={feat} caseHook={caseHook} imgInputRef={imgInputRef} />
+        ) : (
+          <>
+            <LiveOverview
+              lang={lang}
+              t={t}
+              mon={mon}
+              monErr={monErr}
+              onRefresh={loadMon}
+              online={online}
+              model={model}
+            />
+            <Batch lang={lang} t={t} caseHook={caseHook} goAnalyze={() => navigate('/analyze')} />
+          </>
+        )}
         <footer id="foot">
           {(model ? model + ' — ' : '') + t('notice')}
         </footer>

@@ -77,6 +77,7 @@ export default function Analyze({ lang, t, feat, caseHook, imgInputRef }) {
 
   return (
     <section id="one">
+      <h2 style={{ marginBottom: 12 }}>{t('tabTest')}</h2>
       <div className="grid two">
         <div className="card">
           <h2>{t('imgTitle')}</h2>

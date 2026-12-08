@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { postBytes } from '../api.js'
 import { etaLabel, pct, tone } from '../lib/format.js'
 
-export default function Batch({ lang, t, caseHook }) {
+export default function Batch({ lang, t, caseHook, goAnalyze }) {
   const [batchFiles, setBatchFiles] = useState([])
   const [batchCases, setBatchCases] = useState([])
   const [batchRunning, setBatchRunning] = useState(false)
@@ -67,8 +67,7 @@ export default function Batch({ lang, t, caseHook }) {
     const c = batchCases[i]
     if (!c || !c.report) return
     caseHook.openBatchCase(c)
-    document.getElementById('one') &&
-      document.getElementById('one').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (goAnalyze) goAnalyze()
   }
 
   const done = batchCases.filter((c) => c.report || c.error).length

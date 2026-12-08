@@ -12,12 +12,25 @@ contract, same behaviour — new look.
   proven `dashboard-3d.html` cloud)
 - No other runtime dependencies.
 
-## Layout (one scrolling page — no tabs, no banner)
+## Layout (two pages, Command Center console — no tabs, no banner)
 
-Slim top bar → Live overview (3D embedding cloud, class donut,
-per-class F1, review gauge, drift, live /metrics, What we built, Key
-figures) → Analyze (upload + Run + annotated image + heatmap image +
-full report + case chatbot) → Batch review → small footer disclaimer.
+- **Home (`/`)** — Command Center Live overview: big cyan/amber KPI
+  tiles (accuracy 94.4%, review rate 36.6%, 402/403 caught, ECE
+  0.0369, KNN drift 0.886, live server counts), 3D embedding cloud
+  with a system-health + drift rail, class distribution, per-class
+  F1, review gauge, live activity feed (real `/metrics` values
+  only), What we built — then Batch review.
+- **Test (`/analyze`)** — the full Analyze flow on its own page:
+  upload + Run + annotated image + heatmap image + full report +
+  case chatbot. Client-side routing (lightweight pathname switch);
+  the FastAPI SPA fallback serves the same shell on a direct visit
+  or refresh of `/analyze`. The top bar links Dashboard (home),
+  Test (`/analyze`) and Batch (anchor on the home page).
+
+All numbers are real: the CRC-VAL snapshot (`public/data/…`) or
+live `/metrics`. Nothing is invented — the design mockup's
+placeholder values (92.7%, 1,284/hr, "Dr. Lee", v1.4.2, Lung/Skin
+classes) were never used.
 
 ## 3D
 
@@ -58,7 +71,8 @@ because the browser calls the same-origin API directly.
 ## Deploy
 
 `production/app.py` serves `frontend/dist` at `/` (StaticFiles,
-mounted last so API routes take precedence). The build runs in CI
+mounted last so API routes take precedence) and the same shell at
+`/analyze` (SPA fallback route, registered before the mount). The build runs in CI
 (`.github/workflows/ci.yml`: node setup + `npm ci` + `npm run build`
 before pytest) and in the Dockerfile (multi-stage: node build stage →
 python runtime stage). `dist/` is never committed.

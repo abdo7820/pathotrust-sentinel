@@ -1,18 +1,27 @@
 # PathoTrust v3 — Trust, Validation & Production for Medical AI
 
-Research prototype (not a medical device). This repo holds the v3 improvement
-program built on top of the frozen v2 model. It contains the reports, the code,
-the small results files, **and the v3 production model**
-(`production/artifacts/`: `heads.joblib`, `refs.npz`, `manifest.json`) — no
-other model files and no data. The frozen v2 model lives in the
+Research prototype (not a medical device). This repo holds the v3 code,
+reports, small results files and the staged val demo samples
+(`production/artifacts/samples_val.npz`). The v3 production model
+(`heads.joblib`, `refs.npz`, `manifest.json`) and the `medtrust` package are
+**not** committed here: they live in
+[abdo7800/pathotrust-v3](https://huggingface.co/abdo7800/pathotrust-v3) and the
+`Dockerfile` downloads them at build time. The frozen v2 model lives in the
 [model repo](https://huggingface.co/abdo7800/pathotrust-phikon2-mlp-v2).
 
-The production service loads its model from this repo by default
-(`production/config.py`: `hf_hub_download` from `abdo7800/pathotrust-v3`,
-subfolder `production/artifacts`; set `PATHOTRUST_ARTIFACTS_DIR` to use a
-local artifacts directory instead). Every loaded artifact is checked
-against the sha256 hashes pinned in `production/config.yaml`, so a wrong
-or corrupted download cannot serve silently.
+The service checks the model files against the sha256 hashes pinned in
+`production/config.yaml`. Set `PATHOTRUST_ARTIFACTS_DIR` to use a local
+artifacts directory instead.
+
+## Deploying on Railway
+
+- **API:** deploy this repo; Railway builds the `Dockerfile`, which listens on
+  `$PORT`. Health check path: `/health`.
+- **Dashboard (optional):** a second service from the same repo with the start
+  command
+  `sh -c "streamlit run production/dashboard.py --server.port $PORT --server.address 0.0.0.0"`
+- **Memory:** each service loads the model itself. Plan for about 1 GB per
+  service; a 0.5 GB limit is too small.
 
 ## What this is
 
@@ -47,7 +56,7 @@ service.
   indispensable; isotonic calibration actively harms under shift; no
   patient-level confidence interval is claimable (no patient/slide IDs
   exist).
-- **Production:** a versioned FastAPI + Streamlit service, 31/31 tests,
+- **Production:** a versioned FastAPI + Streamlit service, 35 tests,
   monitors wired to the shift-detection thresholds.
 
 ## Per-step results
@@ -63,7 +72,7 @@ service.
 | 7 | Statistical evaluation | DONE | MI's val AURC lead does not survive CIs; entropy/conf/margin tied on CRC-VAL and all significantly better than MI. Ablations: only KNN is indispensable (removing it loses 12/380 CRC-VAL errors); energy is redundant (+2.65 review points, zero unique catches); confidence contributes nothing. Isotonic fitted on calib is actively harmful (CRC-VAL NLL 0.728 vs temperature 0.246). KNN decisively best shift detector (0.886 vs Mahalanobis 0.779, DeLong z=49.9). STR F1 0.620 [0.578, 0.659] — excludes v2's 0.6853. |
 | 8 | Class-specific error analysis | DONE | STR-MUS swaps are 249/380 CRC-VAL errors (65.5%). STR->MUS is confidently wrong (top-10 errors at confidence 1.0000, entropy 0; KNN flags 100/100); MUS->STR is uncertain (entropy flags 98.3%). The whole STR class is shifted. Nearest-centroid beats the head on MUS recall (0.939 vs 0.791). Calibration collapses only for STR (ECE 0.241) and MUS (0.228). |
 | 9 | Inference performance | DONE | KNN was 321 ms of a 349 ms report. Exact fast path: single 349 to 7.2 ms (46.8x), batched 2.48 ms/sample at B=1024 (7.37x), 0 decision flips on val 2000. HNSW(ef=128): 0.86 ms/sample (21.3x), 2/1,000 CRC-VAL flips. A real faiss-metric bug (L2 default, 973/1,000 flips) was caught by the flip check and fixed to inner product. |
-| 10 | Production & monitoring | DONE | Embedding-mode service (FastAPI + Streamlit) verified live; 31/31 tests; versioned artifact `pathotrust-v3-production-1.0.0`. Single report p50 12.4 ms, batch 2.30 ms/sample. Monitors reproduce #5 thresholds exactly. |
+| 10 | Production & monitoring | DONE | Embedding-mode service (FastAPI + Streamlit) verified live; 35 tests; versioned artifact `pathotrust-v3-production-1.0.0`. Single report p50 12.4 ms, batch 2.30 ms/sample. Monitors reproduce #5 thresholds exactly. |
 
 Plus the parallel **Statistical Validation & Robustness Audit**
 (independent re-computation): every reported number reproduces exactly (max
@@ -117,17 +126,10 @@ error among reliable" has an exact Clopper-Pearson upper bound of 0.086%
   `production/` — code (.py, including pytest suites) and small results
   JSONs per step.
 - `results/` — the two integrity reports (JSON).
-- `production/artifacts/` — the v3 production model:
-  `heads.joblib` (5 fitted MLP heads), `refs.npz` (train embeddings +
-  OOD/drift reference state), `manifest.json` (pinned hashes, thresholds,
-  conformal qhat). This is a fresh fit of the documented recipe, not a
-  bit-for-bit clone of #2's heads — see the caveats above.
+- `production/artifacts/` — the staged val demo samples (`samples_val.npz`).
 
-Not in this repo: other model files (*.pkl), embeddings and stored logits
-(*.npz) outside `production/artifacts/`, the dataset manifest and embedding
-shards, and the staged val demo samples (`samples_val.npz`). The frozen v2
-model lives in the
-[frozen v2 model repo](https://huggingface.co/abdo7800/pathotrust-phikon2-mlp-v2).
+Not in this repo: the model files, the `medtrust` package, embeddings and
+stored logits, and the dataset manifest.
 
 ## Reproducing
 

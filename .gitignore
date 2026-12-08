@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+/data/
+production/logs/
+# downloaded from Hugging Face
+production/artifacts/heads.joblib
+production/artifacts/refs.npz
+production/artifacts/manifest.json

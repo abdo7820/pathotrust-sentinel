@@ -265,6 +265,11 @@ def test_web_ui_run_flow_markers(client):
     assert 'id="monOut"' in text
     assert "/explain_jobs" in text
     assert "/static/dashboard-3d.html" in text
+    # Single scrolling page: no tabs at all, and the safety note survives
+    # as a one-line footer (the amber banner is gone).
+    assert 'data-tab=' not in text
+    assert 'role="tablist"' not in text
+    assert "Research prototype, not a medical device" in text
     # No validation-sample list anywhere in the UI.
     assert 'id="list"' not in text
     assert "Validation samples" not in text
@@ -285,6 +290,17 @@ def test_web_ui_dashboard_monitoring_first(client):
     assert "fullbleed" not in text
     assert "height:700px" in text
     assert "90vh" not in text
+    # No big hero header: a slim top bar instead, with small anchor
+    # links to the three stacked sections.
+    assert 'class="hero"' not in text
+    assert 'id="globe"' not in text
+    assert 'class="topbar"' in text
+    assert 'href="#dash"' in text
+    assert 'href="#one"' in text
+    assert 'href="#batch"' in text
+    assert 'id="lang"' in text
+    assert 'id="status"' in text
+    assert 'href="/docs"' in text
     # No "Monitoring" anywhere the user can see: the 3D card is just
     # part of the Dashboard ("Live overview").
     assert "Monitoring" not in text
@@ -333,20 +349,27 @@ def test_web_ui_dashboard_default(client):
     page = client.get("/")
     assert page.status_code == 200
     text = page.text
-    # Dashboard is the first tab and the default view; Analyze second;
-    # Batch third; the standalone chatbot tab is folded away (the case
-    # chatbot lives under the Analyze results) and the Monitoring tab is
-    # folded into the Dashboard (it holds all of monitoring now).
-    assert 'data-tab="dash"' in text
-    assert text.index('data-tab="dash"') < text.index('data-tab="one"')
-    assert text.index('data-tab="one"') < text.index('data-tab="batch"')
-    assert 'data-tab="chat"' not in text
-    assert 'data-tab="mon"' not in text
-    assert 'data-tab="dash" aria-selected="true"' in text
+    # Single scrolling page: no tabs at all. All three sections stack in
+    # order — Live overview dashboard content, Analyze, Batch review —
+    # and all are visible (nothing hidden). The standalone chatbot tab is
+    # folded away (the case chatbot lives under the Analyze results) and
+    # the Monitoring tab is folded into the Dashboard (it holds all of
+    # monitoring now).
+    assert 'data-tab=' not in text
+    assert 'role="tablist"' not in text
+    assert 'aria-selected' not in text
+    assert '<section id="dash"' in text
+    assert '<section id="one">' in text
+    assert '<section id="batch" class="grid">' in text
+    assert text.index('id="monCard"') < text.index('id="one"')
+    assert text.index('id="one"') < text.index('id="batch"')
     assert 'id="dashKpi"' in text
     assert 'id="dashSteps"' in text
-    assert '<section id="dash"' in text
-    assert '<section id="one" hidden>' in text
+    # Slim top bar with anchor links to the sections.
+    assert 'class="topbar"' in text
+    assert 'href="#dash"' in text
+    assert 'href="#one"' in text
+    assert 'href="#batch"' in text
     # Real progress bars (predict + heatmap + batch) and the case chatbot.
     assert 'id="runProg"' in text
     assert 'id="batchProg"' in text

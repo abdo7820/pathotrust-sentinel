@@ -27,10 +27,10 @@ name: CI/CD
 #    they answer. Then, ONLY on a push to main (never on PRs), it
 #    pushes the image to the GitHub Container Registry (GHCR) — that
 #    is the deploy step. The image is then runnable anywhere with:
-#      docker run -p 8000:8000 ghcr.io/abdo7800/pathotrust-sentinel:latest
+#      docker run -p 8000:8000 ghcr.io/abdo7820/pathotrust-sentinel:latest
 #    The image name is lowercased on purpose: Docker image names must
-#    be all lowercase, and the GitHub owner name is Abdo7800 (capital
-#    A), so ghcr.io/${{ github.repository }} would fail the push with
+#    be all lowercase, and an owner name may contain capitals,
+#    so ghcr.io/${{ github.repository }} would fail the push with
 #    "invalid reference format".
 
 on:

@@ -30,4 +30,6 @@ EXPOSE 8000 8501
 # NOTE: `python -m production.app` binds 127.0.0.1, which is NOT
 # reachable from outside a container. The factory form below binds
 # 0.0.0.0 and is the documented way to run the API (see app.py).
-CMD ["uvicorn", "production.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# Hosts such as Railway pass the port to listen on in $PORT; 8000 is the
+# fallback for local runs. `sh -c` is needed to expand the variable.
+CMD ["sh", "-c", "exec uvicorn production.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

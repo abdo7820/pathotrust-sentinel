@@ -28,7 +28,7 @@ evaluation set.
 import numpy as np
 from sklearn.covariance import LedoitWolf
 
-from .drift import (frechet_distance_diag, knn_density, median_bandwidth,
+from .drift import (column_stats, frechet_diag_from_stats, knn_density, median_bandwidth,
                     mmd_rbf)
 
 BATCH_METRICS = ("mean_knn_density", "mean_maha", "mmd", "diag_frechet",
@@ -56,6 +56,7 @@ class DriftMonitor:
         rng = np.random.default_rng(self.seed)
         self.X_ref_ = np.asarray(X_ref, dtype=np.float32)
         X_calib = np.asarray(X_calib, dtype=np.float32)
+        self.ref_mean_, self.ref_var_ = column_stats(self.X_ref_)
         # KNN reference subsample (fixed seed) and its normalised copy.
         if len(self.X_ref_) > self.knn_ref_subsample:
             self.X_knn_ref_ = self.X_ref_[rng.choice(
@@ -117,7 +118,8 @@ class DriftMonitor:
             mean_knn_density=float(s["knn_density"].mean()),
             mean_maha=float(s["maha"].mean()),
             mmd=float(mmd["mmd"]),
-            diag_frechet=float(frechet_distance_diag(self.X_ref_, X_batch)),
+            diag_frechet=float(frechet_diag_from_stats(
+                self.ref_mean_, self.ref_var_, X_batch)),
             frac_flagged=float(flagged.mean()),
         )
 

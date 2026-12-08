@@ -12,24 +12,43 @@ def _fn(name, description, **props):
 
 
 _SAMPLE = dict(type="integer",
-               description="Staged sample number (1-based). Omit to use the "
-                           "case currently open in the interface.")
+               description="Staged sample number (1-based). Use ONLY if the "
+                           "user explicitly names a staged sample number. "
+                           "Omit to assess the case currently open in the "
+                           "interface.")
 
-TOOL_SPECS = [
-    _fn("classify_case", "Predicted tissue class and probabilities.",
-        sample=_SAMPLE),
-    _fn("trust_assessment", "Trust Engine V3: decision, human-review flag, "
-        "the 7 signals and the conformal set.", sample=_SAMPLE),
-    _fn("similar_cases", "Nearest training embeddings of the case: their "
-        "classes and cosine distances (no images or patient data exist).",
-        sample=_SAMPLE),
-    _fn("generate_report", "Write the structured case report. The user sees "
-        "the full report; do not repeat it.", sample=_SAMPLE),
-    _fn("analytics", "Counts and monitor status of predictions served by "
-        "this server."),
-    _fn("search_reports", "Search the project's validation reports. The query "
-        "MUST be in English.", query=dict(type="string")),
-]
+
+def tool_specs(case_open=False):
+    """Tool specs offered to the model.
+
+    When a case is open in the interface the case tools are offered WITHOUT
+    the sample parameter, so the model cannot assess a staged sample by
+    mistake when the user asks about the open case (observed live: the model
+    passed sample=1 for an uploaded image and reported the staged sample's
+    numbers as if they were the upload's). When no case is open the sample
+    parameter stays, so staged samples can still be assessed.
+    """
+    case_props = {} if case_open else dict(sample=_SAMPLE)
+    return [
+        _fn("classify_case", "Predicted tissue class and probabilities.",
+            **case_props),
+        _fn("trust_assessment", "Trust Engine V3: decision, human-review "
+            "flag, the 7 signals and the conformal set.", **case_props),
+        _fn("similar_cases", "Nearest training embeddings of the case: "
+            "their classes and cosine distances (no images or patient data "
+            "exist).", **case_props),
+        _fn("generate_report", "Write the structured case report. The user "
+            "sees the full report; do not repeat it.", **case_props),
+        _fn("analytics", "Counts and monitor status of predictions served "
+            "by this server."),
+        _fn("search_reports", "Search the project's validation reports. "
+            "The query MUST be in English.",
+            query=dict(type="string")),
+    ]
+
+
+# Default: no case open (kept for callers that do not know about the case).
+TOOL_SPECS = tool_specs(False)
 
 
 class ToolError(ValueError):
@@ -44,7 +63,8 @@ class Toolbox:
         self.samples = samples
         self.index = index
         self.analytics_fn = analytics_fn
-        self.case = case          # dict(embedding=..., image_id=...) | None
+        self.case = case  # dict(embedding=..., image_id=...,
+                          # source="upload"|"sample") | None
         self._cache = {}
 
     def _case(self, sample):
@@ -130,6 +150,18 @@ class Toolbox:
     def run(self, name, args):
         if name not in {s["function"]["name"] for s in TOOL_SPECS}:
             return dict(error=f"unknown tool {name}")
+        args = dict(args or {})
+        if (self.case is not None
+                and self.case.get("source") == "upload"
+                and name in ("classify_case", "trust_assessment",
+                             "similar_cases", "generate_report")):
+            # The open case is an upload: it is the case under discussion.
+            # Drop any stray sample number so a tool call can never be
+            # redirected to a staged sample (observed live: sample=1 was
+            # passed for an upload and the staged sample's numbers were
+            # reported as the upload's). A case opened from a staged sample
+            # keeps the explicit sample path.
+            args.pop("sample", None)
         try:
             return getattr(self, name)(**args)
         except (ToolError, TypeError, ValueError) as exc:

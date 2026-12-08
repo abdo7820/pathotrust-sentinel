@@ -109,3 +109,60 @@ def test_neighbors_endpoint(client):
     r = client.post("/neighbors", json=dict(embedding=x))
     assert r.status_code == 200
     assert len(r.json()["neighbours"]) == r.json()["k"] > 0
+
+
+def test_tool_specs_hide_sample_when_case_open():
+    from production.agent.tools import tool_specs
+    case_tools = ("classify_case", "trust_assessment", "similar_cases",
+                  "generate_report")
+    open_props = {s["function"]["name"]: s["function"]["parameters"]["properties"]
+                  for s in tool_specs(True)}
+    for name in case_tools:
+        assert "sample" not in open_props[name], name
+    closed_props = {s["function"]["name"]: s["function"]["parameters"]["properties"]
+                    for s in tool_specs(False)}
+    for name in case_tools:
+        assert "sample" in closed_props[name], name
+
+
+def test_case_tools_use_open_case_despite_sample_arg(service):
+    """Regression test for the live bug: the model passed sample=1 for an
+    uploaded image and the staged sample's numbers were reported as the
+    upload's. With an uploaded case open, a stray sample argument must
+    never redirect the assessment."""
+    from production.agent.tools import Toolbox
+    from production.samples import load_samples
+    samples = load_samples()
+    x = samples["embeddings"][1].astype(float)  # DEB-DIRESWQN
+    case = dict(embedding=x, image_id="upload:test.jpg", source="upload")
+    box = Toolbox(service, samples, None, None, case)
+    direct = service.predict_one(x, image_id="upload:test.jpg")
+    for args in ({}, {"sample": 1}):
+        r = box.run("trust_assessment", args)
+        assert "error" not in r, r
+        assert r["image_id"] == "upload:test.jpg", r
+        assert r["decision"] == direct["decision"], r
+        assert r["predicted_class"] == direct["predicted_class"], r
+    # Without an open case the staged-sample path still works.
+    box2 = Toolbox(service, samples, None, None, None)
+    r2 = box2.run("trust_assessment", {"sample": 1})
+    assert r2["image_id"] == samples["image_ids"][0], r2
+
+
+def test_chat_about_open_case_uses_upload_not_sample(service):
+    """End-to-end through /chat: the model calls trust_assessment with a
+    sample number while an upload is open; the answer must be about the
+    upload. Needs langgraph (present in CI, absent in the local venv)."""
+    from fastapi.testclient import TestClient
+    llm = _scripted(_call("trust_assessment", sample=1),
+                    dict(role="assistant", content="done"))
+    client = TestClient(create_app(service=service, llm=llm))
+    x = client.get("/samples/0").json()["embedding"]
+    body = client.post("/chat", json=dict(
+        messages=[dict(role="user",
+                       content="why was this sent to review?")],
+        embedding=x, image_id="upload:test.jpg")).json()
+    result = body["tool_calls"][0]["result"]
+    assert result["image_id"] == "upload:test.jpg", result
+    direct = client.post("/predict", json=dict(embedding=x)).json()
+    assert result["decision"] == direct["decision"], result

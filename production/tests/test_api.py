@@ -307,6 +307,8 @@ def test_web_ui_run_flow_markers(client):
     # monitoring (KPI cards, 3D dashboard, /metrics panel) lives in the
     # Dashboard home section; there is no separate Monitoring tab.
     # Markers live in the built bundle now (the root page is a shell).
+    # The Test page is its own route (/analyze); the home page holds
+    # the Live overview + Batch review.
     assert "stagedName" in js
     assert "batchDrop" in js
     assert "batchFiles" in js
@@ -316,8 +318,9 @@ def test_web_ui_run_flow_markers(client):
     assert "monOut" in js
     assert "/explain_jobs" in js
     assert "/static/dashboard-3d.html" in js
-    # Single scrolling page: no tabs at all, and the safety note survives
-    # as a one-line footer (the amber banner is gone).
+    assert "/analyze" in js
+    # No tabs at all, and the safety note survives as a one-line
+    # footer (the amber banner is gone).
     assert "data-tab=" not in js
     assert "tablist" not in js
     assert "Research prototype, not a medical device" in js
@@ -330,15 +333,26 @@ def test_web_ui_run_flow_markers(client):
     assert "caseChat" in js
     assert "/chat" in js
     assert "image_id" in js
+    # Command Center restyle: no invented values from the design
+    # mockup anywhere in the shipped UI (its 92.7% confidence,
+    # 1,284/hr throughput, "Dr. Lee", v1.4.2, Lung/Skin classes,
+    # "08 GPUS" were all placeholders, never real data).
+    assert "92.7%" not in js
+    assert "1,284" not in js
+    assert "Dr. Lee" not in js
+    assert "v1.4.2" not in js
+    assert "Lung" not in js
+    assert "08 GPUS" not in js
 
 
 def test_web_ui_dashboard_monitoring_first(client):
     _, js = _bundle(client)
     css = _css(client)
-    # Monitoring is the beginning of the Dashboard: the 3D cloud card
-    # (normal screen size, not full-screen) comes first, then the
-    # /metrics panel, then the "What we built" summary and the Key
-    # figures below it. The section ids live in the built bundle now.
+    # Command Center layout: the big KPI tiles (Key figures) lead the
+    # Dashboard, then the 3D cloud card (normal screen size, not
+    # full-screen) with the system-health + drift rail, then the
+    # charts and the live feed, then the "What we built" summary.
+    # The section ids live in the built bundle now.
     assert "monCard" in js
     assert "cloudCanvas" in js
     assert "cloudWrap" in css
@@ -347,16 +361,21 @@ def test_web_ui_dashboard_monitoring_first(client):
     assert "fullbleed" not in css
     assert "90vh" not in css
     assert "height:560px" in css
-    # No big hero header: a slim top bar instead, with small anchor
-    # links to the three stacked sections.
+    # No big hero header: a slim top bar instead, with page links
+    # (Dashboard home, Test at /analyze, Batch anchor on the home).
     assert "globe" not in js
     assert "topbar" in js
     assert "#dash" in js
-    assert "#one" in js
+    assert "/analyze" in js
     assert "#batch" in js
     assert "العربية" in js
     assert "Online" in js
     assert "/docs" in js
+    # Command Center panels: operations badge, system health, drift,
+    # live activity feed — all fed by real snapshot / live data.
+    assert "OPERATIONS" in js
+    assert "System health" in js
+    assert "Live activity" in js
     # No "Monitoring" anywhere the user can see: the 3D card is just
     # part of the Dashboard ("Live overview").
     assert "Monitoring" not in js
@@ -402,12 +421,13 @@ def test_chat_without_password(client, monkeypatch):
 
 def test_web_ui_dashboard_default(client):
     _, js = _bundle(client)
-    # Single scrolling page: no tabs at all. All three sections stack in
-    # order — Live overview dashboard content, Analyze, Batch review —
-    # and all are visible (nothing hidden). The standalone chatbot tab is
-    # folded away (the case chatbot lives under the Analyze results) and
-    # the Monitoring tab is folded into the Dashboard (it holds all of
-    # monitoring now). Section ids live in the built bundle now.
+    # Two pages, no tabs at all. Home (/) stacks the Live overview
+    # dashboard content and the Batch review; the Test page (/analyze)
+    # holds the Analyze flow + case chatbot. The standalone chatbot
+    # tab is folded away (the case chatbot lives under the Analyze
+    # results) and the Monitoring tab is folded into the Dashboard
+    # (it holds all of monitoring now). Section ids live in the built
+    # bundle now.
     assert "data-tab=" not in js
     assert "tablist" not in js
     assert "aria-selected" not in js
@@ -417,10 +437,10 @@ def test_web_ui_dashboard_default(client):
     assert "monCard" in js
     assert "dashKpi" in js
     assert "dashSteps" in js
-    # Slim top bar with anchor links to the sections.
+    # Slim top bar with page links (Dashboard home, Test, Batch anchor).
     assert "topbar" in js
     assert "#dash" in js
-    assert "#one" in js
+    assert "/analyze" in js
     assert "#batch" in js
     # Real progress bars (predict + heatmap + batch) and the case chatbot.
     assert "runProg" in js
@@ -432,3 +452,17 @@ def test_web_ui_dashboard_default(client):
     # No validation-sample list anywhere in the UI.
     assert 'id="list"' not in js
     assert "Validation samples" not in js
+
+
+def test_spa_analyze_route(client):
+    # The Test page is its own route: the SPA fallback serves the
+    # same React shell on a direct visit or refresh of /analyze
+    # (both spellings), instead of a 404.
+    for path in ("/analyze", "/analyze/"):
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert '<div id="root">' in r.text
+        assert "PathoTrust Sentinel" in r.text
+    home = client.get("/")
+    assert home.status_code == 200
+    assert '<div id="root">' in home.text

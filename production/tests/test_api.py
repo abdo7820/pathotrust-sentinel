@@ -260,3 +260,60 @@ def test_web_ui_run_flow_markers(client):
     assert 'id="list"' not in text
     assert "Validation samples" not in text
     assert "عينات التحقق" not in text
+
+
+def test_features_chat_no_password_needed(client, monkeypatch):
+    # The chatbot is on when Groq is configured; a chat password is
+    # optional and only enforced when one is set (see security.py).
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.delenv("CHAT_PASSWORD", raising=False)
+    body = client.get("/features").json()
+    assert body["chat"] is True
+    assert body["chat_password_required"] is False
+    monkeypatch.setenv("CHAT_PASSWORD", "secret")
+    body = client.get("/features").json()
+    assert body["chat"] is True
+    assert body["chat_password_required"] is True
+
+
+def test_chat_without_password(client, monkeypatch):
+    import production.agent.graph as graph_mod
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.delenv("CHAT_PASSWORD", raising=False)
+
+    def fake_run_agent(complete, toolbox, history):
+        return dict(answer="canned", tool_calls=[],
+                    unverified_figures=[])
+
+    monkeypatch.setattr(graph_mod, "run_agent", fake_run_agent)
+    r = client.post("/chat", json={"messages": [
+        {"role": "user", "content": "Why was this sent to review?"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["answer"] == "canned"
+
+
+def test_web_ui_dashboard_default(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    text = page.text
+    # Dashboard is the first tab and the default view; Analyze second;
+    # the standalone chatbot tab is folded away (the case chatbot lives
+    # under the Analyze results).
+    assert 'data-tab="dash"' in text
+    assert text.index('data-tab="dash"') < text.index('data-tab="one"')
+    assert 'data-tab="chat"' not in text
+    assert 'data-tab="dash" aria-selected="true"' in text
+    assert 'id="dashKpi"' in text
+    assert 'id="dashSteps"' in text
+    assert '<section id="dash"' in text
+    assert '<section id="one" hidden>' in text
+    # Real progress bars (predict + heatmap + batch) and the case chatbot.
+    assert 'id="runProg"' in text
+    assert 'id="batchProg"' in text
+    assert 'id="caseChat"' in text
+    assert 'progEl(' in text
+    assert 'etaText(' in text
+    # No validation-sample list anywhere in the UI.
+    assert 'id="list"' not in text
+    assert "Validation samples" not in text

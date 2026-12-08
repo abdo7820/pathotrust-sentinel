@@ -267,6 +267,23 @@ def test_web_ui_run_flow_markers(client):
     assert "عينات التحقق" not in text
 
 
+def test_web_ui_dashboard_monitoring_first(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    text = page.text
+    # Monitoring is the beginning of the Dashboard: the full-screen 3D
+    # monitoring card comes first, then the /metrics panel, then the
+    # "What we built" summary and the Key figures below it.
+    assert 'id="monCard"' in text
+    assert 'class="monframe"' in text
+    assert text.index('id="monCard"') < text.index('id="monOut"')
+    assert text.index('id="monOut"') < text.index('id="dashSteps"')
+    assert text.index('id="dashSteps"') < text.index('id="dashKpi"')
+    assert 'id="dashKpi"' in text
+    # Batch results show a visible thumbnail per row (~96px).
+    assert "width:96px" in text
+
+
 def test_features_chat_no_password_needed(client, monkeypatch):
     # The chatbot is on when Groq is configured; a chat password is
     # optional and only enforced when one is set (see security.py).

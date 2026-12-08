@@ -45,6 +45,8 @@ nav{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
 .verdict{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;border-inline-start:5px solid currentColor}
 .big{font-size:30px;font-weight:800;color:var(--text)}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .scene{display:block;width:100%;height:300px;touch-action:pan-y;cursor:grab}
+.fullbleed{width:100vw;margin-inline:calc(50% - 50vw);border-radius:0;border-inline:none}
+.monframe{display:block;width:100%;height:90vh;min-height:560px;border:1px solid var(--line);border-radius:18px;background:#070a18}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .bar{display:grid;grid-template-columns:52px 1fr 62px;gap:10px;align-items:center;margin:7px 0}
 .track{height:10px;background:#ffffff10;border-radius:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:9px}
@@ -85,7 +87,18 @@ details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:any
   <button role="tab" data-tab="batch" aria-selected="false" data-t="tabBatch"></button>
 </nav>
 
-<section id="dash" class="grid">
+<section id="dash">
+  <div class="card fullbleed" id="monCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 data-t="mon3d" style="margin:0"></h2>
+      <a href="/static/dashboard-3d.html" target="_blank" rel="noopener" data-t="openFull" style="color:var(--acc2)"></a>
+    </div>
+    <div class="mute" data-t="mon3dNote" style="margin:6px 0 12px"></div>
+    <iframe src="/static/dashboard-3d.html" title="3D monitoring dashboard" class="monframe"></iframe>
+  </div>
+  <div class="grid" style="margin-top:16px">
+  <div><button id="refresh" data-t="refresh"></button> <span class="mute" data-t="monNote"></span><div class="err" id="monErr" role="alert"></div></div>
+  <div class="grid" id="monOut"></div>
   <div class="card">
     <h2 data-t="dashTitle"></h2>
     <p class="mute" data-t="dashIntro"></p>
@@ -100,16 +113,7 @@ details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:any
     <div class="grid four" id="dashKpi"></div>
     <div class="mute" style="margin-top:10px" data-t="kpiNote"></div>
   </div>
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <h2 data-t="mon3d" style="margin:0"></h2>
-      <a href="/static/dashboard-3d.html" target="_blank" rel="noopener" data-t="openFull" style="color:var(--acc2)"></a>
-    </div>
-    <div class="mute" data-t="mon3dNote" style="margin:6px 0 12px"></div>
-    <iframe src="/static/dashboard-3d.html" title="3D monitoring dashboard" style="width:100%;height:1050px;border:1px solid var(--line);border-radius:18px;background:#070a18"></iframe>
   </div>
-  <div><button id="refresh" data-t="refresh"></button> <span class="mute" data-t="monNote"></span><div class="err" id="monErr" role="alert"></div></div>
-  <div class="grid" id="monOut"></div>
 </section>
 
 <section id="one" hidden>
@@ -236,7 +240,7 @@ function drawBatch(){
     el("div",{class:"card scroll"},el("table",{},
       el("tr",{},[el("th",{},t("thumb")),el("th",{},t("pred")),el("th",{},t("conf")),el("th",{},t("decision")),el("th",{},t("rev")),el("th",{},"")]),
       batchCases.map((c,i)=>el("tr",{},
-        el("td",{},el("img",{src:c.thumb,style:"width:64px;height:64px;object-fit:cover;border-radius:8px",alt:c.name})),
+        el("td",{},el("img",{src:c.thumb,style:"width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block",alt:c.name})),
         el("td",{},c.report?T[lang].c[c.report.predicted_class]:"—"),
         el("td",{},c.report?num(pct(c.report.calibrated_confidence)):"—"),
         el("td",{class:c.report?tone(c.report.decision):""},c.report?(T[lang].d[c.report.decision]||c.report.decision):(c.error||"…")),

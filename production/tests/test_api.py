@@ -181,3 +181,82 @@ def test_monitoring_dashboard_static(client):
     js = client.get("/static/assets/three.min.js")
     assert js.status_code == 200
     assert len(js.content) > 100_000
+
+
+def test_explain_jobs_no_embedder_503(client, monkeypatch):
+    monkeypatch.delenv("EMBEDDER_URL", raising=False)
+    r = client.post("/explain_jobs", content=_tiny_png())
+    assert r.status_code == 503
+
+
+def test_explain_jobs_bad_image_422(client, monkeypatch):
+    monkeypatch.setenv("EMBEDDER_URL", "http://127.0.0.1:9")
+    r = client.post("/explain_jobs", content=b"not an image at all")
+    assert r.status_code == 422
+
+
+def test_explain_jobs_unknown_404(client):
+    r = client.get("/explain_jobs/doesnotexist")
+    assert r.status_code == 404
+
+
+def test_explain_jobs_flow(client, monkeypatch, service):
+    import time
+
+    import production.app as app_mod
+    from production.samples import load_samples
+    s = load_samples()
+    base = s["embeddings"][0].astype(float)
+    rng = np.random.default_rng(0)
+    calls = {"n": 0}
+
+    async def fake_embed(url, data):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return base
+        return base + rng.normal(0, 0.05, 1024)
+
+    monkeypatch.setenv("EMBEDDER_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(app_mod, "_embed_bytes", fake_embed)
+    r = client.post("/explain_jobs", content=_tiny_png())
+    assert r.status_code == 202
+    body = r.json()
+    job_id = body["job_id"]
+    assert body["status"] == "running"
+    assert body["progress"] == {"done": 0, "total": 16}
+    # Poll until the background job finishes (fast fake embedder).
+    for _ in range(200):
+        time.sleep(0.05)
+        body = client.get(f"/explain_jobs/{job_id}").json()
+        if body["status"] in ("done", "failed"):
+            break
+    assert body["status"] == "done", body.get("error")
+    assert body["progress"]["done"] == 16
+    res = body["result"]
+    assert len(res["embedding"]) == 1024
+    assert res["report"]["predicted_class"] in service.classes
+    hm = res["heatmap"]
+    assert hm["grid"] == 4
+    assert hm["method"] in ("prob_drop", "embedding_shift")
+    vals = hm["values"]
+    assert len(vals) == 4 and all(len(row) == 4 for row in vals)
+    assert all(0.0 <= v <= 1.0 for row in vals for v in row)
+    assert max(v for row in vals for v in row) > 0
+    assert calls["n"] == 17  # base + 16 masked variants
+
+
+def test_web_ui_run_flow_markers(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    text = page.text
+    # Explicit Run flow + batch upload + KPI dashboard markers.
+    assert 'id="stagedName"' in text
+    assert 'id="batchDrop"' in text
+    assert 'id="batchFiles"' in text
+    assert 'id="kpiOut"' in text
+    assert "/explain_jobs" in text
+    assert "/static/dashboard-3d.html" in text
+    # No validation-sample list anywhere in the UI.
+    assert 'id="list"' not in text
+    assert "Validation samples" not in text
+    assert "عينات التحقق" not in text

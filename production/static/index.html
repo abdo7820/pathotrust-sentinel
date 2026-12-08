@@ -36,6 +36,7 @@ nav{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
 .drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed rgba(122,148,255,.5);border-radius:18px;padding:18px;cursor:pointer;margin-bottom:14px;background:rgba(108,123,255,.07)}
 .drop.over,.drop:hover{border-color:var(--acc2);background:rgba(34,211,238,.1)}
 .drop img{max-width:100%;max-height:150px;border-radius:12px;box-shadow:0 14px 30px -12px #000}
+.annotated{max-width:100%;height:auto;border-radius:12px;display:block;margin:0 auto}
 .list{max-height:320px;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:6px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;width:100%;flex:none}
 .item[aria-pressed=true]{border-color:var(--acc2);background:rgba(34,211,238,.14)}
@@ -119,6 +120,14 @@ details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:any
 </section>
 
 <section id="mon" class="grid" hidden>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 data-t="mon3d" style="margin:0"></h2>
+      <a href="/static/dashboard-3d.html" target="_blank" rel="noopener" data-t="openFull" style="color:var(--acc2)"></a>
+    </div>
+    <div class="mute" data-t="mon3dNote" style="margin:6px 0 12px"></div>
+    <iframe src="/static/dashboard-3d.html" title="3D monitoring dashboard" style="width:100%;height:1050px;border:1px solid var(--line);border-radius:18px;background:#070a18"></iframe>
+  </div>
   <div><button id="refresh" data-t="refresh"></button> <span class="mute" data-t="monNote"></span><div class="err" id="monErr" role="alert"></div></div>
   <div class="grid" id="monOut"></div>
 </section>
@@ -126,10 +135,10 @@ details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:any
 </div>
 <script>
 const T={
-en:{imgTitle:"Tile image",dropHint:"Drag an H&E tile here, or click to choose",imgOff:"Image analysis needs the Phikon-v2 embedder service, which is not connected to this server yet.",map:"3D neighbourhood",mapNote:"Distances to the nearest training cases are real; directions are only for display. Drag to rotate.",tabChat:"Chatbot",uploadImg:"Upload a tile image",chatTitle:"Medical AI Chatbot",chatNote:"The chatbot explains tool results. Open the tool details to check them. Do not enter patient data: messages are sent to Groq and logged.",chatOff:"The chatbot is off. Set GROQ_API_KEY and CHAT_PASSWORD on the server.",pwd:"Chat password",key:"API key",send:"Send",askHere:"Ask about the case, the monitoring or the reports…",current:"Open case",none:"none (pick one in Single case)",tools:"Tool results",warnFig:"Check these figures, they were not found in the tool results:",download:"Download report",thinking:"Thinking…",ideas:["Should I trust this case?","Show similar cases","Write the case report","Why does calibration fail under shift?"],tagline:"Knows when not to trust the model",notice:"Research prototype, not a medical device. Do not use it for diagnosis.",tabOne:"Single case",tabBatch:"Batch review",tabMon:"Monitoring",samples:"Validation samples",samplesNote:"A hand-staged set that deliberately includes errors, so its rates do not represent model performance.",run:"Run trust report",upload:"Or upload an embedding (.json / .npy, 1024 values)",empty:"Pick a sample and run the report.",pred:"Prediction",conf:"Calibrated confidence",truth:"True label",correct:"correct",wrong:"error",review:"Send to human review",noReview:"No review needed",probs:"Class probabilities",signals:"Trust signals",signal:"Signal",value:"Value",thr:"Threshold",state:"State",flag:"Flagged",pass:"Pass",conformal:"Conformal set",confNote:"Candidate classes at alpha =",latency:"Server time",batchTitle:"Run all staged samples",runAll:"Run batch",total:"Cases",needReview:"Need review",reliable:"Reliable",errors:"Errors",caught:"errors sent to review",refresh:"Refresh",monNote:"Counts come from this server's prediction log and may reset on redeploy.",count:"Predictions",rate:"Review rate",p95:"Latency p95 (ms)",drift:"Drift-flagged rate",decisions:"Decisions",classes:"Predicted classes",online:"Online",offline:"Offline",loading:"Working…",badFile:"Could not read an embedding of 1024 finite numbers from this file.",id:"Case",decision:"Decision",d:{"Reliable Prediction":"Reliable","Uncertain Prediction":"Uncertain","OOD Detection":"Out of distribution","Human Review Required":"Human review"},c:{ADI:"Adipose",BACK:"Background",DEB:"Debris",LYM:"Lymphocytes",MUC:"Mucus",MUS:"Smooth muscle",NORM:"Normal mucosa",STR:"Cancer-associated stroma",TUM:"Tumour epithelium"}},
-ar:{imgTitle:"صورة النسيج",dropHint:"اسحب صورة H&E هنا أو اضغط للاختيار",imgOff:"تحليل الصور محتاج خدمة Phikon-v2، ولسه مش متوصلة بالسيرفر ده.",map:"الجيران بشكل 3D",mapNote:"المسافات لأقرب حالات التدريب حقيقية، والاتجاهات للعرض بس. اسحب للتدوير.",tabChat:"الشات بوت",uploadImg:"ارفع صورة نسيج",chatTitle:"Medical AI Chatbot",chatNote:"الشات بوت بيشرح نتايج الأدوات. افتح التفاصيل للتأكد منها. متدخلش بيانات مرضى: الرسائل بتتبعت لـ Groq وبتتسجل.",chatOff:"الشات بوت متوقف. ضيف GROQ_API_KEY و CHAT_PASSWORD على السيرفر.",pwd:"كلمة سر الشات",key:"مفتاح الـ API",send:"إرسال",askHere:"اسأل عن الحالة أو المراقبة أو التقارير…",current:"الحالة المفتوحة",none:"لا يوجد (اختار من «حالة واحدة»)",tools:"نتايج الأدوات",warnFig:"راجع الأرقام دي، مش موجودة في نتايج الأدوات:",download:"تحميل التقرير",thinking:"بيفكر…",ideas:["أقدر أثق في الحالة دي؟","هات حالات مشابهة","اكتب تقرير الحالة","ليه المعايرة بتفشل مع تغير التوزيع؟"],tagline:"يعرف إمتى متثقش في الموديل",notice:"نموذج بحثي وليس جهازًا طبيًا. لا تستخدمه في التشخيص.",tabOne:"حالة واحدة",tabBatch:"مراجعة مجمعة",tabMon:"المراقبة",samples:"عينات التحقق",samplesNote:"مجموعة مختارة يدويًا وفيها أخطاء عن قصد، فنسبها لا تمثل أداء الموديل.",run:"اعرض تقرير الثقة",upload:"أو ارفع embedding بصيغة ‎.json / .npy‎ (‏1024 رقم)",empty:"اختر عينة واعرض التقرير.",pred:"التوقع",conf:"الثقة بعد المعايرة",truth:"التصنيف الحقيقي",correct:"صحيح",wrong:"خطأ",review:"تحويل لمراجعة بشرية",noReview:"لا يحتاج مراجعة",probs:"احتمالات الأصناف",signals:"إشارات الثقة",signal:"الإشارة",value:"القيمة",thr:"الحد",state:"الحالة",flag:"تنبيه",pass:"سليم",conformal:"المجموعة المطابقة (Conformal)",confNote:"الأصناف المرشحة عند alpha =",latency:"زمن السيرفر",batchTitle:"تشغيل كل العينات",runAll:"شغّل الدفعة",total:"الحالات",needReview:"تحتاج مراجعة",reliable:"موثوقة",errors:"الأخطاء",caught:"أخطاء اتحولت للمراجعة",refresh:"تحديث",monNote:"الأرقام من سجل هذا السيرفر وقد تتصفّر مع كل نشر.",count:"عدد التوقعات",rate:"نسبة المراجعة",p95:"زمن الاستجابة p95 (ms)",drift:"نسبة تنبيهات الـ drift",decisions:"القرارات",classes:"الأصناف المتوقعة",online:"متصل",offline:"غير متصل",loading:"جارٍ التنفيذ…",badFile:"تعذر قراءة 1024 رقمًا من الملف.",id:"الحالة",decision:"القرار",d:{"Reliable Prediction":"موثوق","Uncertain Prediction":"غير مؤكد","OOD Detection":"خارج التوزيع","Human Review Required":"مراجعة بشرية"},c:{ADI:"نسيج دهني",BACK:"خلفية",DEB:"حطام خلوي",LYM:"خلايا ليمفاوية",MUC:"مخاط",MUS:"عضلات ملساء",NORM:"غشاء مخاطي طبيعي",STR:"سدى مرتبط بالسرطان",TUM:"ظهارة ورمية"}}};
+en:{imgTitle:"Tile image",dropHint:"Drag an H&E tile here, or click to choose",imgOff:"Image analysis needs the Phikon-v2 embedder service, which is not connected to this server yet.",map:"3D neighbourhood",mapNote:"Distances to the nearest training cases are real; directions are only for display. Drag to rotate.",tabChat:"Chatbot",uploadImg:"Upload a tile image",chatTitle:"Medical AI Chatbot",chatNote:"The chatbot explains tool results. Open the tool details to check them. Do not enter patient data: messages are sent to Groq and logged.",chatOff:"The chatbot is off. Set GROQ_API_KEY and CHAT_PASSWORD on the server.",pwd:"Chat password",key:"API key",send:"Send",askHere:"Ask about the case, the monitoring or the reports…",current:"Open case",none:"none (pick one in Single case)",tools:"Tool results",warnFig:"Check these figures, they were not found in the tool results:",download:"Download report",thinking:"Thinking…",ideas:["Should I trust this case?","Show similar cases","Write the case report","Why does calibration fail under shift?"],tagline:"Knows when not to trust the model",notice:"Research prototype, not a medical device. Do not use it for diagnosis.",tabOne:"Single case",tabBatch:"Batch review",tabMon:"Monitoring",mon3d:"3D monitoring dashboard",mon3dNote:"Embedding cloud, per-class F1, class mix and drift — CRC-VAL snapshot with live status.",openFull:"Open full screen",samples:"Validation samples",samplesNote:"A hand-staged set that deliberately includes errors, so its rates do not represent model performance.",run:"Run trust report",upload:"Or upload an embedding (.json / .npy, 1024 values)",empty:"Pick a sample and run the report.",pred:"Prediction",conf:"Calibrated confidence",truth:"True label",correct:"correct",wrong:"error",review:"Send to human review",noReview:"No review needed",probs:"Class probabilities",signals:"Trust signals",signal:"Signal",value:"Value",thr:"Threshold",state:"State",flag:"Flagged",pass:"Pass",conformal:"Conformal set",confNote:"Candidate classes at alpha =",latency:"Server time",heatTitle:"Image + heatmap",heatComputing:"Computing the heatmap…",heatFail:"Heatmap unavailable for this image — the report below is unaffected.",heatMethod:"Occlusion: brighter cells hurt the prediction more when hidden.",heatShift:"importance from the embedding shift (probabilities saturated)",batchTitle:"Run all staged samples",runAll:"Run batch",total:"Cases",needReview:"Need review",reliable:"Reliable",errors:"Errors",caught:"errors sent to review",refresh:"Refresh",monNote:"Counts come from this server's prediction log and may reset on redeploy.",count:"Predictions",rate:"Review rate",p95:"Latency p95 (ms)",drift:"Drift-flagged rate",decisions:"Decisions",classes:"Predicted classes",online:"Online",offline:"Offline",loading:"Working…",badFile:"Could not read an embedding of 1024 finite numbers from this file.",id:"Case",decision:"Decision",d:{"Reliable Prediction":"Reliable","Uncertain Prediction":"Uncertain","OOD Detection":"Out of distribution","Human Review Required":"Human review"},c:{ADI:"Adipose",BACK:"Background",DEB:"Debris",LYM:"Lymphocytes",MUC:"Mucus",MUS:"Smooth muscle",NORM:"Normal mucosa",STR:"Cancer-associated stroma",TUM:"Tumour epithelium"}},
+ar:{imgTitle:"صورة النسيج",dropHint:"اسحب صورة H&E هنا أو اضغط للاختيار",imgOff:"تحليل الصور محتاج خدمة Phikon-v2، ولسه مش متوصلة بالسيرفر ده.",map:"الجيران بشكل 3D",mapNote:"المسافات لأقرب حالات التدريب حقيقية، والاتجاهات للعرض بس. اسحب للتدوير.",tabChat:"الشات بوت",uploadImg:"ارفع صورة نسيج",chatTitle:"Medical AI Chatbot",chatNote:"الشات بوت بيشرح نتايج الأدوات. افتح التفاصيل للتأكد منها. متدخلش بيانات مرضى: الرسائل بتتبعت لـ Groq وبتتسجل.",chatOff:"الشات بوت متوقف. ضيف GROQ_API_KEY و CHAT_PASSWORD على السيرفر.",pwd:"كلمة سر الشات",key:"مفتاح الـ API",send:"إرسال",askHere:"اسأل عن الحالة أو المراقبة أو التقارير…",current:"الحالة المفتوحة",none:"لا يوجد (اختار من «حالة واحدة»)",tools:"نتايج الأدوات",warnFig:"راجع الأرقام دي، مش موجودة في نتايج الأدوات:",download:"تحميل التقرير",thinking:"بيفكر…",ideas:["أقدر أثق في الحالة دي؟","هات حالات مشابهة","اكتب تقرير الحالة","ليه المعايرة بتفشل مع تغير التوزيع؟"],tagline:"يعرف إمتى متثقش في الموديل",notice:"نموذج بحثي وليس جهازًا طبيًا. لا تستخدمه في التشخيص.",tabOne:"حالة واحدة",tabBatch:"مراجعة مجمعة",tabMon:"المراقبة",mon3d:"لوحة المراقبة ثلاثية الأبعاد",mon3dNote:"سحابة الـ embeddings وأداء كل صنف وتوزيع الأصناف والـ drift — لقطة CRC-VAL مع حالة مباشرة.",openFull:"افتح بملء الشاشة",samples:"عينات التحقق",samplesNote:"مجموعة مختارة يدويًا وفيها أخطاء عن قصد، فنسبها لا تمثل أداء الموديل.",run:"اعرض تقرير الثقة",upload:"أو ارفع embedding بصيغة ‎.json / .npy‎ (‏1024 رقم)",empty:"اختر عينة واعرض التقرير.",pred:"التوقع",conf:"الثقة بعد المعايرة",truth:"التصنيف الحقيقي",correct:"صحيح",wrong:"خطأ",review:"تحويل لمراجعة بشرية",noReview:"لا يحتاج مراجعة",probs:"احتمالات الأصناف",signals:"إشارات الثقة",signal:"الإشارة",value:"القيمة",thr:"الحد",state:"الحالة",flag:"تنبيه",pass:"سليم",conformal:"المجموعة المطابقة (Conformal)",confNote:"الأصناف المرشحة عند alpha =",latency:"زمن السيرفر",heatTitle:"الصورة + الخريطة الحرارية",heatComputing:"بحسب الخريطة الحرارية…",heatFail:"الخريطة الحرارية مش متاحة للصورة دي — التقرير اللي تحت سليم.",heatMethod:"Occlusion: الخلايا المضيئة هي اللي إخفاؤها بيضعّف التوقع أكتر.",heatShift:"الأهمية من إزاحة الـ embedding (الاحتمالات مشبعة)",batchTitle:"تشغيل كل العينات",runAll:"شغّل الدفعة",total:"الحالات",needReview:"تحتاج مراجعة",reliable:"موثوقة",errors:"الأخطاء",caught:"أخطاء اتحولت للمراجعة",refresh:"تحديث",monNote:"الأرقام من سجل هذا السيرفر وقد تتصفّر مع كل نشر.",count:"عدد التوقعات",rate:"نسبة المراجعة",p95:"زمن الاستجابة p95 (ms)",drift:"نسبة تنبيهات الـ drift",decisions:"القرارات",classes:"الأصناف المتوقعة",online:"متصل",offline:"غير متصل",loading:"جارٍ التنفيذ…",badFile:"تعذر قراءة 1024 رقمًا من الملف.",id:"الحالة",decision:"القرار",d:{"Reliable Prediction":"موثوق","Uncertain Prediction":"غير مؤكد","OOD Detection":"خارج التوزيع","Human Review Required":"مراجعة بشرية"},c:{ADI:"نسيج دهني",BACK:"خلفية",DEB:"حطام خلوي",LYM:"خلايا ليمفاوية",MUC:"مخاط",MUS:"عضلات ملساء",NORM:"غشاء مخاطي طبيعي",STR:"سدى مرتبط بالسرطان",TUM:"ظهارة ورمية"}}};
 let lang="en";try{lang=localStorage.getItem("lang")==="ar"?"ar":"en"}catch(e){}
-let samples=[],selected=null,report=null,truth=null,batch=null,mon=null,online=null,model="",upload=null,history=[],feat={},waiting=false,near=null;
+let samples=[],selected=null,report=null,truth=null,batch=null,mon=null,online=null,model="",upload=null,history=[],feat={},waiting=false,near=null,heat=null,heatState=null,annotatedCanvas=null;
 const $=id=>document.getElementById(id), t=k=>T[lang][k];
 const tone=d=>d==="Reliable Prediction"?"ok":d==="Uncertain Prediction"?"warn":"bad";
 const pct=v=>v==null?"—":(v*100).toFixed(1)+"%";
@@ -176,6 +185,11 @@ function drawReport(){
   if(!report){out.replaceChildren(el("div",{class:"card empty"},t("empty")));return}
   const r=report,d=r.decision;
   out.replaceChildren(...[
+    annotatedCanvas?el("div",{class:"card"},el("h2",{},t("heatTitle")),annotatedCanvas,
+      el("div",{class:"mute",style:"margin-top:8px"},
+        heatState==="computing"?t("heatComputing")
+        :heatState==="failed"?t("heatFail")
+        :t("heatMethod")+(heat&&heat.method==="embedding_shift"?" ("+t("heatShift")+")":""))):null,
     el("div",{class:"card verdict "+tone(d)},
       el("div",{},el("div",{class:"mute"},t("pred")),el("div",{class:"big"},T[lang].c[r.predicted_class]),el("div",{class:"mute"},num(r.predicted_class),r.image_id?" · ":"",r.image_id?num(r.image_id):null),
         truth?el("div",{class:truth===r.predicted_class?"ok":"bad"},`${t("truth")}: ${T[lang].c[truth]} — ${t(truth===r.predicted_class?"correct":"wrong")}`):null),
@@ -236,16 +250,65 @@ $("ask").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q
   finally{waiting=false;drawChat()}};
 $("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ask").requestSubmit()}};
 let previewUrl=null;
+// Draw the uploaded image with the occlusion heatmap overlaid on it and
+// the verdict marked on the image itself (top strip: class + confidence;
+// bottom strip: decision; coloured border — green only when Reliable).
+// Same style as the approved annotated case images.
+async function buildAnnotatedCanvas(file,rep,hm){
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>{URL.revokeObjectURL(im.src);res(im)};im.onerror=rej;im.src=URL.createObjectURL(file)});
+  const scale=Math.min(1,448/Math.max(img.naturalWidth,img.naturalHeight));
+  const W=Math.max(1,Math.round(img.naturalWidth*scale)),H=Math.max(1,Math.round(img.naturalHeight*scale));
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;cv.className="annotated";
+  const c=cv.getContext("2d");
+  c.drawImage(img,0,0,W,H);
+  if(hm){
+    const cw=W/hm.grid,ch=H/hm.grid;
+    for(let r=0;r<hm.grid;r++)for(let col=0;col<hm.grid;col++){
+      const v=hm.values[r][col];if(!(v>0))continue;
+      const a=0.12+0.5*v;
+      c.fillStyle=v<0.5?`rgba(251,191,36,${a})`:`rgba(244,63,94,${a})`;
+      c.fillRect(col*cw,r*ch,cw,ch);
+    }
+  }
+  const strip=Math.max(30,Math.round(H*0.1));
+  c.fillStyle="rgba(11,18,32,0.82)";
+  c.fillRect(0,0,W,strip);c.fillRect(0,H-strip,W,strip);
+  c.strokeStyle=rep.decision==="Reliable Prediction"?"#34e0a1":"#ffbe55";
+  c.lineWidth=6;c.strokeRect(3,3,W-6,H-6);
+  const fs=Math.round(strip*0.52);
+  c.textBaseline="middle";
+  c.textAlign="left";c.font=`800 ${fs}px system-ui`;c.fillStyle="#ffbe55";
+  c.fillText(rep.predicted_class,12,strip/2);
+  const clsW=c.measureText(rep.predicted_class+" ").width;
+  c.fillStyle="#fff";c.font=`700 ${Math.round(fs*0.92)}px system-ui`;
+  c.fillText(T[lang].c[rep.predicted_class],12+clsW,strip/2);
+  c.textAlign="right";c.font=`800 ${fs}px system-ui`;c.fillStyle="#fff";
+  c.fillText(rep.calibrated_confidence.toFixed(2),W-12,strip/2);
+  const valW=c.measureText(rep.calibrated_confidence.toFixed(2)).width;
+  c.font=`500 ${Math.round(fs*0.62)}px system-ui`;c.fillStyle="#9aa8cf";
+  c.fillText("conf",W-12-valW-6,strip/2);
+  c.font=`700 ${Math.round(fs*0.92)}px system-ui`;c.fillStyle="#ffbe55";
+  c.fillText(T[lang].d[rep.decision]||rep.decision,W-12,H-strip/2);
+  return cv;
+}
 async function sendImage(f){
   if(!f)return;
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);$("preview").src=previewUrl;$("preview").hidden=false;
   document.querySelector("[data-tab=one]").click();
   if(!feat.image_upload){$("imgOff").hidden=false;return}
   await busy($("run"),"err",async()=>{
-    report=null;near=null;drawReport();
+    report=null;near=null;heat=null;heatState=null;annotatedCanvas=null;drawReport();
     const r=await fetch("/predict_image",{method:"POST",headers:authHeaders(),body:f});
     if(!r.ok){let m="HTTP "+r.status;try{m+=": "+(await r.json()).detail}catch(x){}throw new Error(m)}
-    const j=await r.json();upload={embedding:j.embedding,image_id:"image:"+f.name.slice(0,100)};selected=null;report=j.report;truth=null;await loadNear(j.embedding);drawList();drawReport();drawChat()});
+    const j=await r.json();upload={embedding:j.embedding,image_id:"image:"+f.name.slice(0,100)};selected=null;report=j.report;truth=null;await loadNear(j.embedding);
+    heatState="computing";annotatedCanvas=await buildAnnotatedCanvas(f,report,null);drawReport();
+    try{
+      const hr=await fetch("/explain_image",{method:"POST",headers:authHeaders(),body:f});
+      if(!hr.ok)throw new Error("HTTP "+hr.status);
+      heat=(await hr.json()).heatmap;heatState="done";
+    }catch(e){heat=null;heatState="failed"}
+    annotatedCanvas=await buildAnnotatedCanvas(f,report,heat);drawReport();
+    drawList();drawChat()});
   $("run").disabled=selected==null;
 }
 $("img").onchange=e=>{const f=e.target.files[0];e.target.value="";sendImage(f)};
@@ -261,7 +324,7 @@ function drawStatus(){$("dot").className="dot "+(online==null?"":online?"on":"of
 function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-t]").forEach(n=>n.textContent=t(n.dataset.t));$("lang").textContent=lang==="ar"?"English":"العربية";drawStatus();drawList();drawReport();drawBatch();drawMon();drawChat()}
 
 async function loadNear(embedding){try{near=await api("/neighbors",{embedding})}catch(e){near=null}}
-async function predict(embedding,image_id,label){report=await api("/predict",{embedding,image_id});await loadNear(embedding);truth=label;drawReport()}
+async function predict(embedding,image_id,label){heat=null;heatState=null;annotatedCanvas=null;report=await api("/predict",{embedding,image_id});await loadNear(embedding);truth=label;drawReport()}
 $("run").onclick=()=>busy($("run"),"err",async()=>{const s=await api("/samples/"+selected);await predict(s.embedding,s.image_id,s.true_class)});
 function parseNpy(buf){const u=new Uint8Array(buf);if(u[0]!==0x93)throw 0;const v2=u[6]>1,dv=new DataView(buf),hl=v2?dv.getUint32(8,true):dv.getUint16(8,true),off=(v2?12:10)+hl,h=new TextDecoder().decode(u.slice(v2?12:10,off)),m=h.match(/'descr':\s*'<f([48])'/);if(!m)throw 0;const A=m[1]==="4"?Float32Array:Float64Array;return Array.from(new A(buf.slice(off)))}
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";await busy($("run"),"err",async()=>{let v;try{if(f.name.toLowerCase().endsWith(".npy"))v=parseNpy(await f.arrayBuffer());else{const j=JSON.parse(await f.text());v=Array.isArray(j)?j:j.embedding;if(Array.isArray(v[0]))v=v[0]}if(v.length!==1024||!v.every(Number.isFinite))throw 0}catch(x){throw new Error(t("badFile"))}await predict(v,"upload:"+f.name,null);upload={embedding:v,image_id:"upload:"+f.name.slice(0,100)};selected=null;drawList();drawChat()});$("run").disabled=selected==null};

@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>PathoTrust 3D Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="assets/three.min.js"></script>
+    <style>
+      :root {
+        --bg: #060a18;
+        --bg2: #0a1024;
+        --panel: rgba(16, 22, 46, 0.72);
+        --panel-border: rgba(139, 124, 246, 0.28);
+        --panel-border-soft: rgba(120, 130, 200, 0.16);
+        --ink: #eef1ff;
+        --muted: #9aa5cf;
+        --faint: #6b76a3;
+        --cyan: #22d3ee;
+        --violet: #8b5cf6;
+        --pink: #f472b6;
+        --green: #34d399;
+        --amber: #fbbf24;
+        --red: #fb4d6d;
+        --radius: 18px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 500px at 85% -10%, rgba(139, 92, 246, 0.20), transparent 60%),
+          radial-gradient(800px 480px at -10% 30%, rgba(34, 211, 238, 0.12), transparent 60%),
+          radial-gradient(700px 500px at 55% 110%, rgba(244, 114, 182, 0.08), transparent 60%),
+          linear-gradient(160deg, var(--bg2), var(--bg) 55%);
+        background-attachment: fixed;
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; }
+      .ar { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif; }
+
+      .app { display: flex; align-items: stretch; max-width: 1560px; margin: 0 auto; }
+
+      /* ---------- sidebar ---------- */
+      .sidebar {
+        width: 236px; flex: 0 0 236px;
+        position: sticky; top: 0; height: 100vh;
+        display: flex; flex-direction: column;
+        padding: 22px 16px 18px;
+        background: rgba(10, 14, 32, 0.66);
+        border-right: 1px solid var(--panel-border-soft);
+        backdrop-filter: blur(14px);
+        z-index: 5;
+      }
+      .brand { text-align: center; padding: 6px 4px 18px; border-bottom: 1px solid var(--panel-border-soft); }
+      .brand svg { filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.55)); }
+      .brand .name { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.02em; margin-top: 6px;
+        background: linear-gradient(90deg, #7dd3fc, #a78bfa, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .brand .sub { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+      .nav-title { color: var(--faint); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; margin: 20px 6px 10px; text-transform: uppercase; }
+      .nav { display: flex; flex-direction: column; gap: 4px; }
+      .nav a {
+        display: flex; align-items: center; gap: 11px;
+        min-height: 44px; padding: 7px 10px; border-radius: 12px;
+        color: var(--muted); text-decoration: none; border: 1px solid transparent;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+      .nav a:hover { color: var(--ink); background: rgba(139, 92, 246, 0.10); }
+      .nav a.active { color: var(--ink); background: linear-gradient(90deg, rgba(139,92,246,0.22), rgba(34,211,238,0.10)); border-color: var(--panel-border); }
+      .nav a svg { flex: 0 0 20px; }
+      .nav a .lbl { line-height: 1.15; }
+      .nav a .lbl b { display: block; font-size: 0.9rem; font-weight: 600; }
+      .nav a .lbl span { font-size: 0.74rem; color: var(--faint); }
+      .nav a.active .lbl span { color: var(--muted); }
+      .side-status {
+        margin-top: auto; border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 14px;
+        background: rgba(251, 191, 36, 0.07); padding: 12px 14px; font-size: 0.85rem;
+      }
+      .side-status .row { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+      .side-status .detail { color: var(--muted); font-size: 0.78rem; margin-top: 5px; line-height: 1.45; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px currentColor; flex: 0 0 9px; }
+      .dot.live { background: var(--green); color: var(--green); }
+      .dot.snap { background: var(--amber); color: var(--amber); }
+
+      /* ---------- main ---------- */
+      .main { flex: 1 1 auto; min-width: 0; padding: 20px 22px 26px; }
+      .topbar {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius);
+        padding: 14px 20px; backdrop-filter: blur(14px);
+        box-shadow: 0 10px 34px rgba(2, 4, 16, 0.45);
+      }
+      .topbar h1 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: 0.01em; }
+      .topbar h1 .grad { background: linear-gradient(90deg, #7dd3fc, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .topbar .tagline { color: var(--muted); font-size: 0.85rem; margin-top: 1px; }
+      .topbar .spacer { flex: 1; }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+        border: 1px solid var(--panel-border); border-radius: 999px; padding: 6px 14px;
+        font-size: 0.83rem; font-weight: 600; background: rgba(6, 10, 24, 0.55); color: var(--ink);
+      }
+      .model-chip { color: var(--muted); font-size: 0.8rem; border: 1px solid var(--panel-border-soft); border-radius: 999px; padding: 7px 12px; min-height: 36px; display: inline-flex; align-items: center; }
+      .model-chip code { color: #c4b5fd; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.78rem; }
+
+      /* ---------- KPI cards ---------- */
+      .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+      .kpi {
+        background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius);
+        padding: 16px 18px 14px; backdrop-filter: blur(14px); position: relative; overflow: hidden;
+        box-shadow: 0 10px 30px rgba(2, 4, 16, 0.4);
+      }
+      .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent); opacity: 0.8; }
+      .kpi .head { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+      .kpi .head .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+        background: rgba(139, 92, 246, 0.14); border: 1px solid var(--panel-border-soft); color: #c4b5fd; flex: 0 0 34px; }
+      .kpi .head b { color: var(--ink); font-size: 0.92rem; display: block; line-height: 1.15; }
+      .kpi .head span { font-size: 0.76rem; }
+      .kpi .value { font-size: 2.55rem; font-weight: 800; line-height: 1.05; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+      .kpi .sub { color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+      .kpi .sub b { color: var(--green); font-weight: 700; }
+      .kpi .sub .warn { color: var(--amber); font-weight: 700; }
+
+      .val-strip {
+        margin-top: 14px; border: 1px dashed rgba(120, 130, 200, 0.35); border-radius: 14px;
+        padding: 11px 16px; color: var(--muted); font-size: 0.85rem; line-height: 1.55;
+        background: rgba(10, 14, 32, 0.45);
+      }
+      .val-strip b { color: var(--ink); }
+      .val-strip .honest { color: #fcd34d; }
+
+      /* ---------- panels grid ---------- */
+      .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: 16px; }
+      .panel {
+        background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius);
+        padding: 16px 18px; backdrop-filter: blur(14px); position: relative;
+        box-shadow: 0 10px 30px rgba(2, 4, 16, 0.4); min-width: 0;
+      }
+      .panel h2 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+      .panel h2 .ar { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+      .panel .desc { color: var(--muted); font-size: 0.8rem; margin-top: 3px; line-height: 1.5; }
+      .span8 { grid-column: span 8; } .span4 { grid-column: span 4; } .span12 { grid-column: span 12; }
+      .canvas-wrap { position: relative; width: 100%; }
+      .canvas-wrap canvas { display: block; width: 100%; border-radius: 12px; cursor: grab; }
+      .canvas-wrap canvas:active { cursor: grabbing; }
+      #cloudCanvas { height: 470px; }
+      #donutCanvas { height: 300px; cursor: default; }
+      #f1Canvas { height: 320px; }
+      #gaugeCanvas { height: 250px; cursor: default; }
+      .donut-center {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none; text-align: center; padding: 0 30%;
+      }
+      .donut-center .big { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .donut-center .small { color: var(--muted); font-size: 0.78rem; margin-top: 2px; line-height: 1.4; }
+      .gauge-center { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; pointer-events: none; }
+      .gauge-center .big { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .gauge-center .small { color: var(--muted); font-size: 0.78rem; }
+
+      .controls-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+      .seg { display: inline-flex; border: 1px solid var(--panel-border); border-radius: 999px; overflow: hidden; }
+      .seg button {
+        min-height: 38px; padding: 7px 15px; background: transparent; color: var(--muted);
+        border: 0; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+      }
+      .seg button.on { background: linear-gradient(90deg, rgba(139,92,246,0.5), rgba(34,211,238,0.35)); color: #fff; }
+      .hint { color: var(--faint); font-size: 0.78rem; }
+      .legend { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+      .legend button {
+        display: inline-flex; align-items: center; gap: 7px; min-height: 36px;
+        padding: 6px 12px; border-radius: 999px; cursor: pointer;
+        background: rgba(6, 10, 24, 0.5); border: 1px solid var(--panel-border-soft);
+        color: var(--ink); font-size: 0.8rem; font-weight: 600;
+      }
+      .legend button .sw { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 11px; box-shadow: 0 0 7px currentColor; }
+      .legend button .cnt { color: var(--faint); font-weight: 500; font-size: 0.74rem; }
+      .legend button.dim { opacity: 0.38; }
+      .legend button.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
+      .legend button.all-btn { color: var(--muted); }
+
+      /* drift panel */
+      .drift-cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; margin-top: 12px; }
+      .drift-bars h3, .drift-stats h3 { margin: 0 0 10px; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+      .dbar { margin-bottom: 30px; }
+      .dbar:last-child { margin-bottom: 6px; }
+      .dbar .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+      .dbar .lab b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .track { position: relative; height: 15px; border-radius: 8px; background: rgba(120, 130, 200, 0.13); }
+      .fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 8px; }
+      .fill.val { background: linear-gradient(90deg, #0ea5b7, var(--cyan)); }
+      .fill.crc { background: linear-gradient(90deg, var(--violet), var(--pink)); }
+      .thr { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--amber); box-shadow: 0 0 6px rgba(251,191,36,0.8); }
+      .thr::after { content: attr(data-l); position: absolute; top: 23px; left: 50%; transform: translateX(-50%);
+        font-size: 0.64rem; color: var(--amber); white-space: nowrap; font-weight: 700; }
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat { border: 1px solid var(--panel-border-soft); border-radius: 12px; padding: 10px 12px; background: rgba(6, 10, 24, 0.4); }
+      .stat .v { font-size: 1.28rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .stat .v small { font-size: 0.78rem; color: var(--faint); font-weight: 600; }
+      .stat .k { color: var(--muted); font-size: 0.76rem; margin-top: 2px; line-height: 1.4; }
+      .alert-line { margin-top: 12px; border: 1px solid rgba(251, 77, 109, 0.4); background: rgba(251, 77, 109, 0.08);
+        color: #fecdd3; border-radius: 12px; padding: 10px 13px; font-size: 0.83rem; line-height: 1.5; }
+      .alert-line b { color: #fda4af; }
+
+      footer.foot { margin-top: 18px; color: var(--faint); font-size: 0.78rem; line-height: 1.65;
+        border-top: 1px solid var(--panel-border-soft); padding-top: 14px; }
+      footer.foot b { color: var(--muted); }
+
+      #tooltip {
+        position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+        background: rgba(8, 11, 26, 0.94); border: 1px solid var(--panel-border); border-radius: 11px;
+        padding: 9px 12px; font-size: 0.8rem; line-height: 1.5; max-width: 280px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.55); color: var(--ink);
+      }
+      #tooltip .tt-id { font-family: ui-monospace, Menlo, monospace; font-size: 0.74rem; color: #c4b5fd; }
+      #tooltip .ok { color: var(--green); font-weight: 700; }
+      #tooltip .bad { color: var(--red); font-weight: 700; }
+      #errbox {
+        display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 99;
+        background: #3b0a18; color: #fecdd3; border: 1px solid #fb4d6d; border-radius: 12px;
+        padding: 12px 14px; font-size: 0.85rem;
+      }
+
+      @media (max-width: 1180px) {
+        .span8, .span4 { grid-column: span 12; }
+        #donutCanvas { height: 320px; }
+        .drift-cols { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 980px) {
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+        .app { flex-direction: column; }
+        .sidebar { width: 100%; flex: none; height: auto; position: static; flex-direction: row; flex-wrap: wrap;
+          align-items: center; gap: 8px 14px; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--panel-border-soft); }
+        .brand { border-bottom: 0; padding: 0; text-align: left; display: flex; align-items: center; gap: 10px; }
+        .brand svg { width: 34px; height: 34px; }
+        .brand .name { font-size: 1.05rem; margin-top: 0; }
+        .brand .sub { display: none; }
+        .nav-title { display: none; }
+        .nav { flex-direction: row; flex-wrap: wrap; }
+        .nav a { min-height: 40px; padding: 5px 9px; }
+        .nav a .lbl span { display: none; }
+        .side-status { margin: 0 0 0 auto; }
+        .side-status .detail { display: none; }
+        .main { padding: 14px 14px 22px; }
+      }
+      @media (max-width: 560px) {
+        .kpis { grid-template-columns: 1fr; }
+        #cloudCanvas { height: 380px; }
+        .kpi .value { font-size: 2.2rem; }
+        .topbar h1 { font-size: 1.25rem; }
+        .stat-grid { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 3 40 9v13c0 10.5-6.8 18.4-16 23C14.8 40.4 8 32.5 8 22V9L24 3Z" stroke="url(#bg1)" stroke-width="2.4"/>
+            <circle cx="24" cy="22" r="7.5" stroke="#22d3ee" stroke-width="2.2"/>
+            <circle cx="24" cy="22" r="2.4" fill="#f472b6"/>
+            <path d="M24 10v4M24 30v4M12 22h4M32 22h4" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round"/>
+            <defs><linearGradient id="bg1" x1="8" y1="3" x2="40" y2="45"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+          </svg>
+          <div>
+            <div class="name">PathoTrust</div>
+            <div class="sub">Sentinel · <span class="ar">حارس الثقة</span></div>
+          </div>
+        </div>
+        <div class="nav-title">Navigation · <span class="ar">التنقل</span></div>
+        <nav class="nav" id="mainNav">
+          <a href="#top" class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="lbl"><b>Dashboard</b><span class="ar">لوحة القيادة</span></span></a>
+          <a href="#panel-cloud"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span class="lbl"><b>Monitoring</b><span class="ar">المراقبة</span></span></a>
+          <a href="#panel-donut"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span class="lbl"><b>Cases</b><span class="ar">الحالات</span></span></a>
+          <a href="#panel-f1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-linecap="round"/></svg><span class="lbl"><b>Models</b><span class="ar">النماذج</span></span></a>
+          <a href="#panel-drift"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17.5 8.5 11l4 3.5L20 6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5"/></svg><span class="lbl"><b>Drift Analysis</b><span class="ar">تحليل الانحراف</span></span></a>
+          <a href="#panel-gauge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 6v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6l8-3Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl"><b>Trust Score</b><span class="ar">نقاط الثقة</span></span></a>
+          <a href="#panel-drift"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9.5a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5Z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></svg><span class="lbl"><b>Alerts</b><span class="ar">التنبيهات</span></span></a>
+          <a href="#notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4Z"/></svg><span class="lbl"><b>Settings</b><span class="ar">الإعدادات</span></span></a>
+        </nav>
+        <div class="side-status" id="sideStatus">
+          <div class="row"><span class="dot snap" id="sideDot"></span><span>System status · <span class="ar">الحالة</span></span></div>
+          <div class="detail" id="sideDetail">Checking the live API…</div>
+        </div>
+      </aside>
+
+      <div class="main" id="top">
+        <header class="topbar">
+          <div>
+            <h1>PathoTrust <span class="grad">Sentinel</span></h1>
+            <div class="tagline">Medical AI Trust Monitoring · <span class="ar">مراقبة ثقة الذكاء الاصطناعي الطبي</span></div>
+          </div>
+          <div class="spacer"></div>
+          <span class="model-chip">Model · <code>pathotrust-v3-production-1.0.0</code></span>
+          <span class="status-pill"><span class="dot snap" id="liveDot"></span><span id="liveText">Snapshot · <span class="ar">لقطة</span></span></span>
+        </header>
+
+        <section class="kpis" aria-label="Key metrics">
+          <div class="kpi">
+            <div class="head"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Accuracy</b><span class="ar">الدقة</span></div></div>
+            <div class="value"><span data-count="94.39" data-dec="2">0</span>%</div>
+            <div class="sub">CRC-VAL — production artifact (frozen check)</div>
+          </div>
+          <div class="kpi">
+            <div class="head"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" stroke-linecap="round"/><path d="m16.5 8.5 1.8 1.8 3.4-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Review rate</b><span class="ar">معدل المراجعة</span></div></div>
+            <div class="value"><span data-count="36.64" data-dec="2">0</span>%</div>
+            <div class="sub">Sent to human review · <span class="warn">batch alert threshold 5.27%</span></div>
+          </div>
+          <div class="kpi">
+            <div class="head"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 20 6v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6l8-3Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Errors caught</b><span class="ar">الأخطاء المكتشفة</span></div></div>
+            <div class="value"><span data-count="402" data-dec="0">0</span>/403</div>
+            <div class="sub"><b>99.75% caught</b> by the trust engine · 1 error passed as reliable</div>
+          </div>
+          <div class="kpi">
+            <div class="head"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></span><div><b>Calibration ECE</b><span class="ar">معايرة ECE</span></div></div>
+            <div class="value"><span data-count="0.0369" data-dec="4">0</span></div>
+            <div class="sub">Expected calibration error on CRC-VAL</div>
+          </div>
+        </section>
+
+        <div class="val-strip">
+          <b>Validation split:</b> accuracy <b>99.87%</b> · review rate <b>3.01%</b> · errors caught <b>13/13</b>.
+          <span class="honest">Val is optimistic (image-level split, 100K tiles from 86 slides); CRC-VAL is the clean estimate.</span>
+          <span class="ar">· أرقام التحقق متفائلة — CRC-VAL هي التقدير النظيف</span>
+        </div>
+
+        <section class="grid">
+          <div class="panel span8" id="panel-cloud">
+            <h2>Tissue Case Embeddings <span class="ar">· تضمين حالات الأنسجة</span></h2>
+            <div class="desc">3D PCA of Phikon-v2 embeddings · Stratified subsample, 130 per class (1,170 of 7,180 CRC-VAL cases) · <span id="errCount">94</span> errors in this sample, drawn larger with a white ring.</div>
+            <div class="canvas-wrap"><canvas id="cloudCanvas"></canvas></div>
+            <div class="controls-row">
+              <div class="seg" role="group" aria-label="Colour mode">
+                <button id="modeClass" class="on">By class · <span class="ar">حسب الفئة</span></button>
+                <button id="modeOutcome">Correct vs error · <span class="ar">صح / خطأ</span></button>
+              </div>
+              <span class="hint">Drag to orbit · scroll to zoom · hover a point · click a class below to isolate it</span>
+            </div>
+            <div class="legend" id="cloudLegend"></div>
+          </div>
+
+          <div class="panel span4" id="panel-donut">
+            <h2>Tissue Class Distribution <span class="ar">· توزيع فئات الأنسجة</span></h2>
+            <div class="desc">CRC-VAL cases per class · hover a segment</div>
+            <div class="canvas-wrap">
+              <canvas id="donutCanvas"></canvas>
+              <div class="donut-center"><div class="big" id="donutBig">7,180</div><div class="small" id="donutSmall">CRC-VAL cases<br /><span class="ar">حالة</span></div></div>
+            </div>
+            <div class="legend" id="donutLegend"></div>
+          </div>
+
+          <div class="panel span8" id="panel-f1">
+            <h2>Per-class F1 — CRC-VAL, reproduction ensemble (#2) <span class="ar">· أداء كل فئة</span></h2>
+            <div class="desc">Bar height = F1 score. <b style="color:#fda4af">STR (0.62)</b> and <b style="color:#fdba74">MUS (0.75)</b> are the weakest classes — the stroma / muscle texture confusion. Drag to orbit, hover a bar.</div>
+            <div class="canvas-wrap"><canvas id="f1Canvas"></canvas></div>
+            <div class="legend" id="f1Legend"></div>
+          </div>
+
+          <div class="panel span4" id="panel-gauge">
+            <h2>Human Review Rate <span class="ar">· معدل المراجعة البشرية</span></h2>
+            <div class="desc">CRC-VAL — production artifact (frozen check)</div>
+            <div class="canvas-wrap">
+              <canvas id="gaugeCanvas"></canvas>
+              <div class="gauge-center"><div class="big">36.64%</div><div class="small">of cases routed to a human · <span class="ar">تُحال لمراجعة بشرية</span></div></div>
+            </div>
+            <div class="desc" style="margin-top:8px">White tick = batch alert threshold <b style="color:var(--amber)">5.27%</b> — CRC-VAL sits far above it, which is the drift signal working as designed.</div>
+          </div>
+
+          <div class="panel span12" id="panel-drift">
+            <h2>Drift Metrics <span class="ar">· مقاييس الانحراف</span></h2>
+            <div class="desc">Validation vs CRC-VAL — the shift between the two sets is measurable, and the monitor sees it.</div>
+            <div class="drift-cols">
+              <div class="drift-bars">
+                <h3>Batch medians vs alert thresholds</h3>
+                <div class="dbar">
+                  <div class="lab"><span>Total-variation distance · val batches</span><b>0.0696</b></div>
+                  <div class="track"><div class="fill val" style="width:27.8%"></div><div class="thr" data-l="thr 0.0979" style="left:39.2%"></div></div>
+                </div>
+                <div class="dbar">
+                  <div class="lab"><span>Total-variation distance · CRC-VAL batches</span><b>0.1894</b></div>
+                  <div class="track"><div class="fill crc" style="width:75.8%"></div><div class="thr" data-l="thr 0.0979" style="left:39.2%"></div></div>
+                </div>
+                <div class="dbar" style="margin-top:22px">
+                  <div class="lab"><span>Review rate · val batches</span><b>3.13%</b></div>
+                  <div class="track"><div class="fill val" style="width:6.3%"></div><div class="thr" data-l="thr 5.27%" style="left:10.5%"></div></div>
+                </div>
+                <div class="dbar">
+                  <div class="lab"><span>Review rate · CRC-VAL batches</span><b>36.52%</b></div>
+                  <div class="track"><div class="fill crc" style="width:73%"></div><div class="thr" data-l="thr 5.27%" style="left:10.5%"></div></div>
+                </div>
+              </div>
+              <div class="drift-stats">
+                <h3>Shift detectors</h3>
+                <div class="stat-grid">
+                  <div class="stat"><div class="v">0.886</div><div class="k">KNN AUROC — val vs CRC-VAL separability</div></div>
+                  <div class="stat"><div class="v">31.5 <small>/ ref 0.43</small></div><div class="k">Fréchet distance, CRC-VAL vs val</div></div>
+                  <div class="stat"><div class="v">0.182 <small>/ ref 0.018</small></div><div class="k">MMD, CRC-VAL vs val</div></div>
+                  <div class="stat"><div class="v">28/28</div><div class="k">CRC-VAL batches raised a drift alert</div></div>
+                </div>
+                <div class="alert-line"><b>Drift alert active:</b> every CRC-VAL batch (28/28) crossed the alert thresholds, against 1/39 false alarms on val batches. <span class="ar">تنبيه انحراف مفعّل في كل دفعات CRC-VAL</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="foot" id="notes">
+          <b>About these numbers.</b>
+          <span id="notesList"></span><br />
+          PathoTrust Sentinel · production artifact <b>pathotrust-v3-production-1.0.0</b> · Phikon-v2 encoder, 9 tissue classes (NCT-CRC-HE-100K / CRC-VAL-HE-7K). Research demo — not a medical device. <span class="ar">عرض بحثي — ليس جهازًا طبيًا</span>
+        </footer>
+      </div>
+    </div>
+
+    <div id="tooltip" role="status"></div>
+    <div id="errbox"></div>
+
+    <script>
+      "use strict";
+      var DATA = {"points": [{"x": 1.56, "y": 5.95, "z": 4.91, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-MKIKQTTT"}, {"x": -0.73, "y": 7.34, "z": 4.89, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-MAGSCPVS"}, {"x": 0.93, "y": 6.24, "z": 8.48, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FSPTVVFE"}, {"x": 2.23, "y": 7.22, "z": 6.7, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CRWTWYNF"}, {"x": 1.54, "y": 7.14, "z": 6.15, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-GRISQFEF"}, {"x": 2.87, "y": 3.66, "z": 5.2, "cls": "ADI", "pred": "MUS", "ok": false, "id": "ADI-TCGA-NLRTACEF"}, {"x": 0.75, "y": 7.07, "z": 6.65, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WYMMPHWI"}, {"x": 2.41, "y": 6.31, "z": 7.25, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TFQFKWQR"}, {"x": 0.69, "y": 8.02, "z": 6.02, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CWEYLQIG"}, {"x": 1.93, "y": 6.79, "z": 5.64, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-MFRTLYEQ"}, {"x": -0.84, "y": 6.55, "z": 5.12, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SRYWMHFV"}, {"x": 1.25, "y": 6.72, "z": 5.46, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TCRWSVFD"}, {"x": 1.96, "y": 7.24, "z": 7.4, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NSSGRKTF"}, {"x": 0.39, "y": 7.99, "z": 6.44, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IYKQEEDG"}, {"x": -0.09, "y": 5.0, "z": 5.32, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WAGDWLDS"}, {"x": 2.06, "y": 6.06, "z": 4.62, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PMMMARYY"}, {"x": -0.01, "y": 5.18, "z": 6.99, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TVTTIKYV"}, {"x": 1.26, "y": 6.54, "z": 5.47, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QNSRGTRR"}, {"x": 1.62, "y": 6.8, "z": 5.95, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QVYEGAPL"}, {"x": 0.73, "y": 7.49, "z": 7.58, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NLDGDVMF"}, {"x": 1.84, "y": 5.79, "z": 5.92, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QTVDLTPT"}, {"x": 1.94, "y": 7.66, "z": 7.14, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IEFFMDAK"}, {"x": 1.04, "y": 6.84, "z": 4.42, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WTDANSHL"}, {"x": 0.78, "y": 7.14, "z": 8.06, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TPFHCFYW"}, {"x": 0.23, "y": 6.07, "z": 6.64, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CNTTWGSS"}, {"x": 1.68, "y": 7.67, "z": 7.44, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PQGFIILG"}, {"x": 1.65, "y": 7.42, "z": 6.54, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-ARFMDEEA"}, {"x": 1.4, "y": 6.53, "z": 6.96, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NSTCWMMH"}, {"x": 2.16, "y": 7.11, "z": 7.31, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-VSFFLAFN"}, {"x": -1.12, "y": 7.07, "z": 6.35, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-GHNNQKAI"}, {"x": 1.17, "y": 7.66, "z": 6.65, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LFFMVECL"}, {"x": -0.34, "y": 8.28, "z": 5.15, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LIPVTRRY"}, {"x": 0.16, "y": 6.91, "z": 7.25, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SHHWHDCS"}, {"x": 0.99, "y": 7.01, "z": 8.05, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NDQWCNFH"}, {"x": -1.34, "y": 6.48, "z": 4.15, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-INRNKWVT"}, {"x": 0.61, "y": 6.31, "z": 6.03, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TADPDKRI"}, {"x": -0.15, "y": 6.02, "z": 6.17, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-ADEFMGRC"}, {"x": 2.98, "y": 5.15, "z": 5.69, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-VATNPGEA"}, {"x": 1.5, "y": 7.97, "z": 7.92, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-YWWPCVSL"}, {"x": 0.84, "y": 8.26, "z": 7.24, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WRWYKMVQ"}, {"x": 0.16, "y": 7.28, "z": 6.14, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-DKCIFHCQ"}, {"x": 1.86, "y": 6.74, "z": 6.96, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-HKTANKAW"}, {"x": 2.48, "y": 6.65, "z": 6.67, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CLNHRVSV"}, {"x": 2.7, "y": 5.44, "z": 6.35, "cls": "ADI", "pred": "MUS", "ok": false, "id": "ADI-TCGA-SNHCYQGG"}, {"x": 1.31, "y": 5.81, "z": 6.74, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-ANQSDHKR"}, {"x": 1.05, "y": 7.55, "z": 6.0, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-EVCDQTPQ"}, {"x": 1.36, "y": 5.87, "z": 4.99, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FWGWKKEV"}, {"x": 1.9, "y": 6.52, "z": 6.29, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-EENSRDNW"}, {"x": 0.76, "y": 6.46, "z": 7.4, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-MKPENQSH"}, {"x": 0.15, "y": 5.37, "z": 7.7, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FINHERLC"}, {"x": 0.99, "y": 7.43, "z": 7.5, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FPCPCWQC"}, {"x": 2.11, "y": 6.58, "z": 7.34, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SWPCVVDE"}, {"x": 2.93, "y": 3.83, "z": 4.31, "cls": "ADI", "pred": "MUS", "ok": false, "id": "ADI-TCGA-CDHYYKFA"}, {"x": -0.52, "y": 4.95, "z": 6.4, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-VFNHKWQQ"}, {"x": 0.88, "y": 6.56, "z": 6.94, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-YRWRQVTF"}, {"x": -0.48, "y": 4.42, "z": 6.38, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WRSMRRYT"}, {"x": 1.94, "y": 6.48, "z": 6.44, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-YCRVIVYE"}, {"x": 2.25, "y": 6.09, "z": 5.47, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-MLIWRIIW"}, {"x": 0.93, "y": 8.86, "z": 6.15, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-RAQQNSSE"}, {"x": -1.17, "y": 6.51, "z": 5.72, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NGCTCEWF"}, {"x": 2.6, "y": 6.61, "z": 7.6, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-YGQRIHQN"}, {"x": 1.65, "y": 6.89, "z": 6.89, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TPGKTNIV"}, {"x": 1.42, "y": 7.91, "z": 6.76, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IDDREHLF"}, {"x": 2.28, "y": 5.54, "z": 6.93, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-ACCKVFLM"}, {"x": 0.06, "y": 7.41, "z": 7.51, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-KGHDSTNA"}, {"x": 0.68, "y": 7.45, "z": 7.9, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-ALPPQLSF"}, {"x": 1.42, "y": 7.06, "z": 7.14, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FSTPPYLA"}, {"x": 1.34, "y": 8.07, "z": 8.61, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IFLTMDNR"}, {"x": 1.82, "y": 6.25, "z": 6.73, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IIRYHCHS"}, {"x": 1.66, "y": 7.84, "z": 7.42, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PYSDQKWQ"}, {"x": 1.72, "y": 5.37, "z": 4.59, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-MFMCPMNI"}, {"x": 0.97, "y": 7.72, "z": 8.03, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-HMYMFWEN"}, {"x": 0.07, "y": 5.45, "z": 6.32, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IKHKWCLV"}, {"x": -0.23, "y": 4.37, "z": 5.32, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-EDSHLVGP"}, {"x": 1.9, "y": 7.56, "z": 6.26, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SHYTDHCM"}, {"x": 1.79, "y": 7.59, "z": 5.32, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CQKYQFEC"}, {"x": 0.92, "y": 7.08, "z": 7.33, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SFIVPDQA"}, {"x": 2.35, "y": 6.49, "z": 6.69, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-KYMASCTW"}, {"x": 0.97, "y": 7.32, "z": 7.44, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FWYSDVRT"}, {"x": 2.02, "y": 6.83, "z": 6.35, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-KFWDAFSQ"}, {"x": 2.01, "y": 5.25, "z": 4.93, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PMHAHNKV"}, {"x": -1.55, "y": 6.56, "z": 4.42, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PARSWQCD"}, {"x": -1.46, "y": 6.49, "z": 4.35, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-RSIMIWKK"}, {"x": 0.86, "y": 6.66, "z": 7.57, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QIYCPAIF"}, {"x": 1.8, "y": 6.28, "z": 6.74, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NSLQIMDA"}, {"x": 1.51, "y": 4.85, "z": 6.43, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-HSNDECYH"}, {"x": 1.47, "y": 8.36, "z": 7.42, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CFKMTNYP"}, {"x": 1.94, "y": 5.26, "z": 5.7, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-RRFVVHVV"}, {"x": 2.06, "y": 6.29, "z": 5.81, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-DPPEVNTL"}, {"x": 0.77, "y": 8.54, "z": 7.24, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PNQYGCRW"}, {"x": 1.85, "y": 7.07, "z": 6.47, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-VCRYFEQY"}, {"x": 1.76, "y": 6.85, "z": 6.21, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-AKGYHLYI"}, {"x": 1.48, "y": 7.8, "z": 7.5, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LKIFNLKE"}, {"x": -0.36, "y": 7.64, "z": 5.43, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-DYLKPKRC"}, {"x": 0.92, "y": 7.36, "z": 5.78, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-VRQFNAKC"}, {"x": -3.29, "y": 4.96, "z": 1.31, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IMSKWKIR"}, {"x": -0.67, "y": 4.3, "z": 6.72, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FSADYPSE"}, {"x": 2.0, "y": 6.76, "z": 6.07, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-IYVMAYCR"}, {"x": -0.36, "y": 5.05, "z": 7.05, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-TYAVERLP"}, {"x": 2.66, "y": 6.18, "z": 6.74, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-GWPFCLKC"}, {"x": 1.0, "y": 4.55, "z": 4.36, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QWKPKPHK"}, {"x": 0.59, "y": 7.97, "z": 7.56, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NSLTAWKF"}, {"x": 2.79, "y": 5.89, "z": 6.11, "cls": "ADI", "pred": "MUS", "ok": false, "id": "ADI-TCGA-CRSDRGHY"}, {"x": 0.62, "y": 7.15, "z": 6.11, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QKEPEAID"}, {"x": 0.14, "y": 6.52, "z": 7.06, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SKNWCWAQ"}, {"x": 1.32, "y": 8.18, "z": 7.19, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WMSNSWGD"}, {"x": 1.63, "y": 8.22, "z": 6.77, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-NEGLFGLT"}, {"x": 2.51, "y": 4.0, "z": 5.16, "cls": "ADI", "pred": "MUS", "ok": false, "id": "ADI-TCGA-GWNGMWSR"}, {"x": 1.24, "y": 7.87, "z": 7.0, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LWMQYVMC"}, {"x": 1.15, "y": 6.46, "z": 5.17, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-ATQCIAPK"}, {"x": -1.42, "y": 7.12, "z": 4.56, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-WLSWEHPI"}, {"x": 0.92, "y": 5.89, "z": 7.76, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-RYPNWVEC"}, {"x": 0.48, "y": 6.84, "z": 4.89, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CGWMCFMD"}, {"x": -1.32, "y": 6.29, "z": 4.58, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SFIFPSIY"}, {"x": 0.68, "y": 7.04, "z": 7.53, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-RGCKQTPN"}, {"x": -1.46, "y": 5.96, "z": 2.15, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-PILWLPET"}, {"x": 0.94, "y": 8.05, "z": 7.42, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QGYMIPIR"}, {"x": 2.05, "y": 7.05, "z": 5.45, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-HERPPCYE"}, {"x": 1.13, "y": 6.79, "z": 6.29, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-QTYSEGEG"}, {"x": 2.08, "y": 5.36, "z": 6.18, "cls": "ADI", "pred": "MUS", "ok": false, "id": "ADI-TCGA-QDPKIYHT"}, {"x": 0.91, "y": 6.35, "z": 6.53, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LHWSPAAH"}, {"x": 2.34, "y": 6.6, "z": 6.77, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-VYGPPFWR"}, {"x": 0.45, "y": 7.64, "z": 6.96, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-AESDELDR"}, {"x": 0.73, "y": 8.32, "z": 7.5, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-CLHYDISE"}, {"x": 2.3, "y": 7.31, "z": 7.42, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-GRKPSAGS"}, {"x": 0.49, "y": 7.09, "z": 5.87, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-YGWAGDRG"}, {"x": 0.39, "y": 6.43, "z": 7.28, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-SVEPTTNV"}, {"x": 1.56, "y": 7.91, "z": 6.44, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LEKHAWKE"}, {"x": 0.22, "y": 5.64, "z": 6.04, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-LTYRWMKK"}, {"x": 1.68, "y": 6.94, "z": 6.13, "cls": "ADI", "pred": "ADI", "ok": true, "id": "ADI-TCGA-FMRSTPCH"}, {"x": -9.23, "y": -4.72, "z": 1.6, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-GDVGWDLT"}, {"x": -9.12, "y": -3.67, "z": 1.98, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RNNEFAEM"}, {"x": -9.15, "y": -4.68, "z": 2.09, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-NVFGKDTH"}, {"x": -9.61, "y": -3.83, "z": 1.27, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-IMRLPLQL"}, {"x": -8.83, "y": -3.85, "z": 2.0, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LPIHLWDT"}, {"x": -9.23, "y": -5.74, "z": 1.71, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WCSQKLDG"}, {"x": -9.57, "y": -4.08, "z": 1.6, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-ISWPDFYW"}, {"x": -9.78, "y": -4.58, "z": 1.81, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RKELVSYW"}, {"x": -9.16, "y": -4.66, "z": 1.61, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RTQEFRPY"}, {"x": -6.3, "y": -2.35, "z": 1.59, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RHNFEVDH"}, {"x": -9.35, "y": -3.96, "z": 1.74, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-TPLREMGS"}, {"x": -9.48, "y": -4.46, "z": 1.83, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-PTKAIQDR"}, {"x": -9.96, "y": -3.98, "z": 1.43, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-HNMRTFAT"}, {"x": -9.72, "y": -4.58, "z": 1.1, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-KLQHESIE"}, {"x": -9.83, "y": -4.23, "z": 1.2, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CHAECRID"}, {"x": -9.62, "y": -4.74, "z": 1.28, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-NYQSMATV"}, {"x": -9.42, "y": -4.54, "z": 0.83, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LNSVMGEM"}, {"x": -8.62, "y": -4.45, "z": 1.27, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YTWFGFDN"}, {"x": -9.27, "y": -4.4, "z": 1.65, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-FCQGRSWH"}, {"x": -9.7, "y": -4.1, "z": 1.09, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YALGLGDD"}, {"x": -9.64, "y": -3.52, "z": 0.66, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-PEQTLDDF"}, {"x": -9.45, "y": -3.46, "z": 1.54, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MMGLKYWK"}, {"x": -9.04, "y": -4.71, "z": 2.39, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RTCVDAHK"}, {"x": -9.3, "y": -3.63, "z": 1.74, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-SIKGIVHV"}, {"x": -9.13, "y": -5.89, "z": 1.4, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DQQEPMRG"}, {"x": -8.46, "y": -4.72, "z": 1.05, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MSLYQTML"}, {"x": -9.08, "y": -4.14, "z": 1.68, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-AEEWSAPK"}, {"x": -8.94, "y": -4.79, "z": 2.18, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-IIALQDGS"}, {"x": -9.2, "y": -4.55, "z": 2.01, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WHMKQGSA"}, {"x": -9.28, "y": -4.64, "z": 1.73, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-TSRDIWFA"}, {"x": -9.44, "y": -4.42, "z": 1.59, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RDVLMDAL"}, {"x": -9.6, "y": -4.85, "z": 1.58, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RDPCSDDE"}, {"x": -9.48, "y": -4.03, "z": 1.29, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-VDWCFAAK"}, {"x": -9.64, "y": -3.99, "z": 1.4, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-FPGAAYKV"}, {"x": -8.26, "y": -5.48, "z": 1.62, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QCTIQYGD"}, {"x": -9.59, "y": -4.51, "z": 2.18, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CPYFFVAQ"}, {"x": -9.11, "y": -4.32, "z": 1.37, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DECSAQVM"}, {"x": -9.39, "y": -5.4, "z": 2.15, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-SRKGIWFD"}, {"x": -9.3, "y": -4.92, "z": 2.25, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-ITLRCIRF"}, {"x": -9.68, "y": -3.39, "z": 1.36, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YCEIEHKL"}, {"x": -9.46, "y": -3.83, "z": 1.74, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-PYKMECVI"}, {"x": -9.11, "y": -4.94, "z": 2.3, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-HMYQAIEN"}, {"x": -8.73, "y": -4.42, "z": 1.97, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MSWLMSQN"}, {"x": -8.84, "y": -3.98, "z": 0.94, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MNQKSTIV"}, {"x": -8.98, "y": -4.74, "z": 2.45, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-TQDESINP"}, {"x": -9.41, "y": -4.21, "z": 1.63, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-GTNEFIAE"}, {"x": -9.07, "y": -4.42, "z": 2.0, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-IMEEPSYH"}, {"x": -9.33, "y": -5.19, "z": 1.81, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-NQKDVLYA"}, {"x": -9.4, "y": -3.97, "z": 2.05, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-NMAYELEL"}, {"x": -9.9, "y": -4.79, "z": 2.36, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DCCIRSTS"}, {"x": -9.32, "y": -4.28, "z": 0.81, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-IYAEEVLT"}, {"x": -9.36, "y": -4.43, "z": 1.32, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CAMHVDHP"}, {"x": -8.17, "y": -4.1, "z": 1.31, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RKMRTQTD"}, {"x": -9.16, "y": -5.21, "z": 2.16, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-TPEHMFSE"}, {"x": -9.85, "y": -4.19, "z": 1.82, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RPMWLCTW"}, {"x": -9.77, "y": -5.27, "z": 2.76, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-AQWLIFTY"}, {"x": -8.9, "y": -4.15, "z": 1.34, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QMMIIERH"}, {"x": -9.7, "y": -4.45, "z": 1.44, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-ECNMNEGP"}, {"x": -8.98, "y": -4.03, "z": 0.98, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QSINTMFV"}, {"x": -9.42, "y": -4.23, "z": 1.29, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YAKVSAGS"}, {"x": -9.54, "y": -4.72, "z": 1.02, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QGTTYFND"}, {"x": -9.41, "y": -4.67, "z": 1.42, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YSHTTTYG"}, {"x": -9.46, "y": -4.36, "z": 2.42, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MRPLPLRE"}, {"x": -9.25, "y": -3.85, "z": 1.76, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LPGSEMKA"}, {"x": -9.47, "y": -4.57, "z": 1.75, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LVYGCDHM"}, {"x": -9.2, "y": -4.2, "z": 0.95, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-SWWWYGVK"}, {"x": -9.36, "y": -4.25, "z": 1.64, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-EVVKCFDD"}, {"x": -9.31, "y": -4.15, "z": 1.7, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DCWPGRSP"}, {"x": -9.25, "y": -4.27, "z": 2.42, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WFYGHPSK"}, {"x": -9.39, "y": -5.11, "z": 1.86, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CMWYINDD"}, {"x": -9.57, "y": -3.46, "z": 1.22, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QYPNKIAV"}, {"x": -9.1, "y": -3.69, "z": 1.42, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-TMRAISLR"}, {"x": -9.01, "y": -5.5, "z": 1.97, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-HFEGIASA"}, {"x": -9.05, "y": -4.11, "z": 2.02, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WENQSWDN"}, {"x": -9.57, "y": -5.03, "z": 2.38, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-HRAICCYS"}, {"x": -9.46, "y": -4.68, "z": 2.15, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-FTFCGGPH"}, {"x": -9.09, "y": -4.3, "z": 1.51, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-SWESNTWP"}, {"x": -9.16, "y": -4.85, "z": 1.63, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-AEETAART"}, {"x": -9.51, "y": -3.26, "z": 0.91, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YPYDFSRA"}, {"x": -8.96, "y": -5.04, "z": 2.56, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-KTLPRWKS"}, {"x": -9.83, "y": -4.56, "z": 1.65, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-FWRIMARP"}, {"x": -9.41, "y": -4.91, "z": 2.45, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WTRWWYTD"}, {"x": -9.57, "y": -5.77, "z": 1.79, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LMGQVNKI"}, {"x": -9.71, "y": -4.84, "z": 2.48, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-SFQVNNFD"}, {"x": -9.63, "y": -4.08, "z": 1.05, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-NCIIYQHI"}, {"x": -9.17, "y": -4.11, "z": 1.73, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LMNTELYF"}, {"x": -9.38, "y": -4.52, "z": 2.11, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QTVHGVCL"}, {"x": -9.49, "y": -4.5, "z": 1.56, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CCQGITWE"}, {"x": -9.1, "y": -4.55, "z": 1.9, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DMLPRVIC"}, {"x": -8.95, "y": -4.18, "z": 2.38, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YMWDIKWE"}, {"x": -9.33, "y": -3.88, "z": 1.1, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MLEVEIGK"}, {"x": -9.17, "y": -4.94, "z": 2.49, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LAQADTGP"}, {"x": -9.03, "y": -2.88, "z": 0.91, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WRFYERMQ"}, {"x": -9.26, "y": -4.36, "z": 1.05, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QCQVSGKT"}, {"x": -7.34, "y": -2.82, "z": 1.38, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-EKFDTIPP"}, {"x": -9.56, "y": -4.91, "z": 1.14, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-NLTEMHVG"}, {"x": -9.25, "y": -5.09, "z": 1.79, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YPFRKRCV"}, {"x": -9.4, "y": -4.63, "z": 1.89, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-PKRTFLEH"}, {"x": -9.24, "y": -4.46, "z": 1.52, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CCIRPPSV"}, {"x": -9.3, "y": -4.91, "z": 2.04, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-GCDKFWFN"}, {"x": -9.09, "y": -5.65, "z": 2.1, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MLVCVWGD"}, {"x": -9.19, "y": -5.0, "z": 2.23, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-FWRYGIIT"}, {"x": -9.69, "y": -4.09, "z": 0.52, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-VFIMIKNM"}, {"x": -9.75, "y": -3.98, "z": 1.16, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CMGGNERD"}, {"x": -9.09, "y": -5.17, "z": 2.2, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-IYCDIDSC"}, {"x": -8.77, "y": -4.11, "z": 2.05, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YNANFQWW"}, {"x": -9.75, "y": -4.46, "z": 2.12, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-PTKNYTAK"}, {"x": -9.32, "y": -4.99, "z": 1.86, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-EEASVMER"}, {"x": -9.38, "y": -3.97, "z": 2.02, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-RHRICMQA"}, {"x": -9.81, "y": -4.67, "z": 2.1, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-KCGKRAFN"}, {"x": -9.41, "y": -3.95, "z": 1.74, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MNDTLQRC"}, {"x": -9.52, "y": -3.6, "z": 1.67, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-VPVEHECR"}, {"x": -9.07, "y": -3.95, "z": 1.45, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-GTRTMQHS"}, {"x": -8.06, "y": -4.12, "z": 0.94, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-TAMSERRC"}, {"x": -9.49, "y": -5.39, "z": 2.62, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DFNRQRVN"}, {"x": -8.77, "y": -4.88, "z": 1.3, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-CTHSGSNV"}, {"x": -9.15, "y": -5.16, "z": 2.1, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-GGQENICI"}, {"x": -9.13, "y": -4.41, "z": 2.28, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QYAYCFWC"}, {"x": -8.91, "y": -4.3, "z": 1.6, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YQSESLVF"}, {"x": -9.45, "y": -4.36, "z": 2.05, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WVAHNAFA"}, {"x": -9.33, "y": -4.37, "z": 0.64, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WRGGEWGW"}, {"x": -9.53, "y": -3.98, "z": 1.51, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-QVYSFSQF"}, {"x": -9.91, "y": -3.66, "z": 0.86, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-YGNCWMSN"}, {"x": -9.6, "y": -5.06, "z": 1.59, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-MCSEDPNV"}, {"x": -9.55, "y": -5.58, "z": 2.8, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LAWKYCHI"}, {"x": -8.44, "y": -3.97, "z": 1.44, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-FVHFENES"}, {"x": -9.07, "y": -4.43, "z": 1.57, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-DINPYAWV"}, {"x": -10.0, "y": -4.73, "z": 2.34, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-WPMMTEAA"}, {"x": -9.71, "y": -5.06, "z": 1.96, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-LKTAGMGL"}, {"x": -9.18, "y": -5.3, "z": 2.23, "cls": "BACK", "pred": "BACK", "ok": true, "id": "BACK-TCGA-HHIIMNWG"}, {"x": -1.94, "y": -2.38, "z": -0.26, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TVRNSLRH"}, {"x": -2.64, "y": -2.09, "z": 0.1, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-YNARSMWS"}, {"x": 1.48, "y": 0.22, "z": -0.98, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-KVACMGCK"}, {"x": -1.82, "y": -1.46, "z": -0.46, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RETGMRVG"}, {"x": 1.17, "y": 0.11, "z": -0.5, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TEDKMLSI"}, {"x": 1.7, "y": -0.87, "z": -1.21, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-HNNSSPWR"}, {"x": -2.51, "y": -2.15, "z": -0.02, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-AIIGEWYP"}, {"x": -1.51, "y": -0.96, "z": -0.49, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SEYTLFND"}, {"x": -2.41, "y": -3.15, "z": 0.21, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NAKAILYT"}, {"x": -1.68, "y": -1.38, "z": 0.39, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RTTRPYAG"}, {"x": -1.44, "y": -2.46, "z": -0.1, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-KNTDQKFT"}, {"x": -2.51, "y": -2.55, "z": -0.11, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VVPGYVWQ"}, {"x": -2.1, "y": -2.04, "z": -0.08, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MFSPWIQC"}, {"x": -2.66, "y": -3.29, "z": 0.52, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-EKYADFPP"}, {"x": 0.23, "y": 2.04, "z": -0.66, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-QYFNVCFL"}, {"x": 1.77, "y": -0.77, "z": -0.94, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-CQFNDHFK"}, {"x": -3.29, "y": -1.83, "z": 0.67, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SPCDSVWT"}, {"x": 0.69, "y": 1.76, "z": -0.94, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-INSYFGEG"}, {"x": 1.04, "y": 2.33, "z": -2.77, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VYDCCQVT"}, {"x": -2.81, "y": -2.74, "z": 0.23, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-PLIAFFNR"}, {"x": -2.99, "y": -3.59, "z": -0.08, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-DQIKSNRF"}, {"x": 1.63, "y": 0.99, "z": -0.93, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NHRVRMDF"}, {"x": -0.99, "y": -0.68, "z": -1.35, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RDGKGGFD"}, {"x": 1.64, "y": 0.25, "z": -1.33, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VKTEIQIR"}, {"x": -2.14, "y": -2.48, "z": -0.03, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-ELWCEGTS"}, {"x": 1.57, "y": -0.38, "z": -1.72, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MLEVQMYG"}, {"x": -2.68, "y": -2.68, "z": 0.33, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FSTKDEHM"}, {"x": 1.63, "y": -0.47, "z": -1.24, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VYPWQVKG"}, {"x": 1.01, "y": 1.33, "z": -1.51, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-GVFSTKIT"}, {"x": 1.37, "y": 1.16, "z": -0.92, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LSNAAYGH"}, {"x": 1.08, "y": 0.93, "z": -0.67, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-CMTHIGVN"}, {"x": -2.56, "y": -1.4, "z": 0.15, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-PPADRHHP"}, {"x": -2.42, "y": -2.55, "z": -0.01, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MMLLDPHW"}, {"x": 1.59, "y": 0.5, "z": -1.8, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-HFEWRCPR"}, {"x": 1.21, "y": 1.26, "z": -1.28, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FLWACPLT"}, {"x": 1.7, "y": 0.82, "z": -1.09, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RPPDSMVV"}, {"x": 0.69, "y": 2.32, "z": -1.98, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LRCRAYIQ"}, {"x": 1.58, "y": 0.3, "z": -1.78, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-REGTPCGK"}, {"x": 1.61, "y": 0.87, "z": -1.26, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LAINFQDP"}, {"x": -2.96, "y": -3.11, "z": 0.07, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RTNAFASF"}, {"x": -1.24, "y": -1.03, "z": -0.75, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-YAETYMSE"}, {"x": 1.45, "y": 0.98, "z": -1.46, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-HMPTHRQC"}, {"x": 1.68, "y": -0.79, "z": -1.66, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NIIWVRIG"}, {"x": -1.93, "y": -0.99, "z": -0.03, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-QLTMSPSI"}, {"x": -2.85, "y": -2.22, "z": -0.58, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-IIKMVKEH"}, {"x": -1.92, "y": -1.96, "z": -0.54, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LNGKSYKH"}, {"x": -3.35, "y": -3.72, "z": 0.34, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-ELMKCSNR"}, {"x": -2.31, "y": -2.08, "z": -0.09, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-EVKDNNEA"}, {"x": 1.41, "y": 0.54, "z": -1.12, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-EAAAESGM"}, {"x": -2.33, "y": -2.14, "z": 0.4, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-AVWDWIGH"}, {"x": -2.66, "y": -2.44, "z": 0.07, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-GIDCHITV"}, {"x": 1.37, "y": -0.12, "z": -1.13, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NENMTNDI"}, {"x": 1.43, "y": 1.3, "z": -1.12, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-PDQEWVVR"}, {"x": -2.76, "y": -3.4, "z": 0.18, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-WGHFWMFY"}, {"x": -1.83, "y": -1.74, "z": 0.07, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-DFEAFNIN"}, {"x": -2.53, "y": -2.57, "z": 0.44, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-QHLPYNNR"}, {"x": -2.21, "y": -2.57, "z": 0.05, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-THPVTKFS"}, {"x": -1.52, "y": -1.35, "z": -0.69, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SLEVHHYV"}, {"x": 1.56, "y": 0.73, "z": -1.18, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-QFTRRYNW"}, {"x": 1.37, "y": 0.92, "z": -1.11, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TELADPWM"}, {"x": 0.95, "y": 1.71, "z": -1.42, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-YRRWNEID"}, {"x": -2.97, "y": -2.94, "z": 0.4, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-WKNFNGQM"}, {"x": -2.11, "y": -2.45, "z": 0.15, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FAVIGSMD"}, {"x": 1.23, "y": 1.37, "z": -1.02, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-GEWCRWRS"}, {"x": -2.96, "y": -3.43, "z": 0.33, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SIYTFGNC"}, {"x": -1.88, "y": -2.73, "z": -0.0, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-QMNATINA"}, {"x": -1.75, "y": -3.54, "z": 0.09, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NECTREDR"}, {"x": -1.75, "y": -2.05, "z": 0.29, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TPSQQFMK"}, {"x": -2.67, "y": -3.57, "z": 0.24, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-DPFGKRFV"}, {"x": 1.21, "y": 2.09, "z": -1.23, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-HKPQTFQH"}, {"x": -1.93, "y": -1.19, "z": -0.61, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-ITRSCKII"}, {"x": -2.62, "y": -2.19, "z": 0.25, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TYMFEHLE"}, {"x": -1.65, "y": -1.97, "z": -0.87, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-YHPNQYYC"}, {"x": 1.16, "y": 1.6, "z": -0.84, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VMIQHQVM"}, {"x": 1.28, "y": 0.52, "z": -0.64, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FINKAYGQ"}, {"x": -3.25, "y": -3.11, "z": 0.31, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-ERQIPLTL"}, {"x": 1.62, "y": -0.93, "z": -1.2, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TRNVLCHG"}, {"x": -2.23, "y": -1.53, "z": -0.63, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LKDRCYAL"}, {"x": -3.33, "y": -3.1, "z": 0.26, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VWRECFIN"}, {"x": 1.37, "y": 0.51, "z": -1.48, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RHLYWINW"}, {"x": 1.59, "y": 0.48, "z": -1.64, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NWGSDFSY"}, {"x": -2.31, "y": -2.98, "z": 0.18, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-ELQCHHTQ"}, {"x": -1.57, "y": -0.92, "z": -1.02, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-QYVKKHNC"}, {"x": -2.09, "y": -2.09, "z": -0.61, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-GECNLDRD"}, {"x": 1.68, "y": 0.3, "z": -1.37, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-WIGSNEHH"}, {"x": -1.85, "y": -0.86, "z": -0.46, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-CQMHSMSV"}, {"x": 1.61, "y": 0.98, "z": -2.04, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-KGKECHYC"}, {"x": 1.38, "y": 1.06, "z": -1.23, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VTMSYDQY"}, {"x": 1.44, "y": -0.05, "z": -1.3, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RKFARDWC"}, {"x": 1.41, "y": -0.18, "z": -1.3, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VSYIREQP"}, {"x": 1.08, "y": 1.77, "z": -2.03, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LPMHYKNM"}, {"x": 1.5, "y": 1.38, "z": -1.73, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VNGYEGRQ"}, {"x": 1.54, "y": 0.97, "z": -1.14, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-IVEGWEAP"}, {"x": 1.4, "y": -0.37, "z": -1.06, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FDETCGAV"}, {"x": -1.33, "y": -1.96, "z": -0.2, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-KIKGDSEY"}, {"x": -1.53, "y": -2.4, "z": -0.58, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LMLTGCQQ"}, {"x": 1.65, "y": 0.2, "z": -1.09, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MEAVLLWN"}, {"x": -2.85, "y": -2.92, "z": -0.02, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LTATCSTL"}, {"x": 1.48, "y": 1.56, "z": -1.14, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FGNDPKST"}, {"x": -1.45, "y": -1.67, "z": -1.07, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-FSCDWIWL"}, {"x": 1.17, "y": 1.73, "z": -1.01, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-HARHLYNW"}, {"x": 1.54, "y": 0.38, "z": -1.08, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-WKIRMKNE"}, {"x": -2.7, "y": -2.02, "z": -0.03, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RTLRGCSI"}, {"x": -2.21, "y": -1.87, "z": -0.42, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MLCATRTR"}, {"x": 1.76, "y": 0.28, "z": -1.4, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-VGHTSEKY"}, {"x": -3.01, "y": -1.89, "z": -0.29, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-DEYSIPHS"}, {"x": 1.77, "y": -0.57, "z": -1.57, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RLPQKEWG"}, {"x": 0.96, "y": 2.54, "z": -2.26, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-AFELDRPS"}, {"x": 1.4, "y": 0.29, "z": -1.31, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-CHRHVFKI"}, {"x": 1.28, "y": 0.67, "z": -0.98, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MWHCQCKF"}, {"x": 1.56, "y": -0.29, "z": -1.21, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-PFYMTFEG"}, {"x": -2.26, "y": -2.69, "z": -0.01, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-TEWNIMFI"}, {"x": -2.72, "y": -2.5, "z": 0.23, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SVKLYYNR"}, {"x": 1.59, "y": -0.8, "z": -1.53, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-AFFMDFQV"}, {"x": -2.02, "y": -1.19, "z": -0.55, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-GTCQTQAW"}, {"x": -2.76, "y": -1.65, "z": -0.48, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RYLLKYFS"}, {"x": 1.82, "y": 1.27, "z": -1.57, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-NTAKDWLY"}, {"x": 1.05, "y": 2.27, "z": -1.74, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-YMFLGWTA"}, {"x": 1.73, "y": 0.16, "z": -1.32, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RLPSNDVL"}, {"x": -2.15, "y": -2.08, "z": -0.38, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SYGYKKQI"}, {"x": -2.86, "y": -2.47, "z": -0.02, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-KAHRDDKM"}, {"x": -1.65, "y": -2.0, "z": -0.31, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-CPQTPDEC"}, {"x": -1.94, "y": -2.45, "z": -0.16, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-SSAHLHWN"}, {"x": 1.53, "y": 0.6, "z": -1.33, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-YLHQSFMR"}, {"x": -1.67, "y": -1.26, "z": -0.48, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-AANNAWLE"}, {"x": 1.59, "y": 0.15, "z": -1.28, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-LVVYNDHH"}, {"x": -2.5, "y": -2.39, "z": 0.04, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-RNNKNWPR"}, {"x": 0.96, "y": 2.33, "z": -1.4, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-DLHKLDKQ"}, {"x": -2.26, "y": -1.63, "z": 0.02, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-PQDDYKTR"}, {"x": 1.26, "y": 0.56, "z": -0.8, "cls": "DEB", "pred": "DEB", "ok": true, "id": "DEB-TCGA-MNMKAWTW"}, {"x": 1.87, "y": -7.46, "z": -1.36, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HKCWIKSH"}, {"x": 2.13, "y": -2.19, "z": -0.68, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NPKSQRGE"}, {"x": 1.75, "y": -6.22, "z": -0.64, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HRFTIWDP"}, {"x": 2.8, "y": -5.98, "z": -0.45, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RAMELSAY"}, {"x": 2.41, "y": -6.51, "z": -1.68, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-VPVQGWFP"}, {"x": 2.02, "y": -3.07, "z": -0.1, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MIMDPTFF"}, {"x": 1.8, "y": -7.02, "z": -0.96, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-DHMYVKTG"}, {"x": 2.13, "y": -5.97, "z": -0.41, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-WNMRGDRA"}, {"x": 2.19, "y": -6.18, "z": -1.36, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-DYHFSCAG"}, {"x": 2.11, "y": -6.91, "z": -0.86, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-DFWLKFKH"}, {"x": 2.05, "y": -6.94, "z": -0.84, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SINYEIWM"}, {"x": 2.63, "y": -3.82, "z": -0.83, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-WRWWAISG"}, {"x": 2.58, "y": -7.16, "z": -1.14, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-VFWVFFVL"}, {"x": 1.82, "y": -1.92, "z": -0.48, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LDYEVRSC"}, {"x": 1.92, "y": -2.13, "z": -0.19, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-KDKSVGNN"}, {"x": 2.77, "y": -6.21, "z": -0.61, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NNQTRMFP"}, {"x": 2.17, "y": -6.15, "z": -0.76, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RSFQPRWP"}, {"x": 2.66, "y": -5.68, "z": -1.18, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-VPFEGNEN"}, {"x": 2.08, "y": -2.7, "z": -0.6, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HWYYWNGK"}, {"x": 1.98, "y": -2.44, "z": -0.6, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-KTPLISCK"}, {"x": 1.94, "y": -8.01, "z": -1.25, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SHVCMTFI"}, {"x": 2.54, "y": -8.16, "z": -1.35, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YHKWAYDP"}, {"x": 2.1, "y": -8.51, "z": -0.57, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HKEDGLFC"}, {"x": 2.12, "y": -1.96, "z": -0.3, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NDWDFTIN"}, {"x": 2.17, "y": -2.46, "z": -0.3, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QYIVELDV"}, {"x": 2.03, "y": -7.43, "z": -1.79, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QPHPYDGH"}, {"x": 2.23, "y": -1.46, "z": -0.58, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RSYAHSAF"}, {"x": 2.12, "y": -5.03, "z": -0.58, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QHEYYLHS"}, {"x": 2.29, "y": -7.61, "z": -1.21, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LCVFNTML"}, {"x": 2.25, "y": -1.81, "z": -0.06, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QGCKQATE"}, {"x": 2.27, "y": -2.23, "z": -0.35, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-CWVMSDAA"}, {"x": 2.55, "y": -6.11, "z": -0.68, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MNSAYEVE"}, {"x": 2.14, "y": -1.41, "z": -0.75, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-WVFFQSWY"}, {"x": 1.86, "y": -1.85, "z": -0.55, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HTTAPRVR"}, {"x": 2.32, "y": -2.36, "z": -0.6, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YRSGIEHY"}, {"x": 2.24, "y": -1.72, "z": -0.84, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NCNMQWDA"}, {"x": 2.37, "y": -3.23, "z": -0.69, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-WSREPAWT"}, {"x": 2.34, "y": -6.77, "z": -0.04, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-GYIGSKGC"}, {"x": 2.19, "y": -7.02, "z": -1.4, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-REVFFIMF"}, {"x": 2.06, "y": -1.55, "z": 0.1, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MPLSNWPM"}, {"x": 2.46, "y": -1.51, "z": -0.27, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RTCHPDEH"}, {"x": 2.52, "y": -4.5, "z": -0.67, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-PNVHISKA"}, {"x": 2.36, "y": -5.3, "z": -0.57, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-GKIMFTLK"}, {"x": 2.54, "y": -7.35, "z": -1.09, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-DTCRLSQC"}, {"x": 1.98, "y": -2.55, "z": -0.44, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-PMGTWIMQ"}, {"x": 1.35, "y": -8.35, "z": -1.56, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HPKIQYPR"}, {"x": 1.93, "y": -6.05, "z": -0.83, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QLMQTRFY"}, {"x": 1.94, "y": -2.46, "z": -1.0, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-DSKHHCSF"}, {"x": 2.11, "y": -1.1, "z": -0.44, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LLVPYGDW"}, {"x": 2.62, "y": -6.56, "z": -0.51, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-AFILHSCE"}, {"x": 1.92, "y": -7.5, "z": -1.22, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RWNWLVKN"}, {"x": 1.51, "y": -7.83, "z": -0.73, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SFTHKTLT"}, {"x": 1.82, "y": -2.09, "z": -0.61, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LVFMYNTP"}, {"x": 2.11, "y": -6.44, "z": -0.73, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-PLSTEPHE"}, {"x": 2.65, "y": -4.63, "z": 0.6, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LLRMPYNW"}, {"x": 2.03, "y": -1.93, "z": -0.19, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-IYERSQAC"}, {"x": 1.93, "y": -1.59, "z": -0.03, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-CVSTHFSC"}, {"x": 1.84, "y": -8.22, "z": -0.86, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-TIKLPPSQ"}, {"x": 2.14, "y": -2.4, "z": -0.37, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-CSSCNYFI"}, {"x": 1.64, "y": -8.68, "z": -1.52, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-TRHVSHTA"}, {"x": 1.88, "y": -1.94, "z": -0.41, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YMGISSCH"}, {"x": 2.52, "y": -5.17, "z": 0.1, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-ASAAYGKL"}, {"x": 1.96, "y": -1.21, "z": 0.02, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LATDFTLR"}, {"x": 2.32, "y": -6.96, "z": -1.45, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RGQTSCGV"}, {"x": 1.48, "y": -9.03, "z": -1.4, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LADHSCGD"}, {"x": 2.01, "y": -2.45, "z": -0.4, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-TCIWDYCT"}, {"x": 1.96, "y": -1.72, "z": -0.55, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SIGSFMPP"}, {"x": 2.1, "y": -2.35, "z": -0.57, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-TVERGGIE"}, {"x": 2.3, "y": -4.02, "z": -0.63, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-FEWVWAYD"}, {"x": 2.22, "y": -2.11, "z": -0.53, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-EPFASHPI"}, {"x": 1.53, "y": -7.75, "z": -0.88, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QWELEDEI"}, {"x": 2.11, "y": -2.42, "z": -0.68, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RGNAADVT"}, {"x": 2.34, "y": -5.83, "z": -0.8, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-TRTYVPPV"}, {"x": 1.88, "y": -6.83, "z": 0.03, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MFYIIRLF"}, {"x": 2.1, "y": -5.02, "z": -0.28, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-THDSKITV"}, {"x": 0.54, "y": -7.5, "z": -0.85, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-TAIHSRSC"}, {"x": 1.76, "y": -7.34, "z": -1.31, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-GLKPFMHQ"}, {"x": 1.95, "y": -2.65, "z": -0.66, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SIGLPGTT"}, {"x": 1.81, "y": -5.94, "z": -1.14, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-CWRTPQDC"}, {"x": 2.07, "y": -7.48, "z": -1.22, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SCQFPYPG"}, {"x": 2.09, "y": -1.65, "z": -0.47, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-FYLQRNGC"}, {"x": 1.97, "y": -1.33, "z": -0.2, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MCLSSFYW"}, {"x": 1.33, "y": -9.2, "z": -0.79, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-INSAWAMM"}, {"x": 1.81, "y": -8.53, "z": -1.29, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RCQLDSRN"}, {"x": 2.17, "y": -2.34, "z": -0.18, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NKMHDNQT"}, {"x": 2.05, "y": -7.88, "z": -0.77, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YRIQAYIP"}, {"x": 2.46, "y": -5.55, "z": -1.17, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YFSSRIDT"}, {"x": 1.86, "y": -8.51, "z": -0.85, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YKRYDREC"}, {"x": 2.05, "y": -0.85, "z": -0.5, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-EHLNNAFR"}, {"x": 2.11, "y": -1.89, "z": -0.33, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SHRTHRFT"}, {"x": 2.04, "y": -1.59, "z": -1.21, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QPMLHGHK"}, {"x": 2.03, "y": -1.4, "z": -0.35, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-FTFPHWYA"}, {"x": 2.05, "y": -2.66, "z": -0.17, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NTLWVFSA"}, {"x": 2.23, "y": -7.33, "z": -0.91, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QYDVMKNG"}, {"x": 1.8, "y": -2.02, "z": -0.98, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-HDPQPAWF"}, {"x": 1.63, "y": -6.39, "z": -1.14, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QGHGRRNN"}, {"x": 1.98, "y": -7.94, "z": -1.22, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-FIISCGDA"}, {"x": 1.79, "y": -8.28, "z": -0.81, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SDHWIRTQ"}, {"x": 2.12, "y": -7.9, "z": -1.03, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-EGMNVDSW"}, {"x": 1.84, "y": -1.08, "z": -0.16, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MFSDNPEC"}, {"x": 2.55, "y": -5.02, "z": -0.19, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-KWWRKVQS"}, {"x": 1.87, "y": -2.25, "z": -0.19, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LEGFSVRN"}, {"x": 2.08, "y": -7.21, "z": -0.83, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-STCLCEKD"}, {"x": 1.94, "y": -1.51, "z": -0.55, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-FEEKAEST"}, {"x": 2.06, "y": -2.29, "z": -0.28, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-FMHWRQNY"}, {"x": 2.46, "y": -3.34, "z": -0.38, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LNRFGCAW"}, {"x": 2.17, "y": -6.98, "z": -1.56, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RHWPQCHL"}, {"x": 2.51, "y": -8.32, "z": -0.89, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-IDFGPPWP"}, {"x": 2.63, "y": -5.47, "z": -0.52, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-SVTYQAVI"}, {"x": 2.01, "y": -2.5, "z": -0.56, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-GPKRKRAW"}, {"x": 2.18, "y": -7.91, "z": -1.19, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-IKSIIAQE"}, {"x": 1.91, "y": -1.2, "z": 0.02, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-IENFKAHF"}, {"x": 2.25, "y": -7.62, "z": -1.49, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-ELPFWEFS"}, {"x": 2.08, "y": -1.79, "z": -0.51, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NMYNDMNP"}, {"x": 1.94, "y": -1.75, "z": -0.09, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-PIGCNYCH"}, {"x": 1.99, "y": -2.3, "z": -0.62, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YMQNFKFY"}, {"x": 1.57, "y": -8.03, "z": -1.12, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-WRCTSDVE"}, {"x": 1.88, "y": -2.11, "z": -0.5, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-YEAVQDRE"}, {"x": 2.05, "y": -2.72, "z": -0.05, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-AQPRRNSQ"}, {"x": 1.74, "y": -2.84, "z": -0.35, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RGFGPKIF"}, {"x": 1.86, "y": -2.06, "z": -0.26, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-ESVSSIYP"}, {"x": 2.33, "y": -1.86, "z": -0.36, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QQEYFSLT"}, {"x": 2.35, "y": -5.66, "z": -0.5, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-QLQQDRSF"}, {"x": 2.2, "y": -0.76, "z": 0.15, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LQHWPNTT"}, {"x": 2.01, "y": -5.74, "z": -0.72, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-NIVDQHQD"}, {"x": 2.29, "y": -5.84, "z": -0.3, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-EIVFDCRI"}, {"x": 1.96, "y": -7.41, "z": -1.65, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-MANDYKSQ"}, {"x": 2.09, "y": -7.01, "z": -0.62, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-LHTVWTMH"}, {"x": 3.05, "y": -5.79, "z": -0.41, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-GYDFHCRT"}, {"x": 2.44, "y": -5.9, "z": -0.88, "cls": "LYM", "pred": "LYM", "ok": true, "id": "LYM-TCGA-RTQWKYVC"}, {"x": -1.78, "y": 8.71, "z": -9.31, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-NDRLWSYR"}, {"x": 0.62, "y": 2.17, "z": -4.3, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GPYYGLIP"}, {"x": -3.09, "y": 7.44, "z": -8.0, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-NKWAQPSW"}, {"x": -1.61, "y": 9.0, "z": -8.43, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-PASDKADG"}, {"x": 0.09, "y": 7.12, "z": -6.05, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YMVAGWIC"}, {"x": -2.66, "y": 7.27, "z": -7.63, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GIDERCKK"}, {"x": -1.77, "y": 9.0, "z": -7.77, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-TGWEVPEY"}, {"x": -1.69, "y": 8.8, "z": -7.79, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-QAQACMCF"}, {"x": -1.63, "y": 9.16, "z": -7.34, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-PGTALFPV"}, {"x": -1.56, "y": 7.98, "z": -7.15, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MDNMNKVF"}, {"x": -1.44, "y": 9.06, "z": -7.43, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DMMDWTCG"}, {"x": 0.25, "y": 6.59, "z": -4.09, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FEYRAIMS"}, {"x": -0.63, "y": 7.77, "z": -6.88, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-TYRGYHWI"}, {"x": -1.86, "y": 9.48, "z": -8.51, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MWGFEMIF"}, {"x": -1.27, "y": 8.16, "z": -8.09, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KNDCRNRF"}, {"x": -2.77, "y": 8.03, "z": -8.64, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GENPRMRL"}, {"x": -0.04, "y": 8.79, "z": -5.04, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-HRIGPCGL"}, {"x": -3.49, "y": 7.35, "z": -7.7, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-LTVQVCGI"}, {"x": -1.78, "y": 8.51, "z": -8.55, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MWTDTGNF"}, {"x": -1.34, "y": 8.19, "z": -8.09, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GAEGSIQV"}, {"x": -1.61, "y": 9.12, "z": -9.26, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-SLVPTVTV"}, {"x": -2.44, "y": 5.73, "z": -6.6, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-CYGNWCWV"}, {"x": -1.85, "y": 8.7, "z": -9.18, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-NYPDEHFE"}, {"x": 0.45, "y": 6.59, "z": -2.9, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-TADYYCKN"}, {"x": -2.04, "y": 7.72, "z": -8.94, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-AHHPWLGL"}, {"x": -1.22, "y": 8.53, "z": -8.44, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WQMIHTLW"}, {"x": -1.93, "y": 8.75, "z": -8.01, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-HYTAACNW"}, {"x": -1.5, "y": 8.88, "z": -8.31, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WHPKNVCN"}, {"x": -0.81, "y": 8.41, "z": -7.23, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FYGTIANE"}, {"x": 1.44, "y": 1.89, "z": -1.85, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DNDWERLN"}, {"x": -1.71, "y": 8.91, "z": -9.29, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-APCTTPSI"}, {"x": -3.39, "y": 6.58, "z": -6.77, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-SVMTRWNY"}, {"x": 0.27, "y": 7.29, "z": -3.7, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KGGQINNF"}, {"x": -1.3, "y": 7.78, "z": -6.6, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-PRWCWECR"}, {"x": -1.26, "y": 8.54, "z": -7.22, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-HRFTFLDD"}, {"x": -1.26, "y": 7.83, "z": -8.52, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KQITTEIN"}, {"x": 1.09, "y": 3.85, "z": -3.53, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FNLKFMTS"}, {"x": -1.76, "y": 8.88, "z": -9.39, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-IWWYHTCP"}, {"x": -2.11, "y": 9.02, "z": -7.8, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-EVCRVAGN"}, {"x": -1.37, "y": 7.27, "z": -7.69, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-PEKYEMSD"}, {"x": -1.43, "y": 8.29, "z": -7.8, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-TTDLWWWI"}, {"x": -1.51, "y": 9.33, "z": -8.34, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KIGLIDQF"}, {"x": -1.64, "y": 9.2, "z": -8.85, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GDAYRTNI"}, {"x": 1.56, "y": 4.36, "z": -3.2, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DQQPWVDA"}, {"x": -0.1, "y": 7.03, "z": -5.36, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-LTIEWREH"}, {"x": -0.74, "y": 8.11, "z": -7.18, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-RKHCQTRG"}, {"x": -1.24, "y": 9.67, "z": -8.63, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WNMYDMWK"}, {"x": -1.62, "y": 8.8, "z": -9.53, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-EQCKLFNT"}, {"x": -2.32, "y": 8.48, "z": -8.21, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-TGEIVFDC"}, {"x": -1.01, "y": 7.99, "z": -8.14, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-ILSTPPFC"}, {"x": -1.65, "y": 8.74, "z": -8.7, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KKCQEVES"}, {"x": 1.05, "y": 3.0, "z": -2.81, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KPDFSFNW"}, {"x": -1.75, "y": 8.5, "z": -8.2, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-NLGCWHHT"}, {"x": -1.77, "y": 8.55, "z": -9.48, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MEYHLENI"}, {"x": -1.43, "y": 9.34, "z": -7.24, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-CDIWEIYQ"}, {"x": 1.24, "y": 2.79, "z": -4.02, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-ILVWPPCF"}, {"x": 1.19, "y": 1.52, "z": -2.96, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-CGFGDKDE"}, {"x": 1.41, "y": 3.52, "z": -2.15, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-EAHLKCNL"}, {"x": -1.45, "y": 8.83, "z": -8.74, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-RAARMEFC"}, {"x": 1.81, "y": 0.65, "z": -1.85, "cls": "MUC", "pred": "TUM", "ok": false, "id": "MUC-TCGA-QADAVPSQ"}, {"x": -3.15, "y": 5.54, "z": -6.72, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GHQSMGFA"}, {"x": -1.76, "y": 8.65, "z": -8.64, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-ELEGFRWQ"}, {"x": 0.22, "y": 6.4, "z": -4.54, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-ARLKSWGN"}, {"x": -1.57, "y": 8.85, "z": -8.55, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-QIYLKVDD"}, {"x": -1.08, "y": 7.6, "z": -7.69, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FHHSQHPS"}, {"x": -1.6, "y": 7.35, "z": -8.29, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FYYIVMDG"}, {"x": -1.73, "y": 9.16, "z": -8.63, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-EIQNQMMF"}, {"x": -3.45, "y": 6.57, "z": -6.91, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-LDVGCWVY"}, {"x": -2.87, "y": 7.05, "z": -7.49, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-SDVSPMNV"}, {"x": -1.66, "y": 9.14, "z": -8.36, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YANQAARI"}, {"x": -1.27, "y": 9.27, "z": -8.43, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DVTFALRA"}, {"x": -1.46, "y": 8.23, "z": -8.89, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FWPPLNGY"}, {"x": -1.41, "y": 8.08, "z": -7.0, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-QYYSMICH"}, {"x": -1.24, "y": 8.32, "z": -8.4, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-RWRTNWTS"}, {"x": -1.58, "y": 8.16, "z": -7.78, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-LCCLRREN"}, {"x": -1.57, "y": 8.52, "z": -8.03, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GALSSWNA"}, {"x": -1.45, "y": 9.1, "z": -8.09, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FDIMYWII"}, {"x": 0.23, "y": 6.66, "z": -4.03, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MPYYDFIF"}, {"x": 0.5, "y": 2.54, "z": -4.65, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WWGEVYEV"}, {"x": -1.27, "y": 7.39, "z": -6.47, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WDHVDTCY"}, {"x": -1.94, "y": 9.48, "z": -8.75, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WGKCFKVH"}, {"x": -2.11, "y": 7.69, "z": -8.14, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-SRQNILVF"}, {"x": -3.44, "y": 5.42, "z": -5.87, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YPWNNQMW"}, {"x": -2.42, "y": 7.67, "z": -10.0, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DKLVVRKH"}, {"x": -1.25, "y": 7.6, "z": -7.44, "cls": "MUC", "pred": "NORM", "ok": false, "id": "MUC-TCGA-FFAFFDHL"}, {"x": -1.94, "y": 6.8, "z": -6.5, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YMTIKHPW"}, {"x": 0.74, "y": 2.9, "z": -3.73, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-CFRFTHAW"}, {"x": -1.52, "y": 9.07, "z": -8.91, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WNGARYAM"}, {"x": -0.41, "y": 7.62, "z": -6.32, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-ERLLQNDR"}, {"x": -1.89, "y": 7.69, "z": -7.02, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-AFNQTLCL"}, {"x": -1.58, "y": 9.29, "z": -9.62, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MHNEWFRS"}, {"x": -2.12, "y": 6.98, "z": -8.44, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MTDSTAHR"}, {"x": -1.48, "y": 9.16, "z": -8.75, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-IKPHGKGQ"}, {"x": -0.26, "y": 5.97, "z": -4.11, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MGLVQGTG"}, {"x": -1.53, "y": 8.07, "z": -7.57, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MCYWFQHA"}, {"x": -1.13, "y": 7.62, "z": -7.85, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KDNDWPWK"}, {"x": -2.02, "y": 8.59, "z": -8.26, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-SPYPGTHP"}, {"x": 0.34, "y": 6.4, "z": -4.92, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-LEKASYET"}, {"x": -1.34, "y": 7.33, "z": -8.28, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-RRYKGCCK"}, {"x": -1.57, "y": 8.72, "z": -9.34, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GITKIMKR"}, {"x": -1.57, "y": 10.0, "z": -7.83, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-RFNPTTDV"}, {"x": -1.85, "y": 8.13, "z": -8.17, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-VVIRTDVN"}, {"x": -1.51, "y": 8.84, "z": -8.79, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-HSCTGSDC"}, {"x": -1.58, "y": 8.4, "z": -8.5, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GKVVWKHL"}, {"x": -1.56, "y": 9.22, "z": -9.07, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-CCMQDPNF"}, {"x": -1.34, "y": 7.74, "z": -7.0, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-IKYIVKLR"}, {"x": -1.22, "y": 8.44, "z": -8.34, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MIFWEWCH"}, {"x": -1.14, "y": 7.5, "z": -7.86, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FKALRRED"}, {"x": -2.05, "y": 8.43, "z": -8.95, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-HILDAKHK"}, {"x": -1.66, "y": 9.38, "z": -8.55, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-MKMSFQFK"}, {"x": 1.6, "y": 2.8, "z": -4.03, "cls": "MUC", "pred": "TUM", "ok": false, "id": "MUC-TCGA-PQHILGCT"}, {"x": -1.45, "y": 6.19, "z": -6.69, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-GHSMFCRD"}, {"x": 1.07, "y": 3.28, "z": -4.08, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-CLFQIDSC"}, {"x": -1.64, "y": 9.4, "z": -9.01, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YIFWVHWQ"}, {"x": 0.14, "y": 5.97, "z": -4.03, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KQQESFNQ"}, {"x": -1.88, "y": 9.06, "z": -9.01, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-ECECFVQC"}, {"x": -1.78, "y": 8.75, "z": -8.47, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-IPYIRGMY"}, {"x": -1.61, "y": 9.54, "z": -8.68, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-VAEWGSFQ"}, {"x": -2.76, "y": 7.84, "z": -8.23, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DKHFCTQR"}, {"x": 0.91, "y": 1.79, "z": -3.25, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-QLFGYTWM"}, {"x": -1.23, "y": 7.83, "z": -8.27, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-QKAHNEQT"}, {"x": -1.17, "y": 8.92, "z": -8.16, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-KRECKGQA"}, {"x": -1.62, "y": 9.72, "z": -8.86, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WTKLSWKD"}, {"x": -1.39, "y": 8.56, "z": -7.92, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YAFITMHA"}, {"x": -1.33, "y": 7.04, "z": -6.83, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-YITVDPNT"}, {"x": -1.64, "y": 8.7, "z": -7.72, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-AEKTGVNN"}, {"x": -1.92, "y": 7.5, "z": -8.59, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-DCITQTTT"}, {"x": -1.49, "y": 8.84, "z": -8.02, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-WGIIGLNH"}, {"x": -2.06, "y": 7.89, "z": -5.82, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-FTGAQSNN"}, {"x": -1.36, "y": 9.4, "z": -8.29, "cls": "MUC", "pred": "MUC", "ok": true, "id": "MUC-TCGA-QFFMQYPI"}, {"x": 1.48, "y": -2.59, "z": -0.95, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HDNAKTCD"}, {"x": 1.72, "y": 0.71, "z": 0.82, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-ENNFECSV"}, {"x": -1.76, "y": -1.51, "z": -0.01, "cls": "MUS", "pred": "TUM", "ok": false, "id": "MUS-TCGA-NRHIWQRP"}, {"x": -2.45, "y": -2.22, "z": -0.09, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-CFQATEYQ"}, {"x": 0.3, "y": 0.27, "z": 0.58, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-EEWFATTC"}, {"x": 1.19, "y": 1.6, "z": 0.21, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RESARECP"}, {"x": 1.06, "y": 2.35, "z": -0.46, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HYKFYLLP"}, {"x": 0.02, "y": 0.29, "z": 1.03, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-EQLESGQH"}, {"x": 1.49, "y": -0.27, "z": -0.52, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LIRQFGMN"}, {"x": 0.87, "y": 1.39, "z": 0.19, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HSCTKSKC"}, {"x": 1.42, "y": 2.23, "z": 0.38, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-CDVKTWLG"}, {"x": 1.12, "y": 1.25, "z": 1.1, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-CETRNTKM"}, {"x": -1.88, "y": -2.28, "z": 0.11, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HRFPIILN"}, {"x": 1.48, "y": 1.43, "z": 0.19, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LPPTEHFH"}, {"x": 1.18, "y": 1.95, "z": -0.05, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-WCVYRSLT"}, {"x": 1.56, "y": 0.48, "z": 0.08, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-MVTYDDYN"}, {"x": 1.1, "y": 2.98, "z": -0.47, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LVGCTHHP"}, {"x": -0.4, "y": -0.13, "z": 0.93, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TEIRPRPR"}, {"x": 0.57, "y": 1.96, "z": -0.71, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-VIAHSYPD"}, {"x": 1.59, "y": -2.27, "z": -0.4, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TSPDQQVL"}, {"x": 1.46, "y": 1.79, "z": 0.27, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-DSWHAWND"}, {"x": 1.49, "y": 1.38, "z": 0.57, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RYQTQAQN"}, {"x": 1.51, "y": -0.3, "z": 0.45, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GKREHHEG"}, {"x": 0.98, "y": -0.0, "z": 0.82, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YNQCTDLD"}, {"x": 1.32, "y": 1.48, "z": 0.87, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-VKLTRDGC"}, {"x": -2.61, "y": -2.01, "z": 0.09, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QLHCHPNF"}, {"x": 1.38, "y": 0.87, "z": 0.47, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-ACNCSHKV"}, {"x": 0.49, "y": 1.94, "z": -0.3, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HGKIPNHC"}, {"x": 1.82, "y": 1.82, "z": 0.26, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-SKTFTQFQ"}, {"x": 1.74, "y": 1.12, "z": 0.38, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-VYLLFEMD"}, {"x": 1.15, "y": -1.41, "z": -0.2, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-ANGWEIGV"}, {"x": -2.07, "y": -2.43, "z": 0.36, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QMGEKAES"}, {"x": 1.48, "y": 0.75, "z": 0.53, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TSSVMAKD"}, {"x": 1.01, "y": 1.66, "z": -0.78, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QKNDAAQQ"}, {"x": 1.25, "y": -3.25, "z": -0.73, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-DCGKNDLG"}, {"x": -0.77, "y": -0.46, "z": 0.73, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-CLYNLWPT"}, {"x": -2.1, "y": -2.83, "z": -0.23, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-SGSVTQLK"}, {"x": 1.34, "y": 2.02, "z": -0.64, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TNRIQIEQ"}, {"x": 1.85, "y": 0.89, "z": 0.42, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RKIADYLA"}, {"x": 1.62, "y": 2.19, "z": -0.09, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-APAQNVNE"}, {"x": 1.62, "y": 2.25, "z": 1.23, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-IAILCKWP"}, {"x": -2.09, "y": -2.43, "z": -0.22, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HGRYHYKS"}, {"x": -2.06, "y": -1.07, "z": 0.13, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-TPMMNNQG"}, {"x": -2.14, "y": -2.91, "z": 0.18, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-ILEEAMYF"}, {"x": 1.62, "y": 2.07, "z": 0.49, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QGQEHAAD"}, {"x": 1.05, "y": 2.16, "z": -0.72, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-NTSNWYCK"}, {"x": 1.5, "y": 0.64, "z": 0.46, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QNWCRPSL"}, {"x": 0.86, "y": 1.36, "z": 0.87, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TGECRWSG"}, {"x": 1.4, "y": 1.9, "z": -0.31, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-IKEIIYHG"}, {"x": 1.16, "y": 2.21, "z": -0.62, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-MNCDQHID"}, {"x": 1.65, "y": 0.03, "z": 0.82, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-STTYQYKC"}, {"x": 0.96, "y": -0.27, "z": 0.24, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-IVHYLDSN"}, {"x": 1.43, "y": 2.16, "z": -0.97, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-NCSKTFWL"}, {"x": 1.36, "y": 1.5, "z": 1.39, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-CSFQRSKT"}, {"x": 1.35, "y": -3.03, "z": -0.38, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-KFKPHNGG"}, {"x": 2.14, "y": 1.92, "z": 0.84, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TFPTPCGH"}, {"x": 1.64, "y": -0.86, "z": -0.37, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RCCVSTHG"}, {"x": 1.09, "y": -0.12, "z": 0.62, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GMFPFPDD"}, {"x": 1.36, "y": 2.02, "z": 0.08, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-FQYFSSMS"}, {"x": 1.74, "y": 1.39, "z": 0.44, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-WMHLCTNT"}, {"x": 1.55, "y": 2.75, "z": 0.45, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-HESRYSLK"}, {"x": 1.42, "y": 0.38, "z": -0.17, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-FYLQYWPG"}, {"x": 0.89, "y": 0.47, "z": 0.89, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-KFTRIMPL"}, {"x": 1.81, "y": 0.79, "z": 0.1, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QSQCNCSP"}, {"x": 1.09, "y": 1.88, "z": -0.32, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LGFPSCQW"}, {"x": 1.23, "y": 1.62, "z": -0.2, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-FVRFKPMH"}, {"x": 1.76, "y": -1.52, "z": -0.6, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-IGNLCVDY"}, {"x": -1.56, "y": -0.75, "z": 0.08, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TALWWHNK"}, {"x": 1.47, "y": 1.66, "z": 0.34, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-KKLENTQQ"}, {"x": -1.89, "y": -1.46, "z": 0.02, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GWREWGFM"}, {"x": 1.39, "y": -0.84, "z": -0.09, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YAQDMHNN"}, {"x": 1.57, "y": 2.26, "z": 1.43, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-FEAENIDF"}, {"x": 1.12, "y": 1.02, "z": 0.79, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GVVEADRT"}, {"x": 1.01, "y": 1.02, "z": 0.74, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-AESSIWWL"}, {"x": -2.19, "y": -2.57, "z": -0.15, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-EYTHRNQT"}, {"x": -2.17, "y": -1.93, "z": -0.22, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GATEAPPS"}, {"x": 1.86, "y": 2.47, "z": 0.84, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-QFHILINA"}, {"x": 1.88, "y": 1.22, "z": 0.51, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GIWQRFWF"}, {"x": 1.83, "y": 0.99, "z": 1.19, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YWGEKDDS"}, {"x": 1.39, "y": 2.02, "z": 0.5, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-RISGLWPA"}, {"x": 1.28, "y": -2.11, "z": -0.17, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RYPQGNWT"}, {"x": 1.51, "y": 2.89, "z": 0.73, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-SVHAFIFK"}, {"x": 1.78, "y": 0.42, "z": 0.63, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-KMECYPCV"}, {"x": 1.53, "y": 1.19, "z": -0.18, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-ICTGNHNM"}, {"x": 1.43, "y": -1.55, "z": -0.01, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TYAYIKIE"}, {"x": 1.11, "y": 2.91, "z": 0.39, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-YPMDECYD"}, {"x": 1.13, "y": 1.73, "z": -0.25, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LDQCDNAK"}, {"x": 1.27, "y": 1.59, "z": -0.78, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RDPPQAHC"}, {"x": 1.61, "y": 1.27, "z": 0.27, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-GPWDCHCT"}, {"x": 1.39, "y": -2.64, "z": -0.07, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-VYNNGRWM"}, {"x": 1.45, "y": 0.99, "z": 0.42, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-RFKPPCHT"}, {"x": 1.21, "y": 0.35, "z": 0.75, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-FWLFATRE"}, {"x": 1.22, "y": 1.41, "z": 1.34, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YFKNHPPI"}, {"x": 0.89, "y": 2.08, "z": -0.53, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-DRRWFGAF"}, {"x": 1.08, "y": 0.76, "z": 0.3, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-IHTCPTHQ"}, {"x": -2.04, "y": -3.2, "z": 0.13, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-RHAQERKN"}, {"x": 1.32, "y": 2.96, "z": 0.74, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-SFDRGATE"}, {"x": 1.11, "y": 1.17, "z": 0.33, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-TNPEQVFY"}, {"x": 1.42, "y": 2.14, "z": 0.69, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-IRSHWVEG"}, {"x": 1.13, "y": 1.65, "z": -0.71, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GIESTDGK"}, {"x": 1.21, "y": 1.53, "z": 1.01, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YFSWPHIM"}, {"x": 1.25, "y": 1.18, "z": 0.31, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-SKKLNWFS"}, {"x": 1.22, "y": 2.98, "z": -0.04, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-FGTLANCD"}, {"x": 0.88, "y": 0.93, "z": 0.34, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-HKMRGYER"}, {"x": 0.76, "y": 0.26, "z": 0.87, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TMYTTMAR"}, {"x": 1.39, "y": 1.35, "z": 0.65, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-CGFEYKRW"}, {"x": -2.43, "y": -1.57, "z": 0.18, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-WMHFNMDK"}, {"x": 0.81, "y": 2.21, "z": -0.55, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-NSNDPMIH"}, {"x": 1.13, "y": 1.17, "z": 0.56, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-VTLQNDFE"}, {"x": 1.6, "y": -1.28, "z": -0.53, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GNKHHPTD"}, {"x": 1.49, "y": 2.97, "z": 0.49, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-YGPGYRRA"}, {"x": 1.38, "y": 2.71, "z": 0.28, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-AESPLIAR"}, {"x": 1.24, "y": 0.91, "z": 0.67, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-TNHKAWKI"}, {"x": 1.57, "y": 1.12, "z": 0.37, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-EMAVGQSK"}, {"x": 1.44, "y": 1.22, "z": 0.99, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-KLYILEMA"}, {"x": 1.48, "y": 1.5, "z": 0.37, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-QTLGPHVM"}, {"x": 1.35, "y": -2.17, "z": -0.32, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LMCMVCGQ"}, {"x": 0.74, "y": 2.41, "z": -0.36, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-PHKECRNK"}, {"x": 1.44, "y": 2.58, "z": 0.63, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-DYQYRQWG"}, {"x": 1.93, "y": -2.8, "z": -0.75, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YNQYHAWP"}, {"x": -2.05, "y": -2.5, "z": 0.32, "cls": "MUS", "pred": "STR", "ok": false, "id": "MUS-TCGA-HKWVSCKA"}, {"x": 1.76, "y": -1.22, "z": -0.44, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-WDDMAVDI"}, {"x": 1.78, "y": -0.19, "z": 0.73, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-KQTMKTRM"}, {"x": 0.97, "y": 0.93, "z": 0.26, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-FEPQVNNS"}, {"x": 1.44, "y": -0.12, "z": 0.23, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-YPWCSIDE"}, {"x": -1.82, "y": -1.56, "z": 0.06, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-EYWVPPIG"}, {"x": 1.17, "y": 2.68, "z": -0.4, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-GSRWHLSE"}, {"x": 1.71, "y": -1.28, "z": -0.52, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-LYSIGTVI"}, {"x": 1.53, "y": -0.13, "z": 0.71, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-AIATCDMV"}, {"x": 1.55, "y": 0.96, "z": -0.25, "cls": "MUS", "pred": "MUS", "ok": true, "id": "MUS-TCGA-DIVDERHA"}, {"x": 3.27, "y": -5.07, "z": -1.4, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ALLNPHNM"}, {"x": 3.05, "y": -6.07, "z": -0.74, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IAGWSMDS"}, {"x": 2.95, "y": -8.47, "z": -1.38, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LMPPVEGP"}, {"x": 2.4, "y": -5.58, "z": -1.28, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-WRTLFWHW"}, {"x": 2.01, "y": -0.92, "z": -0.8, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ISPLFPPA"}, {"x": 3.12, "y": -4.93, "z": -0.81, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NHVVPSRQ"}, {"x": 2.67, "y": -2.98, "z": -0.21, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-WSASYGGH"}, {"x": 2.84, "y": -4.16, "z": -1.13, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LHLVNVHK"}, {"x": 2.35, "y": -2.94, "z": -1.16, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IVLYMYED"}, {"x": 3.38, "y": -3.88, "z": -1.78, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HAPSHCCS"}, {"x": 2.19, "y": -2.98, "z": -1.2, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NNVLTLCL"}, {"x": 2.94, "y": -3.82, "z": -1.52, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DPFCYYLD"}, {"x": 2.89, "y": -5.21, "z": -0.85, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-RQGAGQGW"}, {"x": 3.08, "y": -3.35, "z": -1.85, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HKWNFGEH"}, {"x": 3.11, "y": -3.03, "z": -1.05, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FTGGIFEL"}, {"x": 3.18, "y": -5.84, "z": -1.7, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-CGETQNHH"}, {"x": 2.7, "y": -4.57, "z": -0.52, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DKPQPDLD"}, {"x": 2.68, "y": -3.36, "z": -0.63, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VIMSRICC"}, {"x": 3.28, "y": -3.43, "z": -1.57, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-AFDFLMWV"}, {"x": 3.53, "y": -7.68, "z": -1.06, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-TAKRAIMC"}, {"x": 2.66, "y": -3.71, "z": -0.66, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DCAIHQPV"}, {"x": 2.89, "y": -5.28, "z": -1.28, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-YWEAKVKI"}, {"x": 2.54, "y": -3.89, "z": -0.41, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DWIIDRCQ"}, {"x": 2.88, "y": -5.16, "z": -1.8, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ENKGHMPW"}, {"x": 3.27, "y": -4.99, "z": -0.95, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LHNIKMWD"}, {"x": 2.73, "y": -6.95, "z": -1.68, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KFQFHIDC"}, {"x": 3.53, "y": -4.94, "z": -0.69, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EYDCNWSG"}, {"x": 2.67, "y": -4.25, "z": -1.23, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-RTPEEMGC"}, {"x": 0.58, "y": 3.21, "z": -2.5, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IMFTAKEI"}, {"x": 2.87, "y": -3.72, "z": -1.04, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EDAVRLAI"}, {"x": 3.64, "y": -7.3, "z": -1.22, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LFNIFQAH"}, {"x": 2.65, "y": -1.15, "z": -1.02, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-AKRKNWMN"}, {"x": 3.85, "y": -6.62, "z": -1.28, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ASMSDTKG"}, {"x": 3.16, "y": -4.91, "z": -1.35, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EPCRPYCE"}, {"x": 2.39, "y": -3.67, "z": -1.47, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NGRVWCHF"}, {"x": 3.2, "y": -5.18, "z": -0.73, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-CNADAPTD"}, {"x": 3.02, "y": -2.7, "z": -0.89, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FFMGYRYT"}, {"x": 2.98, "y": -5.07, "z": -0.97, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-PPNYEQMC"}, {"x": 2.93, "y": -3.05, "z": -0.8, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VHKTSASC"}, {"x": 3.12, "y": -2.13, "z": 0.57, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LMQLLCSS"}, {"x": 3.21, "y": -5.14, "z": -1.23, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IHMPKWAH"}, {"x": 2.74, "y": -3.14, "z": -1.03, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SQENCKWF"}, {"x": 3.23, "y": -3.54, "z": -0.75, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NGRPLWNN"}, {"x": 2.88, "y": -6.34, "z": -1.57, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IPMKCSMH"}, {"x": 2.94, "y": -5.4, "z": -1.74, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-AGLINTRE"}, {"x": 2.72, "y": -5.26, "z": -1.75, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VSTCTWIM"}, {"x": 3.07, "y": -6.2, "z": -0.79, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-YMSQLYFW"}, {"x": 2.74, "y": -8.58, "z": -1.46, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LQIRYNIC"}, {"x": 2.24, "y": -3.57, "z": -1.14, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NYKAYDCG"}, {"x": 2.57, "y": -2.85, "z": -0.84, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-PYQKIVKQ"}, {"x": 3.13, "y": -5.15, "z": -0.08, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DVFFLAIH"}, {"x": 2.31, "y": -3.56, "z": -0.89, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HWKKLNDE"}, {"x": 2.77, "y": -4.46, "z": -0.81, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FSFANNYT"}, {"x": 3.04, "y": -6.08, "z": -0.54, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-GCEWIFSF"}, {"x": 2.94, "y": -4.53, "z": -0.68, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-RDGFAFQM"}, {"x": 2.89, "y": -3.95, "z": -1.05, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HKFCCGQR"}, {"x": 2.25, "y": -4.0, "z": -0.57, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KAIDMTMH"}, {"x": 3.14, "y": -2.93, "z": -0.15, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EQILHDIW"}, {"x": 3.5, "y": -3.37, "z": -0.01, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ETLNIKFP"}, {"x": 3.09, "y": -4.28, "z": -1.0, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HMCNQLFD"}, {"x": 3.19, "y": -6.13, "z": -1.75, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KWEGTLMD"}, {"x": 3.31, "y": -5.39, "z": -1.61, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-QCDPYYSE"}, {"x": 3.32, "y": -5.03, "z": -1.48, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EKLATPRS"}, {"x": 2.46, "y": -4.66, "z": -0.75, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DGQAIPMA"}, {"x": 2.98, "y": -4.93, "z": -0.85, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-TTDHGVFF"}, {"x": 3.48, "y": -6.79, "z": -1.69, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NMRDFWRS"}, {"x": 2.56, "y": -3.84, "z": -1.09, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-AFFFQQST"}, {"x": 2.48, "y": -3.83, "z": -1.28, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VQSMPDPQ"}, {"x": 2.91, "y": -9.47, "z": -1.02, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IGYYVFRT"}, {"x": 3.05, "y": -2.68, "z": -0.08, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HVYTGCHI"}, {"x": 2.48, "y": -3.69, "z": -1.46, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LLDDWFRI"}, {"x": 2.78, "y": -8.37, "z": -0.99, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-AIMANAKC"}, {"x": 2.99, "y": -7.0, "z": -1.89, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SRVTQYCW"}, {"x": 2.72, "y": -5.23, "z": -1.57, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-GMFIYKPM"}, {"x": 1.6, "y": 0.37, "z": -1.57, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-MCDNYNYN"}, {"x": 3.28, "y": -7.08, "z": -0.88, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ETEYNTQS"}, {"x": 3.35, "y": -4.95, "z": -1.5, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KSKPIPII"}, {"x": 2.41, "y": -2.68, "z": -1.19, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SIKTFGLQ"}, {"x": 3.25, "y": -5.19, "z": -1.04, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-THMYYSPI"}, {"x": 3.06, "y": -4.54, "z": -1.36, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NRMFTMDN"}, {"x": 3.15, "y": -6.5, "z": -1.36, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ACCEDPAW"}, {"x": 3.07, "y": -5.56, "z": -1.14, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SQCEGYGE"}, {"x": 3.22, "y": -4.77, "z": -1.14, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-GYAQMFHW"}, {"x": 3.0, "y": -4.48, "z": -0.99, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-RFNQWDNP"}, {"x": 3.51, "y": -5.57, "z": -1.24, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-WLSPMTWI"}, {"x": 2.42, "y": -4.69, "z": -1.63, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IYNGNPCH"}, {"x": 2.43, "y": -8.16, "z": -0.9, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SPCTTQGM"}, {"x": 2.69, "y": -3.04, "z": -0.76, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-PMWMTSLT"}, {"x": 2.83, "y": -4.9, "z": -1.71, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-GAAQHCKD"}, {"x": 2.69, "y": -4.71, "z": -1.33, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-YEYWRVSQ"}, {"x": 2.47, "y": -2.8, "z": -1.35, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-MAHGKYHK"}, {"x": 3.18, "y": -5.04, "z": -0.55, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-TAMFRNDG"}, {"x": 3.22, "y": -3.05, "z": -0.28, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-TLNALVHC"}, {"x": 2.1, "y": -4.2, "z": -1.24, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-QFWYTAWR"}, {"x": 2.97, "y": -6.0, "z": -1.05, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VLATNHGQ"}, {"x": 3.1, "y": -5.98, "z": -1.09, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-MWFNNHII"}, {"x": 3.21, "y": -4.74, "z": -1.66, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FPLQHQMG"}, {"x": 1.98, "y": -1.9, "z": -1.34, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-AYHIHFEL"}, {"x": 3.19, "y": -4.71, "z": -0.9, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-HWPEFPHR"}, {"x": 2.57, "y": -3.71, "z": -0.7, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FIIFRAVY"}, {"x": 3.73, "y": -6.36, "z": -0.71, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-MVGIYFGS"}, {"x": 2.53, "y": -5.14, "z": -1.25, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VHISSYTS"}, {"x": 3.63, "y": -7.88, "z": -1.25, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-YLCFYCSH"}, {"x": 2.46, "y": -3.51, "z": -0.94, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-WFPLHDHR"}, {"x": 2.94, "y": -4.77, "z": -0.67, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IMRRNPIP"}, {"x": 3.33, "y": -3.86, "z": -1.46, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KEGTALKI"}, {"x": 2.71, "y": -3.56, "z": -0.11, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NKIEKSIP"}, {"x": 3.14, "y": -6.81, "z": -1.49, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-LRWLKIPG"}, {"x": 3.16, "y": -5.97, "z": -1.58, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KLDTDIPG"}, {"x": 2.78, "y": -6.08, "z": -0.84, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DSAWIMQT"}, {"x": 2.36, "y": -3.89, "z": -1.8, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-WKIFIHGH"}, {"x": 2.98, "y": -4.6, "z": -0.83, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FHHLETKC"}, {"x": 2.47, "y": -4.05, "z": -1.18, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SQQVLNHH"}, {"x": 3.5, "y": -2.86, "z": 0.4, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-IFYTAHTV"}, {"x": 2.64, "y": -6.11, "z": -1.11, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-FFMPKGQF"}, {"x": 3.24, "y": -3.31, "z": -0.19, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VEEKGLEI"}, {"x": 3.04, "y": -3.13, "z": -0.99, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-QWNVWAYM"}, {"x": 2.36, "y": -3.8, "z": -1.23, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EVQCFGWS"}, {"x": 3.33, "y": -6.37, "z": -1.62, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-KFTQQSLF"}, {"x": 3.39, "y": -4.19, "z": -0.47, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ATHNNRAW"}, {"x": 2.65, "y": -8.6, "z": -1.5, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-VPSFLQAY"}, {"x": 3.0, "y": -4.97, "z": -1.79, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ITHQYQDD"}, {"x": 3.64, "y": -6.12, "z": -1.4, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-NKVHDQPQ"}, {"x": 2.57, "y": -3.51, "z": -1.23, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-SNCTYKRM"}, {"x": 2.4, "y": -3.2, "z": -0.68, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DYKLVIYP"}, {"x": 2.44, "y": -5.4, "z": -0.52, "cls": "NORM", "pred": "TUM", "ok": false, "id": "NORM-TCGA-FTFRCGYY"}, {"x": 2.83, "y": -3.38, "z": -0.85, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-CKFVFWWS"}, {"x": 3.23, "y": -5.52, "z": -1.25, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-EMPMQRWF"}, {"x": 3.51, "y": -5.06, "z": -1.41, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-ICPSVQMS"}, {"x": 2.45, "y": -2.23, "z": -0.76, "cls": "NORM", "pred": "NORM", "ok": true, "id": "NORM-TCGA-DSFGMFFQ"}, {"x": 1.92, "y": -0.96, "z": 0.49, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WTIIGITV"}, {"x": -1.06, "y": 0.5, "z": 0.19, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QMHASLCR"}, {"x": 2.17, "y": -1.45, "z": -0.58, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-TWNYIYTM"}, {"x": 0.11, "y": 2.44, "z": 0.28, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-LVDGWAGF"}, {"x": 2.42, "y": -4.21, "z": 0.24, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-YWCSKDHM"}, {"x": -2.38, "y": -1.34, "z": 0.61, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-LLMGHAHA"}, {"x": 2.48, "y": -1.2, "z": 0.72, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-VYAMQWIN"}, {"x": -2.23, "y": -1.36, "z": 0.85, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-RDTYFWFQ"}, {"x": 2.39, "y": -1.35, "z": -0.23, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-GNYIDDMW"}, {"x": 0.52, "y": 2.84, "z": -1.18, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-HFHTKWRV"}, {"x": -0.16, "y": 0.16, "z": 0.45, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-RYFGSDTP"}, {"x": 2.47, "y": 0.94, "z": 1.58, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-ARGGRLSF"}, {"x": 2.3, "y": -4.15, "z": 0.59, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-NQWRWMTY"}, {"x": 2.3, "y": -1.13, "z": 0.36, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WDHEVHKA"}, {"x": 0.69, "y": 2.28, "z": -0.87, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-INKQPSPP"}, {"x": 2.01, "y": -4.94, "z": -0.15, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-LMICGAVW"}, {"x": 1.71, "y": -2.38, "z": 0.38, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QFPSMDCT"}, {"x": 1.58, "y": -0.55, "z": 0.91, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-CPHTYMMS"}, {"x": 2.34, "y": -3.91, "z": 0.11, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-GNASPDVC"}, {"x": -2.61, "y": -1.0, "z": 0.89, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-AKVQKPGT"}, {"x": 2.2, "y": -4.65, "z": -0.37, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-NRLSNITN"}, {"x": 2.32, "y": -4.1, "z": -0.04, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-YAMRKPRF"}, {"x": 1.19, "y": 1.55, "z": -0.1, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-FRWNHADL"}, {"x": -1.5, "y": 0.05, "z": -0.35, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-LTCFDITQ"}, {"x": 2.39, "y": -0.91, "z": -0.48, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-PDECNYVK"}, {"x": 1.72, "y": -4.72, "z": 0.23, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-PISPWSND"}, {"x": 2.26, "y": -4.62, "z": -0.44, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-SYDVCYEG"}, {"x": 0.22, "y": 2.23, "z": -1.16, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-FWNMPFSL"}, {"x": 1.06, "y": 1.64, "z": -0.37, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-PFNMYHHP"}, {"x": 2.31, "y": -3.72, "z": 0.12, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-AEFYPTDG"}, {"x": -1.47, "y": -0.68, "z": 0.3, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-IKTTVDSN"}, {"x": 0.11, "y": 1.96, "z": 0.07, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-WTVIFSWV"}, {"x": 2.1, "y": 0.62, "z": 0.07, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-CEQSKNMS"}, {"x": 0.11, "y": 1.75, "z": 0.61, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-HVISSGPG"}, {"x": 1.17, "y": 1.47, "z": 0.27, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-GQTCMPVW"}, {"x": 0.91, "y": -0.23, "z": -0.1, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-GVLQFDWF"}, {"x": 2.26, "y": -1.38, "z": -0.0, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-TASHLTMC"}, {"x": 0.92, "y": 0.28, "z": 1.43, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-MYNQRFSM"}, {"x": -0.23, "y": -0.77, "z": 0.0, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QDWMRSHQ"}, {"x": 1.72, "y": -1.43, "z": -0.56, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-QQWIVEEY"}, {"x": -1.07, "y": 0.01, "z": 0.18, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-NGWWATKE"}, {"x": -2.16, "y": -1.53, "z": 1.61, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WSVPAYDL"}, {"x": 0.59, "y": 1.92, "z": -0.53, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-VRTPAFWQ"}, {"x": 1.59, "y": -4.89, "z": 0.09, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-NEYSEQIS"}, {"x": 0.83, "y": 1.59, "z": -0.32, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-FYNNGWRE"}, {"x": -0.01, "y": 2.4, "z": 0.69, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-VYLSYDPN"}, {"x": 2.21, "y": -6.16, "z": -0.88, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-EQGAHYAA"}, {"x": 1.29, "y": 0.28, "z": 0.68, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-NEPFKKPI"}, {"x": 0.55, "y": 0.77, "z": 0.18, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-DINQLHMF"}, {"x": 1.74, "y": -5.43, "z": -0.24, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-RNLARPDK"}, {"x": -2.0, "y": -1.21, "z": 0.44, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-PDTKGESN"}, {"x": -0.3, "y": 2.24, "z": 0.27, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-LNPMLACA"}, {"x": 1.99, "y": 0.8, "z": 1.65, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QRLSNGEF"}, {"x": 2.4, "y": -0.4, "z": 0.2, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-CFFRRRDK"}, {"x": -2.46, "y": -1.36, "z": 0.71, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-NLFWFRGN"}, {"x": 0.67, "y": -0.08, "z": 0.15, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-DKGMKKFK"}, {"x": 1.76, "y": -4.69, "z": -0.82, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-AKIAMMIW"}, {"x": 2.27, "y": -0.33, "z": 0.1, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-KTELKVAQ"}, {"x": 1.66, "y": 0.14, "z": -0.42, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QICYPPPF"}, {"x": 0.69, "y": -0.71, "z": -1.58, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WEIRYDQN"}, {"x": -2.22, "y": -1.09, "z": 0.73, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-HDCFTYHA"}, {"x": 1.79, "y": 0.35, "z": -0.85, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-IAATGHRG"}, {"x": 1.26, "y": 1.63, "z": 0.14, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-DPPNDQPR"}, {"x": 0.76, "y": 1.49, "z": -1.38, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-EVARQRNS"}, {"x": 1.23, "y": 1.62, "z": -0.13, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-MLAPVYMI"}, {"x": 1.16, "y": -0.49, "z": -0.68, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WQIDDSGV"}, {"x": 1.97, "y": 0.28, "z": 0.85, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-FDCRTEIQ"}, {"x": -1.4, "y": -0.59, "z": 0.01, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-IIKAEPRD"}, {"x": 1.43, "y": -1.88, "z": 1.64, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-RNLEINVC"}, {"x": 2.18, "y": -2.08, "z": 0.46, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-TVNSTHAA"}, {"x": 2.83, "y": -4.08, "z": -0.96, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-CHDVPVNT"}, {"x": -2.25, "y": -1.33, "z": 0.95, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-IRQNDACR"}, {"x": -1.68, "y": -1.09, "z": 0.95, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-YAGCQYFH"}, {"x": -1.83, "y": -1.2, "z": -0.2, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-EIRMERWG"}, {"x": 1.02, "y": 0.86, "z": 0.26, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-LWPAGRYE"}, {"x": 2.54, "y": -4.26, "z": 0.06, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-YWFHNLFQ"}, {"x": -0.32, "y": -1.35, "z": -0.97, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-PSLTQECP"}, {"x": 1.95, "y": -1.01, "z": 0.03, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-QCAHGYTG"}, {"x": 1.8, "y": -3.57, "z": 0.26, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-HKNSKAEI"}, {"x": 2.52, "y": -4.18, "z": -0.85, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-FITESETE"}, {"x": 1.8, "y": -0.82, "z": 0.49, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-CGDEKVCE"}, {"x": 0.91, "y": 2.11, "z": -0.56, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-QMLRQDHW"}, {"x": -2.19, "y": -1.14, "z": 0.2, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WAKHQCKC"}, {"x": 2.09, "y": -3.33, "z": 0.05, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-DTTCINRS"}, {"x": 1.33, "y": -1.54, "z": -0.82, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-FLNAWHIM"}, {"x": -0.21, "y": 2.28, "z": 0.85, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-GDNQFHEE"}, {"x": 1.68, "y": -0.47, "z": -0.62, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-YCVQFVRW"}, {"x": -2.29, "y": -0.64, "z": 0.81, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-FNFHADYE"}, {"x": 0.66, "y": 0.95, "z": 0.16, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QMKEMYAA"}, {"x": -0.39, "y": 1.16, "z": 0.94, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-SRMKWNGD"}, {"x": 0.73, "y": 2.23, "z": -0.57, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-IVNPFMQP"}, {"x": 1.87, "y": -8.41, "z": -0.96, "cls": "STR", "pred": "LYM", "ok": false, "id": "STR-TCGA-VAHSYYDD"}, {"x": 1.47, "y": -0.76, "z": -0.12, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-IIKLTSQN"}, {"x": 0.74, "y": 2.0, "z": -1.25, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-TGSEDAQF"}, {"x": 2.47, "y": -4.77, "z": -0.05, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-PTASLPDF"}, {"x": 1.88, "y": -0.24, "z": -0.33, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-DSSNQPKQ"}, {"x": 2.39, "y": -4.31, "z": 0.45, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-HAKPFDFM"}, {"x": 0.66, "y": 1.93, "z": -0.15, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-QRKEEQKW"}, {"x": -1.85, "y": -1.81, "z": 0.88, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-NNDRWIMT"}, {"x": 0.79, "y": 2.32, "z": 0.28, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-CIEPFVCW"}, {"x": 0.7, "y": 1.54, "z": 0.37, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-LLGCFENH"}, {"x": 2.03, "y": -3.13, "z": 0.66, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-MMNDERNP"}, {"x": 1.17, "y": -2.84, "z": -0.86, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-QTANYDLC"}, {"x": 2.01, "y": -4.49, "z": -0.23, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-AAMALCER"}, {"x": 0.49, "y": 1.83, "z": -0.34, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-SHQAVYDQ"}, {"x": 2.44, "y": -2.79, "z": -0.56, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-MRNVCTNP"}, {"x": 2.54, "y": -1.54, "z": -0.76, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-CEHDRIET"}, {"x": 2.14, "y": -3.61, "z": -0.77, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-PVAYKPHE"}, {"x": -1.62, "y": -0.55, "z": -0.47, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-GDHEHRRF"}, {"x": 1.6, "y": 1.48, "z": 0.7, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-TVIRMQYQ"}, {"x": -2.67, "y": -1.39, "z": 0.28, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-HFNHMDVK"}, {"x": -2.52, "y": -1.87, "z": 0.43, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-AVQSKGPH"}, {"x": 1.76, "y": -5.29, "z": 0.03, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-GFSLNPVV"}, {"x": 1.86, "y": -6.22, "z": -0.44, "cls": "STR", "pred": "DEB", "ok": false, "id": "STR-TCGA-DDPRPDDV"}, {"x": 0.13, "y": 1.74, "z": 0.81, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-TIVEYGCF"}, {"x": 1.96, "y": -4.49, "z": -0.36, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-NDRHVMIY"}, {"x": -2.43, "y": -0.9, "z": 0.44, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-DDTTIGRQ"}, {"x": -2.13, "y": -1.85, "z": 0.39, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-MNSERRMK"}, {"x": -1.16, "y": -1.36, "z": 0.59, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-VAMNVPTT"}, {"x": 0.48, "y": 2.04, "z": -0.42, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-VVISTCPV"}, {"x": 2.14, "y": -4.58, "z": -0.55, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-GLSVQTYN"}, {"x": 0.65, "y": 1.99, "z": -0.55, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-SVCRYCWC"}, {"x": 1.74, "y": 2.02, "z": 0.51, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-WCRVGETY"}, {"x": 1.98, "y": -1.62, "z": 0.18, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QVWGNYDT"}, {"x": 0.24, "y": -0.92, "z": -1.95, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-MADYNREE"}, {"x": 2.65, "y": -3.06, "z": -0.38, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-ADQVPWCM"}, {"x": 0.3, "y": 1.83, "z": -0.38, "cls": "STR", "pred": "MUS", "ok": false, "id": "STR-TCGA-RGWFGYVN"}, {"x": 2.47, "y": -5.24, "z": -0.27, "cls": "STR", "pred": "TUM", "ok": false, "id": "STR-TCGA-SSGCMSHN"}, {"x": 1.94, "y": -0.45, "z": -0.02, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-QKVAPTPW"}, {"x": -1.38, "y": -0.6, "z": 0.61, "cls": "STR", "pred": "STR", "ok": true, "id": "STR-TCGA-ADIHSKPL"}, {"x": 3.25, "y": -4.28, "z": -0.38, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TKTMMASS"}, {"x": 3.72, "y": -4.29, "z": -0.8, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-RTRVRIGP"}, {"x": 2.58, "y": -7.06, "z": -0.94, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-EYPEPQKE"}, {"x": 2.99, "y": -3.86, "z": -0.65, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-YLMIRFVD"}, {"x": 3.54, "y": -7.02, "z": -0.09, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LFRQPVHG"}, {"x": 1.81, "y": -2.81, "z": -1.0, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GLWALNCG"}, {"x": 2.64, "y": -5.94, "z": -0.05, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-HEDFFNIR"}, {"x": 3.02, "y": -5.36, "z": 0.56, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-WFYTDVKL"}, {"x": 2.71, "y": -3.3, "z": -2.64, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DRFFVPFW"}, {"x": 3.0, "y": -3.89, "z": -1.61, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DKFSHQCN"}, {"x": 3.14, "y": -3.72, "z": -0.97, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GALLTCWV"}, {"x": 3.36, "y": -5.52, "z": -0.76, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-NFEICACS"}, {"x": 3.3, "y": -4.97, "z": -1.33, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KEWEIHTW"}, {"x": 3.55, "y": -4.98, "z": -0.35, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GYVATKWF"}, {"x": 1.55, "y": -6.9, "z": 0.66, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-THQIYEIT"}, {"x": 1.48, "y": -1.1, "z": -1.14, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KECNIDCQ"}, {"x": 3.48, "y": -4.76, "z": -1.19, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SKYNSIVA"}, {"x": 3.44, "y": -5.81, "z": -1.0, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-WEKFFNEV"}, {"x": 2.88, "y": -5.72, "z": -0.39, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DDAPWQAI"}, {"x": 3.13, "y": -3.0, "z": -2.09, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-HQKNKSIY"}, {"x": 2.47, "y": -5.36, "z": -1.49, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TGTPRQDQ"}, {"x": 2.99, "y": -5.63, "z": -0.81, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-PFLRPKQV"}, {"x": 2.51, "y": -7.79, "z": 0.02, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-IICCHNLC"}, {"x": 2.77, "y": -3.71, "z": -1.81, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-RFPFLSRF"}, {"x": 2.38, "y": -8.3, "z": 0.24, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TFDMNWIH"}, {"x": 3.09, "y": -4.25, "z": -1.38, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-WFELPMMC"}, {"x": 2.59, "y": -5.85, "z": 1.13, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-MQNYFIPI"}, {"x": 3.42, "y": -5.19, "z": -0.38, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GAWNVYEL"}, {"x": 2.3, "y": -3.65, "z": -0.88, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LYKACSSS"}, {"x": 3.83, "y": -5.15, "z": -0.1, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-ISNVDMME"}, {"x": 3.42, "y": -5.52, "z": -1.3, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-EANKCHDE"}, {"x": 3.33, "y": -4.2, "z": -0.94, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DNWSMETL"}, {"x": 2.47, "y": -9.06, "z": -0.66, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-IAVFEYYV"}, {"x": 2.5, "y": -6.3, "z": 0.04, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KVHKHLIE"}, {"x": 3.35, "y": -6.61, "z": -1.69, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DKRNYMNH"}, {"x": 3.33, "y": -4.47, "z": -0.96, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-EVWSRCMC"}, {"x": 3.24, "y": -3.36, "z": -1.17, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-MPTLTTVQ"}, {"x": 2.81, "y": -3.07, "z": -0.46, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-ARTHKYNY"}, {"x": 2.53, "y": -8.41, "z": 0.33, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KICPNNKN"}, {"x": 3.59, "y": -6.72, "z": -0.15, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GFVYNPNP"}, {"x": 3.0, "y": -4.96, "z": -1.66, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LEDWCPLK"}, {"x": 3.75, "y": -6.91, "z": -1.83, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-NLMQCAVI"}, {"x": 3.9, "y": -4.55, "z": -0.93, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FITFHDLP"}, {"x": 3.75, "y": -5.63, "z": -0.91, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-CPCAGHDM"}, {"x": 2.94, "y": -5.16, "z": -1.51, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-MFISFHRG"}, {"x": 3.55, "y": -8.42, "z": -1.42, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DPKEPAIF"}, {"x": 4.16, "y": -5.33, "z": -1.56, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GAHSLNEV"}, {"x": 3.57, "y": -7.15, "z": -0.56, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-NYSQAWES"}, {"x": 3.74, "y": -7.8, "z": -0.47, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TIVGTNIR"}, {"x": 2.68, "y": -3.74, "z": -0.44, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FPRMDWFA"}, {"x": 2.78, "y": -5.89, "z": -1.67, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FDKTPTCS"}, {"x": 2.75, "y": -6.92, "z": -1.08, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LHWFVLHN"}, {"x": 2.66, "y": -3.3, "z": -0.94, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GCKMFQDE"}, {"x": 2.72, "y": -8.17, "z": 0.13, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-HKDQIGFG"}, {"x": 2.98, "y": -6.18, "z": -1.46, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-YYKLKLPC"}, {"x": 2.81, "y": -8.41, "z": -0.28, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-YFACDGRD"}, {"x": 3.46, "y": -5.85, "z": -1.25, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SDIQNRDC"}, {"x": 3.52, "y": -8.53, "z": -0.33, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DGMPKQRD"}, {"x": 1.87, "y": -3.43, "z": 0.14, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SERSRCYW"}, {"x": 3.07, "y": -4.91, "z": -1.15, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-YLACTSIS"}, {"x": 3.2, "y": -5.88, "z": -2.45, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FDFCLHRN"}, {"x": 4.01, "y": -6.82, "z": -0.34, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-RCIRGTEI"}, {"x": 2.31, "y": -8.15, "z": -1.12, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-VEQRGDTQ"}, {"x": 2.37, "y": -3.15, "z": -0.37, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SCRIKDCL"}, {"x": 3.49, "y": -8.6, "z": -0.63, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DANMNDDG"}, {"x": 3.2, "y": -4.54, "z": -1.0, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-PCLWCIMH"}, {"x": 3.13, "y": -4.76, "z": -1.39, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KQTACEYH"}, {"x": 3.99, "y": -7.11, "z": -1.26, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-WHGKWSML"}, {"x": 2.99, "y": -4.36, "z": -1.18, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-QVFSQVKA"}, {"x": 3.4, "y": -7.32, "z": -1.06, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SNRGSIDS"}, {"x": 3.25, "y": -7.63, "z": -0.14, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DKNTWMFH"}, {"x": 3.24, "y": -4.8, "z": -0.65, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-IYTKDSTD"}, {"x": 2.63, "y": -6.19, "z": -1.11, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-WTVKYCKM"}, {"x": 3.03, "y": -5.9, "z": -0.52, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-MMQIWLRW"}, {"x": 2.62, "y": -8.39, "z": -1.99, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DFHSETVH"}, {"x": 3.88, "y": -7.45, "z": -0.64, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FVDIKESC"}, {"x": 2.33, "y": -3.49, "z": -0.28, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-PSWCWEQG"}, {"x": 2.96, "y": -5.48, "z": -1.82, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-MREDRCLD"}, {"x": 3.57, "y": -4.71, "z": -0.78, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FTYSRTMR"}, {"x": 1.57, "y": -2.5, "z": -0.38, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GPLFAAEG"}, {"x": 2.69, "y": -3.5, "z": -0.96, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-HPEVEFWH"}, {"x": 2.21, "y": -7.74, "z": -0.2, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SYVWDWSR"}, {"x": 2.91, "y": -3.96, "z": -1.56, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-VIGDVHKD"}, {"x": 2.78, "y": -7.75, "z": -1.37, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-NDGCQVVI"}, {"x": 3.77, "y": -5.22, "z": -1.19, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TNNAWWQQ"}, {"x": 3.32, "y": -3.78, "z": -0.52, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-GHMVGQEH"}, {"x": 2.84, "y": -7.18, "z": -1.52, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-HTYILPLG"}, {"x": 3.85, "y": -5.92, "z": -0.78, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LDSMSMHH"}, {"x": 3.08, "y": -2.14, "z": -0.01, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TDRTVNMG"}, {"x": 3.61, "y": -6.95, "z": -0.74, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-VEEKNWTP"}, {"x": 2.52, "y": -6.11, "z": -1.36, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-VAWELGRK"}, {"x": 3.26, "y": -6.07, "z": -1.48, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LTQYNESM"}, {"x": 2.69, "y": -8.12, "z": 0.26, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TMFNKGKQ"}, {"x": 3.6, "y": -5.58, "z": -1.27, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-CWHIALYM"}, {"x": 2.03, "y": -1.81, "z": -1.05, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FLLQTSCT"}, {"x": 3.52, "y": -7.52, "z": -1.51, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KLYTCNKA"}, {"x": 2.29, "y": -4.3, "z": -1.04, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-RHENGLIL"}, {"x": 3.13, "y": -4.98, "z": -0.74, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-AIRWLNGQ"}, {"x": 3.18, "y": -4.41, "z": -1.38, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-HQHPCFYY"}, {"x": 2.86, "y": -1.9, "z": -2.87, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LPTDAPDK"}, {"x": 3.26, "y": -4.14, "z": -0.78, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-PLSYFTLA"}, {"x": 3.45, "y": -4.21, "z": -0.91, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-CPRFWWSW"}, {"x": 3.3, "y": -4.28, "z": -0.45, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-NSPITKEH"}, {"x": 3.72, "y": -5.08, "z": -1.11, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-AKHKQFVK"}, {"x": 2.89, "y": -6.65, "z": -1.9, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-VGYVKHTI"}, {"x": 3.27, "y": -5.7, "z": 0.17, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FIEIPRQS"}, {"x": 2.93, "y": -3.62, "z": -0.35, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TNTIVLYC"}, {"x": 3.29, "y": -4.82, "z": -1.01, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-TWSWQRRH"}, {"x": 3.71, "y": -6.36, "z": -0.38, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-VHPAFQWH"}, {"x": 3.67, "y": -6.26, "z": -1.42, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-AKNQSNCT"}, {"x": 2.12, "y": -0.74, "z": -0.08, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-ARFFFCDY"}, {"x": 3.74, "y": -6.02, "z": -0.37, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FRDHRSWF"}, {"x": 3.37, "y": -3.75, "z": -0.72, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-RFTVECPP"}, {"x": 3.17, "y": -6.5, "z": -0.54, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-RLKMNHAS"}, {"x": 2.55, "y": -3.23, "z": -0.4, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-MCMFKGMQ"}, {"x": 3.02, "y": -4.83, "z": -2.07, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LNPRIIWD"}, {"x": 2.59, "y": -3.67, "z": -1.08, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-CFVTNRDA"}, {"x": 2.47, "y": -4.25, "z": -0.68, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-EETFTVGI"}, {"x": 3.05, "y": -4.42, "z": -1.23, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-IYIDFAMP"}, {"x": 2.56, "y": -6.27, "z": -1.29, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-WMSPIQVM"}, {"x": 2.61, "y": -3.46, "z": -1.03, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-LGRQFEST"}, {"x": 3.18, "y": -4.58, "z": -0.19, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DFKPEDSY"}, {"x": 1.59, "y": -0.63, "z": -1.58, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-FGACASSF"}, {"x": 2.16, "y": -0.64, "z": -2.15, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-DGNQCDES"}, {"x": 2.94, "y": -2.68, "z": -0.71, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-PIILHASY"}, {"x": 2.78, "y": -6.06, "z": -1.04, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KKWSILCD"}, {"x": 3.63, "y": -3.67, "z": 0.04, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SQPNTTIL"}, {"x": 3.28, "y": -4.02, "z": -0.91, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-YPTENGTI"}, {"x": 1.53, "y": -0.42, "z": -1.13, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-SMCILWIV"}, {"x": 3.39, "y": -8.35, "z": -1.16, "cls": "TUM", "pred": "TUM", "ok": true, "id": "TUM-TCGA-KYCMHQNI"}], "classes": ["ADI", "BACK", "DEB", "LYM", "MUC", "MUS", "NORM", "STR", "TUM"], "per_class_f1_reproduction": {"ADI": 0.9778, "BACK": 1.0, "DEB": 0.9576, "LYM": 0.9969, "MUC": 0.9956, "MUS": 0.7488, "NORM": 0.9933, "STR": 0.6199, "TUM": 0.9851}, "class_counts_crcval": {"ADI": 1338, "BACK": 847, "DEB": 339, "LYM": 634, "MUC": 1035, "MUS": 592, "NORM": 741, "STR": 421, "TUM": 1233}, "kpi_production_crcval": {"accuracy": 0.9439, "review_rate": 0.3664, "errors": 403, "errors_caught": 402, "ece": 0.03692, "note": "production artifact pathotrust-v3-production-1.0.0, frozen equivalence check (live /version)"}, "kpi_production_val": {"accuracy": 0.9987, "review_rate": 0.0301, "errors": 13, "errors_caught": 13, "reliable_error": 0.0}, "drift": {"knn_auroc_val_vs_crcval": 0.886, "frechet_crcval_vs_val": 31.5, "frechet_reference": 0.43, "mmd_crcval_vs_val": 0.182, "mmd_reference": 0.018, "batch_alerts_crcval": "28/28", "batch_false_alarm_val": "1/39", "tv_median_val": 0.0696, "tv_median_crcval": 0.1894, "review_rate_median_val": 0.03125, "review_rate_median_crcval": 0.3652, "review_rate_threshold": 0.0527, "tv_threshold": 0.0979}, "notes": ["Points are a stratified 130-per-class subsample of CRC-VAL (1170 points), PCA-3D of Phikon-v2 embeddings.", "Per-class F1 is the reproduction ensemble (#2), not the frozen v2 head \u2014 label it as such on the page.", "KPI numbers are the deployed production artifact's frozen equivalence check from live /version.", "Val metrics are optimistic (image-level split, 100K from 86 slides); CRC-VAL is the clean estimate."]};
+
+      var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var errbox = document.getElementById("errbox");
+      window.addEventListener("error", function (e) {
+        errbox.style.display = "block";
+        errbox.textContent = "Something went wrong rendering this dashboard: " + (e.message || "unknown error");
+      });
+
+      var CLASS_NAMES = {
+        ADI: "Adipose tissue", BACK: "Background", DEB: "Debris", LYM: "Lymphocytes",
+        MUC: "Mucus", MUS: "Smooth muscle", NORM: "Normal mucosa",
+        STR: "Cancer-associated stroma", TUM: "Tumour epithelium"
+      };
+      var CLASS_AR = {
+        ADI: "نسيج دهني", BACK: "خلفية", DEB: "حطام", LYM: "خلايا لمفاوية",
+        MUC: "مخاط", MUS: "عضلة ملساء", NORM: "مخاطية طبيعية",
+        STR: "سدى مرتبط بالسرطان", TUM: "ظهارة ورمية"
+      };
+      var COLORS = {
+        ADI: "#22d3ee", BACK: "#94a3b8", DEB: "#f59e0b", LYM: "#a78bfa", MUC: "#34d399",
+        MUS: "#fb923c", NORM: "#38bdf8", STR: "#fb4d6d", TUM: "#818cf8"
+      };
+      var CLASSES = DATA.classes;
+      var tooltip = document.getElementById("tooltip");
+
+      function showTip(html, x, y) {
+        tooltip.innerHTML = html;
+        tooltip.style.opacity = "1";
+        var w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+        var lx = x + 16, ly = y + 16;
+        if (lx + w > window.innerWidth - 8) lx = x - w - 12;
+        if (ly + h > window.innerHeight - 8) ly = y - h - 12;
+        tooltip.style.left = lx + "px";
+        tooltip.style.top = ly + "px";
+      }
+      function hideTip() { tooltip.style.opacity = "0"; }
+
+      /* ---------- notes ---------- */
+      document.getElementById("notesList").textContent = DATA.notes.join(" ");
+
+      /* ---------- KPI count-up ---------- */
+      function countUp(el) {
+        var target = parseFloat(el.getAttribute("data-count"));
+        var dec = parseInt(el.getAttribute("data-dec"), 10);
+        if (REDUCED) { el.textContent = target.toFixed(dec); return; }
+        var t0 = null, dur = 1400;
+        function step(ts) {
+          if (!t0) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          var e = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * e).toFixed(dec);
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+      document.querySelectorAll("[data-count]").forEach(countUp);
+
+      /* ---------- live status (optional, never blocks) ---------- */
+      (function liveStatus() {
+        var dot = document.getElementById("liveDot"), txt = document.getElementById("liveText");
+        var sDot = document.getElementById("sideDot"), sDet = document.getElementById("sideDetail");
+        function snapshot(why) {
+          dot.className = "dot snap"; sDot.className = "dot snap";
+          txt.innerHTML = "Snapshot · <span class='ar'>لقطة محفوظة</span>";
+          sDet.textContent = why + " Showing the frozen CRC-VAL evaluation snapshot embedded in this page.";
+        }
+        if (!window.fetch) { snapshot("Live check unavailable in this browser."); return; }
+        var ctrl = ("AbortController" in window) ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+        fetch("/health", ctrl ? { signal: ctrl.signal } : {})
+          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(function (j) {
+            clearTimeout(timer);
+            dot.className = "dot live"; sDot.className = "dot live";
+            var up = typeof j.uptime_seconds === "number" ? Math.round(j.uptime_seconds) : null;
+            var upTxt = up === null ? "" : (up >= 3600 ? " · uptime " + Math.floor(up / 3600) + "h " + Math.floor((up % 3600) / 60) + "m"
+              : up >= 60 ? " · uptime " + Math.floor(up / 60) + "m " + (up % 60) + "s" : " · uptime " + up + "s");
+            txt.innerHTML = "Live · <span class='ar'>مباشر</span>" + upTxt;
+            sDet.textContent = "API is live" + upTxt + ". KPI cards still show the frozen CRC-VAL equivalence check.";
+          })
+          .catch(function () { clearTimeout(timer); snapshot("Live API not reachable from here."); });
+      })();
+
+      /* ---------- nav active state ---------- */
+      document.getElementById("mainNav").addEventListener("click", function (e) {
+        var a = e.target.closest("a");
+        if (!a) return;
+        this.querySelectorAll("a").forEach(function (x) { x.classList.remove("active"); });
+        a.classList.add("active");
+      });
+
+      /* ================= Three.js scenes ================= */
+      var scenes = [];
+      function makeRenderer(canvas) {
+        var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        return r;
+      }
+      function fitRenderer(entry) {
+        var c = entry.renderer.domElement;
+        var w = c.clientWidth, h = c.clientHeight;
+        if (!w || !h) return;
+        var size = entry.renderer.getSize(new THREE.Vector2());
+        if (Math.round(size.x) !== w || Math.round(size.y) !== h) {
+          entry.renderer.setSize(w, h, false);
+          entry.camera.aspect = w / h;
+          entry.camera.updateProjectionMatrix();
+        }
+      }
+      function lights(scene) {
+        scene.add(new THREE.AmbientLight(0xbfd0ff, 0.75));
+        var key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(6, 12, 8); scene.add(key);
+        var rim = new THREE.PointLight(0x8b5cf6, 60, 80); rim.position.set(-10, 4, -8); scene.add(rim);
+        var fill = new THREE.PointLight(0x22d3ee, 30, 80); fill.position.set(10, -4, 6); scene.add(fill);
+      }
+      function dotTexture(ring) {
+        var cv = document.createElement("canvas"); cv.width = cv.height = 64;
+        var g = cv.getContext("2d");
+        if (ring) {
+          g.beginPath(); g.arc(32, 32, 15, 0, Math.PI * 2);
+          g.fillStyle = "rgba(255,255,255,0.95)"; g.fill();
+          g.beginPath(); g.arc(32, 32, 24, 0, Math.PI * 2);
+          g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,0.95)"; g.stroke();
+        } else {
+          var grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(0.35, "rgba(255,255,255,0.9)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+        }
+        var t = new THREE.CanvasTexture(cv); t.needsUpdate = true; return t;
+      }
+      function textSprite(text, opts) {
+        opts = opts || {};
+        var fs = opts.size || 44, pad = 14;
+        var cv = document.createElement("canvas");
+        var g0 = cv.getContext("2d");
+        g0.font = "700 " + fs + "px 'IBM Plex Sans', sans-serif";
+        cv.width = Math.ceil(g0.measureText(text).width) + pad * 2;
+        cv.height = fs + pad * 2;
+        var g = cv.getContext("2d");
+        g.font = "700 " + fs + "px 'IBM Plex Sans', sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        if (opts.bg) { g.fillStyle = opts.bg; g.beginPath(); g.roundRect(0, 0, cv.width, cv.height, 18); g.fill(); }
+        g.fillStyle = opts.color || "#eef1ff";
+        g.fillText(text, cv.width / 2, cv.height / 2 + 2);
+        var tex = new THREE.CanvasTexture(cv); tex.needsUpdate = true;
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+        var s = opts.scale || 0.011;
+        sp.scale.set(cv.width * s, cv.height * s, 1);
+        return sp;
+      }
+      function pointerNDC(e, canvas) {
+        var r = canvas.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1, cx: e.clientX, cy: e.clientY };
+      }
+
+      /* ================= 1) Embedding cloud ================= */
+      var cloud = (function () {
+        var canvas = document.getElementById("cloudCanvas");
+        var renderer = makeRenderer(canvas);
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070b1c, 0.0075);
+        var camera = new THREE.PerspectiveCamera(46, 1, 0.1, 300);
+        camera.position.set(13, 9, 19);
+        var controls = new THREE.OrbitControls(camera, canvas);
+        controls.enableDamping = true; controls.dampingFactor = 0.06;
+        controls.minDistance = 7; controls.maxDistance = 55;
+
+        var group = new THREE.Group(); scene.add(group);
+        var box = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(20.6, 20.6, 20.6)),
+          new THREE.LineBasicMaterial({ color: 0x3d4a85, transparent: true, opacity: 0.35 })
+        );
+        group.add(box);
+
+        var texDot = dotTexture(false), texRing = dotTexture(true);
+        var byClass = {};
+        var errTotal = 0;
+        CLASSES.forEach(function (cls) {
+          var okPts = [], errPts = [];
+          DATA.points.forEach(function (p) { if (p.cls === cls) (p.ok ? okPts : errPts).push(p); });
+          errTotal += errPts.length;
+          function build(list, isErr) {
+            var pos = new Float32Array(list.length * 3);
+            list.forEach(function (p, i) { pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; });
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+            var mat = new THREE.PointsMaterial({
+              size: isErr ? 1.05 : 0.5, map: isErr ? texRing : texDot, transparent: true,
+              depthWrite: false, color: new THREE.Color(COLORS[cls]), sizeAttenuation: true, opacity: 0.95
+            });
+            var pts = new THREE.Points(geo, mat);
+            pts.userData = { cls: cls, list: list, isErr: isErr };
+            group.add(pts);
+            return pts;
+          }
+          byClass[cls] = { ok: build(okPts, false), err: build(errPts, true), okN: okPts.length, errN: errPts.length };
+        });
+        document.getElementById("errCount").textContent = errTotal;
+
+        var mode = "class", isolated = null;
+        function applyColors() {
+          CLASSES.forEach(function (cls) {
+            var okC = mode === "class" ? COLORS[cls] : "#2dd4a7";
+            var erC = mode === "class" ? COLORS[cls] : "#fb4d6d";
+            byClass[cls].ok.material.color.set(okC);
+            byClass[cls].err.material.color.set(erC);
+          });
+        }
+        function applyVisibility() {
+          CLASSES.forEach(function (cls) {
+            var vis = !isolated || isolated === cls;
+            byClass[cls].ok.visible = vis; byClass[cls].err.visible = vis;
+          });
+          document.querySelectorAll("#cloudLegend button[data-cls]").forEach(function (b) {
+            var c = b.getAttribute("data-cls");
+            b.classList.toggle("dim", !!isolated && isolated !== c);
+            b.classList.toggle("sel", isolated === c);
+          });
+        }
+
+        /* legend */
+        var legend = document.getElementById("cloudLegend");
+        var allBtn = document.createElement("button");
+        allBtn.className = "all-btn"; allBtn.textContent = "All classes · الكل";
+        allBtn.addEventListener("click", function () { isolated = null; applyVisibility(); });
+        legend.appendChild(allBtn);
+        CLASSES.forEach(function (cls) {
+          var b = document.createElement("button");
+          b.setAttribute("data-cls", cls);
+          b.innerHTML = "<span class='sw' style='background:" + COLORS[cls] + ";color:" + COLORS[cls] + "'></span>" +
+            cls + " · " + CLASS_NAMES[cls] + " <span class='cnt'>130 · " + byClass[cls].errN + " err</span>";
+          b.addEventListener("click", function () {
+            isolated = (isolated === cls) ? null : cls;
+            applyVisibility();
+          });
+          legend.appendChild(b);
+        });
+
+        document.getElementById("modeClass").addEventListener("click", function () {
+          mode = "class"; applyColors();
+          this.classList.add("on"); document.getElementById("modeOutcome").classList.remove("on");
+        });
+        document.getElementById("modeOutcome").addEventListener("click", function () {
+          mode = "outcome"; applyColors();
+          this.classList.add("on"); document.getElementById("modeClass").classList.remove("on");
+        });
+
+        /* hover picking */
+        var ray = new THREE.Raycaster(); ray.params.Points.threshold = 0.55;
+        var idleTimer = null, userHold = false;
+        controls.addEventListener("start", function () { userHold = true; hideTip(); });
+        controls.addEventListener("end", function () {
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(function () { userHold = false; }, 2500);
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          var p = pointerNDC(e, canvas);
+          ray.setFromCamera(p, camera);
+          var objs = [];
+          CLASSES.forEach(function (cls) { if (byClass[cls].ok.visible) { objs.push(byClass[cls].err, byClass[cls].ok); } });
+          var hits = ray.intersectObjects(objs, false);
+          if (hits.length) {
+            var u = hits[0].object.userData, d = u.list[hits[0].index];
+            if (!d) { hideTip(); return; }
+            canvas.style.cursor = "pointer";
+            showTip("<div class='tt-id'>" + d.id + "</div>" +
+              "True: <b>" + d.cls + "</b> · " + CLASS_NAMES[d.cls] + "<br />" +
+              "Predicted: <b>" + d.pred + "</b><br />" +
+              (d.ok ? "<span class='ok'>Correct</span>" : "<span class='bad'>Error — " + d.cls + " → " + d.pred + "</span>"),
+              p.cx, p.cy);
+          } else { canvas.style.cursor = "grab"; hideTip(); }
+        });
+        canvas.addEventListener("pointerleave", hideTip);
+
+        var entry = { renderer: renderer, scene: scene, camera: camera,
+          update: function (t) {
+            controls.update();
+            if (!REDUCED && !userHold) group.rotation.y = t * 0.00007;
+          } };
+        scenes.push(entry);
+        return entry;
+      })();
+
+      /* ================= 2) 3D donut — class counts ================= */
+      (function () {
+        var canvas = document.getElementById("donutCanvas");
+        var renderer = makeRenderer(canvas);
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+        camera.position.set(0, 7.5, 12.5);
+        camera.lookAt(0, 0, 0);
+        lights(scene);
+        var tilt = new THREE.Group(); tilt.rotation.x = -0.95; scene.add(tilt);
+        var spin = new THREE.Group(); tilt.add(spin);
+        var counts = DATA.class_counts_crcval;
+        var total = CLASSES.reduce(function (s, c) { return s + counts[c]; }, 0);
+        var R = 4.6, r = 2.7, gap = 0.022;
+        var a = Math.PI / 2;
+        var segs = [];
+        CLASSES.forEach(function (cls) {
+          var frac = counts[cls] / total;
+          var a0 = a, a1 = a + frac * Math.PI * 2;
+          a = a1;
+          var shape = new THREE.Shape();
+          shape.absarc(0, 0, R, a0 + gap, a1 - gap, false);
+          shape.absarc(0, 0, r, a1 - gap, a0 + gap, true);
+          var geo = new THREE.ExtrudeGeometry(shape, { depth: 1.15, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 2, curveSegments: 42 });
+          var mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(COLORS[cls]), roughness: 0.32, metalness: 0.15 });
+          var m = new THREE.Mesh(geo, mat);
+          m.userData = { cls: cls };
+          spin.add(m); segs.push(m);
+        });
+        var big = document.getElementById("donutBig"), small = document.getElementById("donutSmall");
+        function resetCenter() {
+          big.textContent = total.toLocaleString("en-US");
+          small.innerHTML = "CRC-VAL cases<br /><span class='ar'>حالة</span>";
+        }
+        var ray = new THREE.Raycaster();
+        canvas.addEventListener("pointermove", function (e) {
+          var p = pointerNDC(e, canvas);
+          ray.setFromCamera(p, camera);
+          var hits = ray.intersectObjects(segs, false);
+          segs.forEach(function (s) { s.position.z = 0; });
+          if (hits.length) {
+            var cls = hits[0].object.userData.cls;
+            hits[0].object.position.z = 0.35;
+            var share = (counts[cls] / total * 100).toFixed(1);
+            big.textContent = counts[cls].toLocaleString("en-US");
+            small.innerHTML = cls + " · " + CLASS_NAMES[cls] + "<br />" + share + "% of CRC-VAL";
+            showTip("<b style='color:" + COLORS[cls] + "'>" + cls + "</b> · " + CLASS_NAMES[cls] + " · <span class='ar'>" + CLASS_AR[cls] + "</span><br />" +
+              counts[cls].toLocaleString("en-US") + " cases · " + share + "%", p.cx, p.cy);
+          } else { resetCenter(); hideTip(); }
+        });
+        canvas.addEventListener("pointerleave", function () { segs.forEach(function (s) { s.position.z = 0; }); resetCenter(); hideTip(); });
+
+        var dLegend = document.getElementById("donutLegend");
+        CLASSES.forEach(function (cls) {
+          var b = document.createElement("button");
+          b.setAttribute("data-cls", cls);
+          b.innerHTML = "<span class='sw' style='background:" + COLORS[cls] + ";color:" + COLORS[cls] + "'></span>" + cls +
+            " <span class='cnt'>" + counts[cls].toLocaleString("en-US") + " · " + (counts[cls] / total * 100).toFixed(1) + "%</span>";
+          b.addEventListener("click", function () {
+            document.querySelectorAll("#cloudLegend button[data-cls='" + cls + "']")[0].click();
+            document.getElementById("panel-cloud").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
+          });
+          dLegend.appendChild(b);
+        });
+
+        scenes.push({ renderer: renderer, scene: scene, camera: camera,
+          update: function (t) { if (!REDUCED) spin.rotation.z = t * 0.00012; } });
+      })();
+
+      /* ================= 3) 3D F1 bars ================= */
+      (function () {
+        var canvas = document.getElementById("f1Canvas");
+        var renderer = makeRenderer(canvas);
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(44, 1, 0.1, 200);
+        camera.position.set(8.5, 7.5, 12.5);
+        var controls = new THREE.OrbitControls(camera, canvas);
+        controls.enableDamping = true; controls.enablePan = false;
+        controls.minDistance = 9; controls.maxDistance = 30;
+        controls.maxPolarAngle = 1.45; controls.minPolarAngle = 0.5;
+        controls.target.set(0, 2.2, 0);
+        lights(scene);
+        var base = new THREE.Mesh(
+          new THREE.BoxGeometry(19.5, 0.25, 5.6),
+          new THREE.MeshStandardMaterial({ color: 0x131c3f, roughness: 0.85, metalness: 0.05 })
+        );
+        base.position.y = -0.13; scene.add(base);
+        var grid = new THREE.GridHelper(19.5, 13, 0x2c3a6e, 0x1c2750);
+        grid.scale.z = 5.6 / 19.5; grid.position.y = 0.01;
+        grid.material.transparent = true; grid.material.opacity = 0.5;
+        scene.add(grid);
+
+        var f1 = DATA.per_class_f1_reproduction;
+        var bars = [];
+        CLASSES.forEach(function (cls, i) {
+          var v = f1[cls];
+          var weak = cls === "STR" || cls === "MUS";
+          var h = Math.max(0.12, v * 5.6);
+          var col = cls === "STR" ? "#fb4d6d" : (cls === "MUS" ? "#fb923c" : COLORS[cls]);
+          var mat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(col), roughness: 0.3, metalness: 0.15,
+            emissive: new THREE.Color(col), emissiveIntensity: weak ? 0.38 : 0.1
+          });
+          var bar = new THREE.Mesh(new THREE.BoxGeometry(1.35, h, 1.35), mat);
+          bar.position.set(-8.4 + i * 2.1, h / 2, 0);
+          bar.userData = { cls: cls, v: v };
+          scene.add(bar); bars.push(bar);
+          var val = textSprite(v.toFixed(2), { size: 40, scale: 0.0105, color: weak ? "#fecdd3" : "#eef1ff" });
+          val.position.set(bar.position.x, h + 0.55, 0); scene.add(val);
+          var lab = textSprite(cls, { size: 40, scale: 0.0095, color: "#9aa5cf" });
+          lab.position.set(bar.position.x, 0.55, 2.6); scene.add(lab);
+        });
+
+        var fLegend = document.getElementById("f1Legend");
+        CLASSES.forEach(function (cls) {
+          var b = document.createElement("button");
+          b.innerHTML = "<span class='sw' style='background:" + COLORS[cls] + ";color:" + COLORS[cls] + "'></span>" + cls +
+            " <span class='cnt'>F1 " + f1[cls].toFixed(4) + "</span>";
+          b.addEventListener("click", function () {
+            document.querySelectorAll("#cloudLegend button[data-cls='" + cls + "']")[0].click();
+            document.getElementById("panel-cloud").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
+          });
+          fLegend.appendChild(b);
+        });
+
+        var ray = new THREE.Raycaster();
+        canvas.addEventListener("pointermove", function (e) {
+          var p = pointerNDC(e, canvas);
+          ray.setFromCamera(p, camera);
+          var hits = ray.intersectObjects(bars, false);
+          if (hits.length) {
+            var u = hits[0].object.userData;
+            var note = u.cls === "STR" ? "<br /><span class='bad'>Weakest class — stroma / muscle confusion</span>"
+              : u.cls === "MUS" ? "<br /><span class='bad'>Second weakest — muscle / stroma confusion</span>" : "";
+            showTip("<b style='color:" + COLORS[u.cls] + "'>" + u.cls + "</b> · " + CLASS_NAMES[u.cls] + "<br />F1 = <b>" + u.v.toFixed(4) + "</b>" + note, p.cx, p.cy);
+            canvas.style.cursor = "pointer";
+          } else { hideTip(); canvas.style.cursor = "grab"; }
+        });
+        canvas.addEventListener("pointerleave", hideTip);
+
+        scenes.push({ renderer: renderer, scene: scene, camera: camera, update: function () { controls.update(); } });
+      })();
+
+      /* ================= 4) 3D gauge — review rate ================= */
+      (function () {
+        var canvas = document.getElementById("gaugeCanvas");
+        var renderer = makeRenderer(canvas);
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+        camera.position.set(0, 1.2, 13.5);
+        camera.lookAt(0, 0.4, 0);
+        lights(scene);
+        var tilt = new THREE.Group(); tilt.rotation.x = -0.38; tilt.position.y = 0.4; scene.add(tilt);
+
+        var START = Math.PI * 1.25, SWEEP = Math.PI * 1.5; /* 225° → -45°, over the top */
+        function angleFor(v) { return START - v * SWEEP; }
+        var stops = [[0, new THREE.Color("#22d3ee")], [0.3, new THREE.Color("#34d399")], [0.55, new THREE.Color("#8b5cf6")], [0.8, new THREE.Color("#f59e0b")], [1, new THREE.Color("#fb4d6d")]];
+        function gradColor(t) {
+          for (var i = 1; i < stops.length; i++) {
+            if (t <= stops[i][0]) {
+              var p = (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]);
+              return stops[i - 1][1].clone().lerp(stops[i][1], p);
+            }
+          }
+          return stops[stops.length - 1][1].clone();
+        }
+        var N = 54;
+        for (var i = 0; i < N; i++) {
+          var v0 = i / N, v1 = (i + 1) / N;
+          var aTop = angleFor(v0), aBot = angleFor(v1);
+          var seg = new THREE.Mesh(
+            new THREE.TorusGeometry(4.1, 0.44, 12, 6, (aTop - aBot) * 0.94),
+            new THREE.MeshStandardMaterial({ color: gradColor((v0 + v1) / 2), roughness: 0.3, metalness: 0.2, emissive: gradColor((v0 + v1) / 2), emissiveIntensity: 0.22 })
+          );
+          seg.rotation.z = aBot + (aTop - aBot) * 0.03;
+          tilt.add(seg);
+        }
+        /* threshold tick at 5.27% */
+        var thrV = DATA.drift.review_rate_threshold;
+        var ta = angleFor(thrV);
+        var tick = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.5, 0.6),
+          new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        tick.position.set(Math.cos(ta) * 4.1, Math.sin(ta) * 4.1, 0.35);
+        tick.rotation.z = ta - Math.PI / 2;
+        tilt.add(tick);
+        var thrLab = textSprite("thr " + (thrV * 100).toFixed(2) + "%", { size: 36, scale: 0.009, color: "#fcd34d" });
+        thrLab.position.set(Math.cos(ta) * 5.6, Math.sin(ta) * 5.6, 0);
+        tilt.add(thrLab);
+        /* end labels */
+        var zLab = textSprite("0%", { size: 34, scale: 0.0085, color: "#9aa5cf" });
+        zLab.position.set(Math.cos(START) * 5.5, Math.sin(START) * 5.5, 0); tilt.add(zLab);
+        var hLab = textSprite("100%", { size: 34, scale: 0.0085, color: "#9aa5cf" });
+        var aEnd = angleFor(1);
+        hLab.position.set(Math.cos(aEnd) * 5.5, Math.sin(aEnd) * 5.5, 0); tilt.add(hLab);
+
+        /* needle */
+        var needleGroup = new THREE.Group(); tilt.add(needleGroup);
+        var nGeo = new THREE.BoxGeometry(0.17, 3.7, 0.17); nGeo.translate(0, 1.65, 0);
+        var needle = new THREE.Mesh(nGeo, new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 0.7, roughness: 0.35 }));
+        needleGroup.add(needle);
+        var hub = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.6 }));
+        needleGroup.add(hub);
+        var target = DATA.kpi_production_crcval.review_rate;
+        var animStart = null;
+        function setNeedle(v) { needleGroup.rotation.z = angleFor(v) - Math.PI / 2; }
+        setNeedle(0);
+
+        scenes.push({ renderer: renderer, scene: scene, camera: camera,
+          update: function (t) {
+            if (animStart === null) animStart = t;
+            var p = REDUCED ? 1 : Math.min(1, (t - animStart) / 1700);
+            var e = 1 - Math.pow(1 - p, 3);
+            setNeedle(target * e);
+          } });
+      })();
+
+      /* ================= shared render loop ================= */
+      function loop(t) {
+        requestAnimationFrame(loop);
+        for (var i = 0; i < scenes.length; i++) {
+          try {
+            fitRenderer(scenes[i]);
+            scenes[i].update(t);
+            scenes[i].renderer.render(scenes[i].scene, scenes[i].camera);
+          } catch (err) {
+            if (!loop.errShown) {
+              loop.errShown = true;
+              errbox.style.display = "block";
+              errbox.textContent = "3D rendering hit a problem: " + err.message;
+            }
+          }
+        }
+      }
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>

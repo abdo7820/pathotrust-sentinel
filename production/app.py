@@ -9,6 +9,10 @@ Endpoints:
   GET  /features       which optional features are configured
   POST /chat           chatbot (CHAT_PASSWORD + GROQ_API_KEY)
   POST /predict_image  image -> report, through the embedder service
+  POST /explain_image  image -> report + occlusion heatmap (4x4 gray-patch
+                       occlusion through the embedder service)
+  GET  /static/...     public static assets: 3D monitoring dashboard
+                       (dashboard-3d.html) + three.js
   GET  /health         liveness + model id + load time
   GET  /version        full artifact manifest (pinned versions)
   POST /predict        one embedding -> full v3 report
@@ -27,6 +31,8 @@ one is actually running:
   venv/bin/python -m production.app   (uvicorn on 127.0.0.1:8000)
 or: venv/bin/uvicorn production.app:create_app --factory
 """
+import asyncio
+import io
 import json
 import os
 import time
@@ -34,8 +40,11 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
+import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from PIL import Image as PILImage
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -50,6 +59,13 @@ from .service import ProductionService, ServiceError, validate_embedding
 
 INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_PIXELS = 4096 * 4096
+HEATMAP_GRID = 4
+HEATMAP_FILL = (128, 128, 128)
+# Below this max calibrated-probability drop the occlusion signal is
+# numerical dust (saturated softmax: the v3 explainability finding),
+# so the heatmap falls back to the embedding-shift signal.
+HEATMAP_PROB_DROP_FLOOR = 1e-4
 
 
 def require_api_key(x_api_key: str | None = Header(None)):
@@ -88,6 +104,109 @@ class DriftBatchRequest(BaseModel):
     embeddings: list[list[float]] = Field(..., min_length=32, max_length=1024)
 
 
+async def _read_image_body(request: Request) -> bytes:
+    """Read raw request bytes with the shared 10 MB limit."""
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_IMAGE_BYTES:
+            raise HTTPException(413, "image larger than 10 MB")
+    return bytes(data)
+
+
+async def _embed_bytes(url: str, data: bytes):
+    """POST raw image bytes to the embedder /embed.
+
+    Returns the validated (1024,) embedding array. Error mapping:
+    502 when the embedder is unreachable or answers non-200, 422 when
+    it rejects the image, 502 when it sends a bad embedding.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=120) as client:
+            r = await client.post(
+                url.rstrip("/") + "/embed", content=data,
+                headers={"X-Embedder-Token":
+                         os.environ.get("EMBEDDER_TOKEN", "")})
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, "embedder unreachable") from exc
+    if r.status_code == 422:
+        raise HTTPException(422, "not a usable image")
+    if r.status_code != 200:
+        raise HTTPException(502, f"embedder returned {r.status_code}")
+    try:
+        return validate_embedding(r.json()["embedding"])
+    except (ServiceError, KeyError, ValueError) as exc:
+        raise HTTPException(502, "embedder sent a bad embedding") from exc
+
+
+def _open_tile_image(data: bytes):
+    """Decode uploaded bytes to an RGB PIL image (422 if unusable)."""
+    try:
+        img = PILImage.open(io.BytesIO(data))
+        if img.width * img.height > MAX_IMAGE_PIXELS:
+            raise ValueError("image has too many pixels")
+        img.load()
+        return img.convert("RGB")
+    except Exception as exc:  # noqa: BLE001 - any decode failure is a 422
+        raise HTTPException(422, "not a usable image") from exc
+
+
+def _masked_variants(img, grid: int = HEATMAP_GRID):
+    """Gray-patch occlusion variants on a grid over the 224x224 tile.
+
+    Returns a list of ((row, col), png_bytes). The model sees the
+    224x224 resize, so masking happens on that resize; the grid is
+    relative, so the UI can overlay it on the image at any size.
+    """
+    tile = img.resize((224, 224), PILImage.LANCZOS)
+    cell = 224 // grid
+    variants = []
+    for r in range(grid):
+        for c in range(grid):
+            m = tile.copy()
+            px = m.load()
+            for y in range(r * cell, (r + 1) * cell):
+                for x in range(c * cell, (c + 1) * cell):
+                    px[x, y] = HEATMAP_FILL
+            buf = io.BytesIO()
+            m.save(buf, format="PNG")
+            variants.append(((r, c), buf.getvalue()))
+    return variants
+
+
+def _heatmap_values(base_emb, masked, base_prob, grid: int = HEATMAP_GRID):
+    """Occlusion importance per grid cell, normalised to [0, 1].
+
+    ``masked`` is a list of ((row, col), embedding-or-None,
+    prob-or-None) for the predicted class. Primary signal is the drop
+    in the predicted class's calibrated probability (the spec). When
+    the largest drop is below HEATMAP_PROB_DROP_FLOOR the softmax is
+    saturated and the drops are numerical dust (the v3 explainability
+    finding), so the map falls back to the embedding shift
+    (1 - cosine to the base embedding), which is always defined.
+    Returns (values, prob_drops, method). Failed cells get 0.
+    """
+    prob_drops = np.zeros((grid, grid))
+    shifts = np.zeros((grid, grid))
+    base_n = base_emb / (np.linalg.norm(base_emb) or 1.0)
+    for (r, c), emb, prob in masked:
+        if emb is None or prob is None:
+            continue
+        prob_drops[r, c] = max(0.0, base_prob - prob)
+        shifts[r, c] = max(0.0, 1.0 - float(
+            emb / (np.linalg.norm(emb) or 1.0) @ base_n))
+    if prob_drops.max() >= HEATMAP_PROB_DROP_FLOOR:
+        method = "prob_drop"
+        mx = prob_drops.max()
+        values = prob_drops / mx if mx > 0 else prob_drops
+    else:
+        method = "embedding_shift"
+        mx = shifts.max()
+        values = shifts / mx if mx > 0 else shifts
+    return (np.round(values, 4).tolist(),
+            np.round(prob_drops, 6).tolist(), method)
+
+
 def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
     """Build the FastAPI app. Pass a pre-loaded ProductionService to
     share one artifact load (tests); otherwise one is loaded here."""
@@ -113,6 +232,15 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
 
     app = FastAPI(title="PathoTrust v3 (embedding-mode)",
                   version=cfg.model_id)
+
+    # Public static assets (UI + 3D monitoring dashboard). The API-key
+    # gate still applies to every /predict*, /metrics, /monitor and
+    # /neighbors route; only the static files are unauthenticated, as
+    # the web interface itself already is at GET /.
+    app.mount("/static",
+              StaticFiles(directory=Path(__file__).resolve().parent
+                          / "static"),
+              name="static")
 
     samples = load_samples()
 
@@ -311,30 +439,72 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         if not url:
             raise HTTPException(503, "image upload is off: set EMBEDDER_URL")
         images.check()
-        data = bytearray()
-        async for chunk in request.stream():
-            data += chunk
-            if len(data) > MAX_IMAGE_BYTES:
-                raise HTTPException(413, "image larger than 10 MB")
-        try:
-            async with httpx.AsyncClient(timeout=120) as client:
-                r = await client.post(
-                    url.rstrip("/") + "/embed", content=bytes(data),
-                    headers={"X-Embedder-Token":
-                             os.environ.get("EMBEDDER_TOKEN", "")})
-        except httpx.HTTPError as exc:
-            raise HTTPException(502, "embedder unreachable") from exc
-        if r.status_code == 422:
-            raise HTTPException(422, "not a usable image")
-        if r.status_code != 200:
-            raise HTTPException(502, f"embedder returned {r.status_code}")
-        try:
-            x = validate_embedding(r.json()["embedding"])
-            report = await run_in_threadpool(service.predict_one, x, "image")
-        except (ServiceError, KeyError, ValueError) as exc:
-            raise HTTPException(502, "embedder sent a bad embedding") from exc
+        data = await _read_image_body(request)
+        x = await _embed_bytes(url, data)
+        report = await run_in_threadpool(service.predict_one, x, "image")
         await run_in_threadpool(_record, report, x)
         return dict(report=report, embedding=x.tolist())
+
+    @app.post("/explain_image", dependencies=[Depends(require_api_key)])
+    async def explain_image(request: Request):
+        """Image -> report + occlusion heatmap.
+
+        Same input contract and error mapping as /predict_image, plus a
+        4x4 gray-patch occlusion map over the tile: each cell is masked
+        in turn, re-embedded through the embedder service, and re-scored
+        by the trust service. The heatmap marks which regions drive the
+        prediction (see _heatmap_values for the importance signal and
+        its saturated-softmax fallback). The base case is recorded once,
+        like /predict_image; masked variants are not recorded.
+        """
+        url = os.environ.get("EMBEDDER_URL")
+        if not url:
+            raise HTTPException(503, "image upload is off: set EMBEDDER_URL")
+        images.check()
+        data = await _read_image_body(request)
+        img = _open_tile_image(data)
+        x = await _embed_bytes(url, data)
+        report = await run_in_threadpool(service.predict_one, x, "image")
+        await run_in_threadpool(_record, report, x)
+        pred_class = report["predicted_class"]
+        base_prob = float(report["probabilities"][pred_class])
+        variants = _masked_variants(img, HEATMAP_GRID)
+        sem = asyncio.Semaphore(4)
+
+        async def _embed_one(variant):
+            (r, c), png = variant
+            async with sem:
+                try:
+                    return (r, c), await _embed_bytes(url, png)
+                except HTTPException:
+                    return (r, c), None
+
+        embedded = await asyncio.gather(
+            *[_embed_one(v) for v in variants])
+        failed = sum(1 for _, emb in embedded if emb is None)
+        if failed > len(variants) // 4:
+            raise HTTPException(
+                502, f"embedder failed on {failed}/{len(variants)} "
+                     "masked images")
+        ok = [(rc, emb) for rc, emb in embedded if emb is not None]
+        probs = {}
+        if ok:
+            reps = await run_in_threadpool(
+                service.predict_batch,
+                [emb.tolist() for _, emb in ok])
+            for (rc, _), rep in zip(ok, reps):
+                probs[rc] = float(rep["probabilities"][pred_class])
+        masked = [((r, c), emb, probs.get((r, c)))
+                  for (r, c), emb in embedded]
+        values, prob_drops, method = _heatmap_values(
+            x, masked, base_prob, HEATMAP_GRID)
+        return dict(report=report, embedding=x.tolist(),
+                    heatmap=dict(grid=HEATMAP_GRID, method=method,
+                                 values=values, prob_drops=prob_drops,
+                                 base_prob=base_prob,
+                                 predicted_class=pred_class,
+                                 cells_failed=failed,
+                                 partial=failed > 0))
 
     app.state.service = service
     app.state.started = _started

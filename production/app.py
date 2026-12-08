@@ -11,6 +11,11 @@ Endpoints:
   POST /predict_image  image -> report, through the embedder service
   POST /explain_image  image -> report + occlusion heatmap (4x4 gray-patch
                        occlusion through the embedder service)
+  POST /explain_jobs   start an async explain job (same result as
+                       /explain_image); GET /explain_jobs/{id} polls it.
+                       Use the jobs on slow embedders: a 17-call
+                       occlusion run takes minutes and a synchronous
+                       request drops the connection.
   GET  /static/...     public static assets: 3D monitoring dashboard
                        (dashboard-3d.html) + three.js
   GET  /health         liveness + model id + load time
@@ -35,7 +40,9 @@ import asyncio
 import io
 import json
 import os
+import threading
 import time
+import uuid
 from pathlib import Path
 from typing import Literal
 
@@ -445,24 +452,12 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         await run_in_threadpool(_record, report, x)
         return dict(report=report, embedding=x.tolist())
 
-    @app.post("/explain_image", dependencies=[Depends(require_api_key)])
-    async def explain_image(request: Request):
-        """Image -> report + occlusion heatmap.
+    async def _explain_pipeline(url, data, img, on_mask_done=None):
+        """Shared explain pipeline for /explain_image and the async jobs.
 
-        Same input contract and error mapping as /predict_image, plus a
-        4x4 gray-patch occlusion map over the tile: each cell is masked
-        in turn, re-embedded through the embedder service, and re-scored
-        by the trust service. The heatmap marks which regions drive the
-        prediction (see _heatmap_values for the importance signal and
-        its saturated-softmax fallback). The base case is recorded once,
-        like /predict_image; masked variants are not recorded.
+        Returns dict(report, embedding, heatmap). on_mask_done(done,
+        total) is called after each masked variant is embedded.
         """
-        url = os.environ.get("EMBEDDER_URL")
-        if not url:
-            raise HTTPException(503, "image upload is off: set EMBEDDER_URL")
-        images.check()
-        data = await _read_image_body(request)
-        img = _open_tile_image(data)
         x = await _embed_bytes(url, data)
         report = await run_in_threadpool(service.predict_one, x, "image")
         await run_in_threadpool(_record, report, x)
@@ -470,14 +465,19 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         base_prob = float(report["probabilities"][pred_class])
         variants = _masked_variants(img, HEATMAP_GRID)
         sem = asyncio.Semaphore(4)
+        done = {"n": 0}
 
         async def _embed_one(variant):
             (r, c), png = variant
             async with sem:
                 try:
-                    return (r, c), await _embed_bytes(url, png)
+                    emb = await _embed_bytes(url, png)
                 except HTTPException:
-                    return (r, c), None
+                    emb = None
+                done["n"] += 1
+                if on_mask_done is not None:
+                    on_mask_done(done["n"], len(variants))
+                return (r, c), emb
 
         embedded = await asyncio.gather(
             *[_embed_one(v) for v in variants])
@@ -505,6 +505,103 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
                                  predicted_class=pred_class,
                                  cells_failed=failed,
                                  partial=failed > 0))
+
+    # Async explain jobs: the live embedder needs ~15 s per image, so a
+    # 17-call occlusion run takes minutes and a synchronous request
+    # drops the connection. POST /explain_jobs starts the job and
+    # returns immediately with a job id; GET /explain_jobs/{id} polls
+    # its progress and result. The synchronous /explain_image stays for
+    # local/fast use. The worker runs in a daemon thread with its own
+    # event loop (asyncio.run), not as a task on the request loop: a
+    # task created with asyncio.create_task inside a request never runs
+    # under some servers / test clients, while a thread is
+    # loop-independent. Job-store updates are single dict operations,
+    # atomic under the GIL.
+    EXPLAIN_JOB_TIMEOUT_S = 600
+    EXPLAIN_JOB_MAX = 20
+    explain_jobs = {}
+
+    async def _run_explain_job(job_id, url, data, img):
+        job = explain_jobs[job_id]
+
+        def _progress(done, total):
+            job["progress"] = dict(done=done, total=total)
+
+        try:
+            result = await asyncio.wait_for(
+                _explain_pipeline(url, data, img, _progress),
+                timeout=EXPLAIN_JOB_TIMEOUT_S)
+            job.update(status="done", result=result)
+        except asyncio.TimeoutError:
+            job.update(status="failed",
+                       error="explanation timed out after "
+                             f"{EXPLAIN_JOB_TIMEOUT_S}s")
+        except HTTPException as exc:
+            job.update(status="failed", error=str(exc.detail))
+        except Exception as exc:  # noqa: BLE001 - a job must never hang
+            job.update(status="failed", error=str(exc))
+
+    def _run_explain_job_thread(job_id, url, data, img):
+        asyncio.run(_run_explain_job(job_id, url, data, img))
+
+    @app.post("/explain_jobs", dependencies=[Depends(require_api_key)],
+              status_code=202)
+    async def create_explain_job(request: Request):
+        url = os.environ.get("EMBEDDER_URL")
+        if not url:
+            raise HTTPException(503, "image upload is off: set EMBEDDER_URL")
+        images.check()
+        data = await _read_image_body(request)
+        img = _open_tile_image(data)
+        job_id = uuid.uuid4().hex[:16]
+        explain_jobs[job_id] = dict(
+            job_id=job_id, status="running",
+            progress=dict(done=0, total=HEATMAP_GRID * HEATMAP_GRID),
+            result=None, error=None, created=time.time())
+        if len(explain_jobs) > EXPLAIN_JOB_MAX:
+            finished = [k for k, j in explain_jobs.items()
+                        if j["status"] in ("done", "failed")]
+            finished.sort(key=lambda k: explain_jobs[k]["created"])
+            for k in finished[:len(explain_jobs) - EXPLAIN_JOB_MAX]:
+                del explain_jobs[k]
+        thread = threading.Thread(
+            target=_run_explain_job_thread,
+            args=(job_id, url, data, img), daemon=True)
+        thread.start()
+        return dict(job_id=job_id, status="running",
+                    progress=explain_jobs[job_id]["progress"])
+
+    @app.get("/explain_jobs/{job_id}",
+             dependencies=[Depends(require_api_key)])
+    def get_explain_job(job_id: str):
+        job = explain_jobs.get(job_id)
+        if job is None:
+            raise HTTPException(404, "no such explain job")
+        return dict(job_id=job["job_id"], status=job["status"],
+                    progress=job["progress"], result=job["result"],
+                    error=job["error"])
+
+    @app.post("/explain_image", dependencies=[Depends(require_api_key)])
+    async def explain_image(request: Request):
+        """Image -> report + occlusion heatmap (synchronous).
+
+        Same input contract and error mapping as /predict_image, plus a
+        4x4 gray-patch occlusion map over the tile: each cell is masked
+        in turn, re-embedded through the embedder service, and re-scored
+        by the trust service. The heatmap marks which regions drive the
+        prediction (see _heatmap_values for the importance signal and
+        its saturated-softmax fallback). The base case is recorded once,
+        like /predict_image; masked variants are not recorded. Prefer
+        the async /explain_jobs on slow embedders: this call blocks
+        until all 17 embeddings return.
+        """
+        url = os.environ.get("EMBEDDER_URL")
+        if not url:
+            raise HTTPException(503, "image upload is off: set EMBEDDER_URL")
+        images.check()
+        data = await _read_image_body(request)
+        img = _open_tile_image(data)
+        return await _explain_pipeline(url, data, img)
 
     app.state.service = service
     app.state.started = _started

@@ -249,11 +249,16 @@ def test_web_ui_run_flow_markers(client):
     page = client.get("/")
     assert page.status_code == 200
     text = page.text
-    # Explicit Run flow + batch upload + KPI dashboard markers.
+    # Explicit Run flow + batch upload + KPI dashboard markers. The full
+    # monitoring (KPI cards, 3D dashboard, /metrics panel) lives in the
+    # Dashboard home tab; there is no separate Monitoring tab.
     assert 'id="stagedName"' in text
     assert 'id="batchDrop"' in text
     assert 'id="batchFiles"' in text
-    assert 'id="kpiOut"' in text
+    assert 'id="dashKpi"' in text
+    assert 'id="kpiOut"' not in text
+    assert 'data-tab="mon"' not in text
+    assert 'id="monOut"' in text
     assert "/explain_jobs" in text
     assert "/static/dashboard-3d.html" in text
     # No validation-sample list anywhere in the UI.
@@ -298,11 +303,14 @@ def test_web_ui_dashboard_default(client):
     assert page.status_code == 200
     text = page.text
     # Dashboard is the first tab and the default view; Analyze second;
-    # the standalone chatbot tab is folded away (the case chatbot lives
-    # under the Analyze results).
+    # Batch third; the standalone chatbot tab is folded away (the case
+    # chatbot lives under the Analyze results) and the Monitoring tab is
+    # folded into the Dashboard (it holds all of monitoring now).
     assert 'data-tab="dash"' in text
     assert text.index('data-tab="dash"') < text.index('data-tab="one"')
+    assert text.index('data-tab="one"') < text.index('data-tab="batch"')
     assert 'data-tab="chat"' not in text
+    assert 'data-tab="mon"' not in text
     assert 'data-tab="dash" aria-selected="true"' in text
     assert 'id="dashKpi"' in text
     assert 'id="dashSteps"' in text

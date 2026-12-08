@@ -7,7 +7,7 @@ Endpoints:
   GET  /               web interface (static/index.html)
   GET  /samples        staged val samples; /samples/{i} adds the embedding
   GET  /features       which optional features are configured
-  POST /chat           copilot (CHAT_PASSWORD + GROQ_API_KEY)
+  POST /chat           chatbot (CHAT_PASSWORD + GROQ_API_KEY)
   POST /predict_image  image -> report, through the embedder service
   GET  /health         liveness + model id + load time
   GET  /version        full artifact manifest (pinned versions)
@@ -59,6 +59,10 @@ def require_api_key(x_api_key: str | None = Header(None)):
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(..., min_length=1, max_length=4000)
+
+
+class NeighborsRequest(BaseModel):
+    embedding: list[float] = Field(..., min_length=1024, max_length=1024)
 
 
 class ChatRequest(BaseModel):
@@ -230,6 +234,17 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
     images = RateLimiter(20)
     chat_log = cfg.log_path.parent / "chat.jsonl"
     index_cache = []
+
+    @app.post("/neighbors", dependencies=[Depends(require_api_key)])
+    def neighbors(req: NeighborsRequest):
+        from .agent.tools import Toolbox
+        try:
+            x = validate_embedding(req.embedding)
+        except ServiceError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        box = Toolbox(service, samples, None, None,
+                      dict(embedding=x, image_id=None))
+        return box.similar_cases()
 
     @app.get("/features")
     def features():

@@ -102,3 +102,10 @@ def test_embedder_contract(monkeypatch):
     assert client.post("/embed", content=buf.getvalue()).status_code == 401
     assert client.post("/embed", content=b"nope",
                        headers={"X-Embedder-Token": "t"}).status_code == 422
+
+
+def test_neighbors_endpoint(client):
+    x = client.get("/samples/0").json()["embedding"]
+    r = client.post("/neighbors", json=dict(embedding=x))
+    assert r.status_code == 200
+    assert len(r.json()["neighbours"]) == r.json()["k"] > 0

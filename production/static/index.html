@@ -5,58 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PathoTrust Sentinel</title>
 <style>
-:root{--bg:#0a0f1c;--panel:#111a2e;--panel2:#16223b;--line:#243251;--text:#e8eefc;--mute:#93a3c4;--acc:#5b8cff;--ok:#2fd39a;--warn:#ffb648;--bad:#ff6378}
+:root{--bg:#05070f;--glass:rgba(22,30,58,.55);--panel2:rgba(40,54,100,.38);--line:rgba(148,170,255,.16);--text:#eef2ff;--mute:#9aa8cf;--acc:#6c7bff;--acc2:#22d3ee;--ok:#34e0a1;--warn:#ffbe55;--bad:#ff6b8a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(1100px 500px at 80% -10%,#1b2b55 0,transparent 60%),var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
-.wrap{max-width:1240px;margin:auto;padding:20px}
-header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#9b6bff);display:grid;place-items:center;font-weight:800}
-h1{font-size:20px}h2{font-size:15px;margin-bottom:12px}
-.mute{color:var(--mute)}.sp{flex:1}
-.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;font-size:12px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
-button,select,.file{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
-button:hover,.file:hover{border-color:var(--acc)}button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.notice{border:1px solid #5a4420;background:#2a2112;color:#ffd391;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:13px}
-nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}nav button[aria-selected=true]{background:var(--acc);border-color:var(--acc)}
-.grid{display:grid;gap:16px}.two{grid-template-columns:360px 1fr}.half{grid-template-columns:1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}
-@media(max-width:900px){.two,.half{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}}
-.card{background:linear-gradient(180deg,var(--panel),#0f172a);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
-.list{max-height:430px;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:6px}
-.item{display:flex;justify-content:space-between;gap:8px;text-align:start;width:100%;flex:none}
-.item[aria-pressed=true]{border-color:var(--acc);background:#1d2f58}
-.tag{font-size:11px;border-radius:6px;padding:1px 8px;background:#ffffff12;white-space:nowrap}
+body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:radial-gradient(40% 35% at 18% 20%,rgba(108,123,255,.28),transparent 70%),radial-gradient(35% 30% at 85% 15%,rgba(34,211,238,.18),transparent 70%),radial-gradient(45% 40% at 65% 90%,rgba(168,85,247,.18),transparent 70%)}
+body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:45vh;z-index:-1;opacity:.35;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;mask:linear-gradient(transparent,#000)}
+.wrap{max-width:1280px;margin:auto;padding:22px}
+.hero{position:relative;display:flex;align-items:center;gap:20px;min-height:210px;padding:26px 30px;margin-bottom:16px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(120deg,rgba(40,48,110,.65),rgba(10,16,36,.55));backdrop-filter:blur(14px);overflow:hidden;box-shadow:0 30px 70px -35px rgba(80,100,255,.65)}
+.hero>div{position:relative;z-index:1}
+#globe{position:absolute;inset-inline-end:0;top:0;width:46%;height:100%;cursor:grab;touch-action:pan-y}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 12px 28px -8px var(--acc),inset 0 1px 0 rgba(255,255,255,.45)}
+h1{font-size:clamp(22px,3.4vw,34px);letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#a9b8ff 60%,#7be7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:15px;margin-bottom:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.mute{color:var(--mute)}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:5px 13px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.off{background:var(--bad)}
+button,.file{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 15px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+button:hover,.file:hover{border-color:var(--acc);transform:translateY(-1px)}
+button.primary,nav button[aria-selected=true]{background:linear-gradient(135deg,var(--acc),#4f46e5);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 5px 0 #2c2a8f,0 14px 24px -10px var(--acc)}
+button.primary:active{transform:translateY(4px);box-shadow:0 1px 0 #2c2a8f}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.notice{border:1px solid rgba(255,190,85,.3);background:rgba(255,190,85,.08);color:#ffd593;border-radius:14px;padding:10px 15px;margin-bottom:16px;font-size:13px}
+nav{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}.two{grid-template-columns:370px minmax(0,1fr)}.half{grid-template-columns:repeat(2,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.two,.half{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}#globe{width:100%;opacity:.25}.hero{padding:20px}}
+.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 45px -30px #000;transition:transform .2s ease-out}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed rgba(122,148,255,.5);border-radius:18px;padding:18px;cursor:pointer;margin-bottom:14px;background:rgba(108,123,255,.07)}
+.drop.over,.drop:hover{border-color:var(--acc2);background:rgba(34,211,238,.1)}
+.drop img{max-width:100%;max-height:150px;border-radius:12px;box-shadow:0 14px 30px -12px #000}
+.list{max-height:320px;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;width:100%;flex:none}
+.item[aria-pressed=true]{border-color:var(--acc2);background:rgba(34,211,238,.14)}
+.tag{font-size:11px;border-radius:7px;padding:2px 8px;background:#ffffff12;white-space:nowrap}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 .verdict{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;border-inline-start:5px solid currentColor}
 .big{font-size:30px;font-weight:800;color:var(--text)}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.scene{display:block;width:100%;height:300px;touch-action:pan-y;cursor:grab}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .bar{display:grid;grid-template-columns:52px 1fr 62px;gap:10px;align-items:center;margin:7px 0}
-.track{height:9px;background:#ffffff10;border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--acc);border-radius:9px}
+.track{height:10px;background:#ffffff10;border-radius:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:9px}
 table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;font-size:13px}th{color:var(--mute);font-weight:500}
 .scroll{overflow:auto}.set{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.stat .big{font-size:24px}.empty{text-align:center;color:var(--mute);padding:70px 20px}
+.stat .big{font-size:26px}.empty{text-align:center;color:var(--mute);padding:90px 20px}
 .err{color:var(--bad);margin-top:10px}
-input[type=password],textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+footer{margin-top:24px;color:var(--mute);font-size:12px;text-align:center}
+input[type=password],textarea{font:inherit;color:var(--text);background:rgba(8,12,30,.6);border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-width:0}
 .msgs{display:flex;flex-direction:column;gap:12px;min-height:280px;max-height:60vh;overflow:auto;margin-bottom:12px}
-.msg{max-width:85%;padding:11px 14px;border-radius:14px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.user{align-self:flex-end;background:#26408a}
-details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0006;border-radius:8px;padding:10px;direction:ltr;text-align:left;max-height:260px;overflow:auto}
-.ask{display:flex;gap:8px}.ask textarea{flex:1;resize:vertical}
-footer{margin-top:22px;color:var(--mute);font-size:12px;text-align:center}
+.msg{max-width:85%;padding:12px 15px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#4c56d8,#3730a3)}
+details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0007;border-radius:10px;padding:10px;direction:ltr;text-align:left;max-height:260px;overflow:auto}
+.ask{display:flex;gap:8px;align-items:stretch}.ask textarea{flex:1;resize:vertical}
 [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="logo" aria-hidden="true">PT</div>
-  <div><h1>PathoTrust Sentinel</h1><div class="mute" data-t="tagline"></div></div>
-  <div class="sp"></div>
-  <span class="chip"><span class="dot" id="dot"></span><span id="status">…</span></span>
-  <a class="chip" href="/docs" style="color:inherit;text-decoration:none">API docs</a>
-  <input type="password" id="apikey" hidden autocomplete="off">
-  <button id="lang"></button>
+<header class="hero">
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div>
+    <div class="brand"><div class="logo" aria-hidden="true">PT</div><div><h1>PathoTrust Sentinel</h1><div class="mute" data-t="tagline"></div></div></div>
+    <div class="tools">
+      <span class="chip"><span class="dot" id="dot"></span><span id="status">…</span></span>
+      <a class="chip" href="/docs" style="color:inherit;text-decoration:none">API docs</a>
+      <input type="password" id="apikey" hidden autocomplete="off">
+      <button id="lang"></button>
+    </div>
+  </div>
 </header>
 <div class="notice" data-t="notice"></div>
 <nav role="tablist">
@@ -68,12 +86,14 @@ footer{margin-top:22px;color:var(--mute);font-size:12px;text-align:center}
 
 <section id="one" class="grid two">
   <div class="card">
+    <h2 data-t="imgTitle"></h2>
+    <label class="drop" id="drop" tabindex="0"><img id="preview" alt="" hidden><b data-t="uploadImg"></b><span class="mute" data-t="dropHint"></span><input type="file" id="img" accept="image/png,image/jpeg,image/tiff,image/webp" hidden></label>
+    <div class="notice" id="imgOff" data-t="imgOff" hidden></div>
     <h2 data-t="samples"></h2>
     <div class="mute" data-t="samplesNote"></div>
     <div class="list" id="list"></div>
     <button class="primary" id="run" data-t="run" style="width:100%" disabled></button>
     <label class="file" style="display:block;text-align:center;margin-top:8px"><span data-t="upload"></span><input type="file" id="file" accept=".json,.npy" hidden></label>
-    <label class="file" id="imgBox" style="display:block;text-align:center;margin-top:8px" hidden><span data-t="uploadImg"></span><input type="file" id="img" accept="image/*" hidden></label>
     <div class="err" id="err" role="alert"></div>
   </div>
   <div class="grid" id="result" aria-live="polite" style="align-content:start"></div>
@@ -88,7 +108,7 @@ footer{margin-top:22px;color:var(--mute);font-size:12px;text-align:center}
     <input type="password" id="pw" autocomplete="current-password" style="margin-bottom:10px;width:260px;max-width:100%">
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="set" id="ideas"></div>
-    <form class="ask" id="ask"><textarea id="q" rows="2" maxlength="2000"></textarea><button class="primary" id="send" data-t="send"></button></form>
+    <form class="ask" id="ask"><button type="button" id="attach">📎</button><textarea id="q" rows="2" maxlength="2000"></textarea><button class="primary" id="send" data-t="send"></button></form>
     <div class="err" id="chatErr" role="alert"></div>
   </div>
 </section>
@@ -106,10 +126,10 @@ footer{margin-top:22px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <script>
 const T={
-en:{tabChat:"Copilot",uploadImg:"Upload a tile image",chatTitle:"Medical AI Copilot",chatNote:"The assistant explains tool results. Open the tool details to check them. Do not enter patient data: messages are sent to Groq and logged.",chatOff:"The copilot is off. Set GROQ_API_KEY and CHAT_PASSWORD on the server.",pwd:"Chat password",key:"API key",send:"Send",askHere:"Ask about the case, the monitoring or the reports…",current:"Open case",none:"none (pick one in Single case)",tools:"Tool results",warnFig:"Check these figures, they were not found in the tool results:",download:"Download report",thinking:"Thinking…",ideas:["Should I trust this case?","Show similar cases","Write the case report","Why does calibration fail under shift?"],tagline:"Knows when not to trust the model",notice:"Research prototype, not a medical device. Do not use it for diagnosis.",tabOne:"Single case",tabBatch:"Batch review",tabMon:"Monitoring",samples:"Validation samples",samplesNote:"A hand-staged set that deliberately includes errors, so its rates do not represent model performance.",run:"Run trust report",upload:"Or upload an embedding (.json / .npy, 1024 values)",empty:"Pick a sample and run the report.",pred:"Prediction",conf:"Calibrated confidence",truth:"True label",correct:"correct",wrong:"error",review:"Send to human review",noReview:"No review needed",probs:"Class probabilities",signals:"Trust signals",signal:"Signal",value:"Value",thr:"Threshold",state:"State",flag:"Flagged",pass:"Pass",conformal:"Conformal set",confNote:"Candidate classes at alpha =",latency:"Server time",batchTitle:"Run all staged samples",runAll:"Run batch",total:"Cases",needReview:"Need review",reliable:"Reliable",errors:"Errors",caught:"errors sent to review",refresh:"Refresh",monNote:"Counts come from this server's prediction log and may reset on redeploy.",count:"Predictions",rate:"Review rate",p95:"Latency p95 (ms)",drift:"Drift-flagged rate",decisions:"Decisions",classes:"Predicted classes",online:"Online",offline:"Offline",loading:"Working…",badFile:"Could not read an embedding of 1024 finite numbers from this file.",id:"Case",decision:"Decision",d:{"Reliable Prediction":"Reliable","Uncertain Prediction":"Uncertain","OOD Detection":"Out of distribution","Human Review Required":"Human review"},c:{ADI:"Adipose",BACK:"Background",DEB:"Debris",LYM:"Lymphocytes",MUC:"Mucus",MUS:"Smooth muscle",NORM:"Normal mucosa",STR:"Cancer-associated stroma",TUM:"Tumour epithelium"}},
-ar:{tabChat:"المساعد",uploadImg:"ارفع صورة نسيج",chatTitle:"Medical AI Copilot",chatNote:"المساعد بيشرح نتايج الأدوات. افتح التفاصيل للتأكد منها. متدخلش بيانات مرضى: الرسائل بتتبعت لـ Groq وبتتسجل.",chatOff:"المساعد متوقف. ضيف GROQ_API_KEY و CHAT_PASSWORD على السيرفر.",pwd:"كلمة سر الشات",key:"مفتاح الـ API",send:"إرسال",askHere:"اسأل عن الحالة أو المراقبة أو التقارير…",current:"الحالة المفتوحة",none:"لا يوجد (اختار من «حالة واحدة»)",tools:"نتايج الأدوات",warnFig:"راجع الأرقام دي، مش موجودة في نتايج الأدوات:",download:"تحميل التقرير",thinking:"بيفكر…",ideas:["أقدر أثق في الحالة دي؟","هات حالات مشابهة","اكتب تقرير الحالة","ليه المعايرة بتفشل مع تغير التوزيع؟"],tagline:"يعرف إمتى متثقش في الموديل",notice:"نموذج بحثي وليس جهازًا طبيًا. لا تستخدمه في التشخيص.",tabOne:"حالة واحدة",tabBatch:"مراجعة مجمعة",tabMon:"المراقبة",samples:"عينات التحقق",samplesNote:"مجموعة مختارة يدويًا وفيها أخطاء عن قصد، فنسبها لا تمثل أداء الموديل.",run:"اعرض تقرير الثقة",upload:"أو ارفع embedding بصيغة ‎.json / .npy‎ (‏1024 رقم)",empty:"اختر عينة واعرض التقرير.",pred:"التوقع",conf:"الثقة بعد المعايرة",truth:"التصنيف الحقيقي",correct:"صحيح",wrong:"خطأ",review:"تحويل لمراجعة بشرية",noReview:"لا يحتاج مراجعة",probs:"احتمالات الأصناف",signals:"إشارات الثقة",signal:"الإشارة",value:"القيمة",thr:"الحد",state:"الحالة",flag:"تنبيه",pass:"سليم",conformal:"المجموعة المطابقة (Conformal)",confNote:"الأصناف المرشحة عند alpha =",latency:"زمن السيرفر",batchTitle:"تشغيل كل العينات",runAll:"شغّل الدفعة",total:"الحالات",needReview:"تحتاج مراجعة",reliable:"موثوقة",errors:"الأخطاء",caught:"أخطاء اتحولت للمراجعة",refresh:"تحديث",monNote:"الأرقام من سجل هذا السيرفر وقد تتصفّر مع كل نشر.",count:"عدد التوقعات",rate:"نسبة المراجعة",p95:"زمن الاستجابة p95 (ms)",drift:"نسبة تنبيهات الـ drift",decisions:"القرارات",classes:"الأصناف المتوقعة",online:"متصل",offline:"غير متصل",loading:"جارٍ التنفيذ…",badFile:"تعذر قراءة 1024 رقمًا من الملف.",id:"الحالة",decision:"القرار",d:{"Reliable Prediction":"موثوق","Uncertain Prediction":"غير مؤكد","OOD Detection":"خارج التوزيع","Human Review Required":"مراجعة بشرية"},c:{ADI:"نسيج دهني",BACK:"خلفية",DEB:"حطام خلوي",LYM:"خلايا ليمفاوية",MUC:"مخاط",MUS:"عضلات ملساء",NORM:"غشاء مخاطي طبيعي",STR:"سدى مرتبط بالسرطان",TUM:"ظهارة ورمية"}}};
+en:{imgTitle:"Tile image",dropHint:"Drag an H&E tile here, or click to choose",imgOff:"Image analysis needs the Phikon-v2 embedder service, which is not connected to this server yet.",map:"3D neighbourhood",mapNote:"Distances to the nearest training cases are real; directions are only for display. Drag to rotate.",tabChat:"Chatbot",uploadImg:"Upload a tile image",chatTitle:"Medical AI Chatbot",chatNote:"The chatbot explains tool results. Open the tool details to check them. Do not enter patient data: messages are sent to Groq and logged.",chatOff:"The chatbot is off. Set GROQ_API_KEY and CHAT_PASSWORD on the server.",pwd:"Chat password",key:"API key",send:"Send",askHere:"Ask about the case, the monitoring or the reports…",current:"Open case",none:"none (pick one in Single case)",tools:"Tool results",warnFig:"Check these figures, they were not found in the tool results:",download:"Download report",thinking:"Thinking…",ideas:["Should I trust this case?","Show similar cases","Write the case report","Why does calibration fail under shift?"],tagline:"Knows when not to trust the model",notice:"Research prototype, not a medical device. Do not use it for diagnosis.",tabOne:"Single case",tabBatch:"Batch review",tabMon:"Monitoring",samples:"Validation samples",samplesNote:"A hand-staged set that deliberately includes errors, so its rates do not represent model performance.",run:"Run trust report",upload:"Or upload an embedding (.json / .npy, 1024 values)",empty:"Pick a sample and run the report.",pred:"Prediction",conf:"Calibrated confidence",truth:"True label",correct:"correct",wrong:"error",review:"Send to human review",noReview:"No review needed",probs:"Class probabilities",signals:"Trust signals",signal:"Signal",value:"Value",thr:"Threshold",state:"State",flag:"Flagged",pass:"Pass",conformal:"Conformal set",confNote:"Candidate classes at alpha =",latency:"Server time",batchTitle:"Run all staged samples",runAll:"Run batch",total:"Cases",needReview:"Need review",reliable:"Reliable",errors:"Errors",caught:"errors sent to review",refresh:"Refresh",monNote:"Counts come from this server's prediction log and may reset on redeploy.",count:"Predictions",rate:"Review rate",p95:"Latency p95 (ms)",drift:"Drift-flagged rate",decisions:"Decisions",classes:"Predicted classes",online:"Online",offline:"Offline",loading:"Working…",badFile:"Could not read an embedding of 1024 finite numbers from this file.",id:"Case",decision:"Decision",d:{"Reliable Prediction":"Reliable","Uncertain Prediction":"Uncertain","OOD Detection":"Out of distribution","Human Review Required":"Human review"},c:{ADI:"Adipose",BACK:"Background",DEB:"Debris",LYM:"Lymphocytes",MUC:"Mucus",MUS:"Smooth muscle",NORM:"Normal mucosa",STR:"Cancer-associated stroma",TUM:"Tumour epithelium"}},
+ar:{imgTitle:"صورة النسيج",dropHint:"اسحب صورة H&E هنا أو اضغط للاختيار",imgOff:"تحليل الصور محتاج خدمة Phikon-v2، ولسه مش متوصلة بالسيرفر ده.",map:"الجيران بشكل 3D",mapNote:"المسافات لأقرب حالات التدريب حقيقية، والاتجاهات للعرض بس. اسحب للتدوير.",tabChat:"الشات بوت",uploadImg:"ارفع صورة نسيج",chatTitle:"Medical AI Chatbot",chatNote:"الشات بوت بيشرح نتايج الأدوات. افتح التفاصيل للتأكد منها. متدخلش بيانات مرضى: الرسائل بتتبعت لـ Groq وبتتسجل.",chatOff:"الشات بوت متوقف. ضيف GROQ_API_KEY و CHAT_PASSWORD على السيرفر.",pwd:"كلمة سر الشات",key:"مفتاح الـ API",send:"إرسال",askHere:"اسأل عن الحالة أو المراقبة أو التقارير…",current:"الحالة المفتوحة",none:"لا يوجد (اختار من «حالة واحدة»)",tools:"نتايج الأدوات",warnFig:"راجع الأرقام دي، مش موجودة في نتايج الأدوات:",download:"تحميل التقرير",thinking:"بيفكر…",ideas:["أقدر أثق في الحالة دي؟","هات حالات مشابهة","اكتب تقرير الحالة","ليه المعايرة بتفشل مع تغير التوزيع؟"],tagline:"يعرف إمتى متثقش في الموديل",notice:"نموذج بحثي وليس جهازًا طبيًا. لا تستخدمه في التشخيص.",tabOne:"حالة واحدة",tabBatch:"مراجعة مجمعة",tabMon:"المراقبة",samples:"عينات التحقق",samplesNote:"مجموعة مختارة يدويًا وفيها أخطاء عن قصد، فنسبها لا تمثل أداء الموديل.",run:"اعرض تقرير الثقة",upload:"أو ارفع embedding بصيغة ‎.json / .npy‎ (‏1024 رقم)",empty:"اختر عينة واعرض التقرير.",pred:"التوقع",conf:"الثقة بعد المعايرة",truth:"التصنيف الحقيقي",correct:"صحيح",wrong:"خطأ",review:"تحويل لمراجعة بشرية",noReview:"لا يحتاج مراجعة",probs:"احتمالات الأصناف",signals:"إشارات الثقة",signal:"الإشارة",value:"القيمة",thr:"الحد",state:"الحالة",flag:"تنبيه",pass:"سليم",conformal:"المجموعة المطابقة (Conformal)",confNote:"الأصناف المرشحة عند alpha =",latency:"زمن السيرفر",batchTitle:"تشغيل كل العينات",runAll:"شغّل الدفعة",total:"الحالات",needReview:"تحتاج مراجعة",reliable:"موثوقة",errors:"الأخطاء",caught:"أخطاء اتحولت للمراجعة",refresh:"تحديث",monNote:"الأرقام من سجل هذا السيرفر وقد تتصفّر مع كل نشر.",count:"عدد التوقعات",rate:"نسبة المراجعة",p95:"زمن الاستجابة p95 (ms)",drift:"نسبة تنبيهات الـ drift",decisions:"القرارات",classes:"الأصناف المتوقعة",online:"متصل",offline:"غير متصل",loading:"جارٍ التنفيذ…",badFile:"تعذر قراءة 1024 رقمًا من الملف.",id:"الحالة",decision:"القرار",d:{"Reliable Prediction":"موثوق","Uncertain Prediction":"غير مؤكد","OOD Detection":"خارج التوزيع","Human Review Required":"مراجعة بشرية"},c:{ADI:"نسيج دهني",BACK:"خلفية",DEB:"حطام خلوي",LYM:"خلايا ليمفاوية",MUC:"مخاط",MUS:"عضلات ملساء",NORM:"غشاء مخاطي طبيعي",STR:"سدى مرتبط بالسرطان",TUM:"ظهارة ورمية"}}};
 let lang="en";try{lang=localStorage.getItem("lang")==="ar"?"ar":"en"}catch(e){}
-let samples=[],selected=null,report=null,truth=null,batch=null,mon=null,online=null,model="",upload=null,history=[],feat={},waiting=false;
+let samples=[],selected=null,report=null,truth=null,batch=null,mon=null,online=null,model="",upload=null,history=[],feat={},waiting=false,near=null;
 const $=id=>document.getElementById(id), t=k=>T[lang][k];
 const tone=d=>d==="Reliable Prediction"?"ok":d==="Uncertain Prediction"?"warn":"bad";
 const pct=v=>v==null?"—":(v*100).toFixed(1)+"%";
@@ -122,12 +142,40 @@ async function busy(btn,errId,fn){$(errId).textContent="";btn.disabled=true;try{
 const stat=(label,value,cls)=>el("div",{class:"card stat"},el("div",{class:"mute"},label),el("div",{class:"big num "+(cls||"")},String(value)));
 const bars=(entries,max,label,show)=>entries.map(([k,v])=>el("div",{class:"bar",title:label(k)},el("span",{},k.split(" ")[0]),el("div",{class:"track"},el("div",{class:"fill",style:`width:${max?v/max*100:0}%`})),num(show(v))));
 
+const COLORS={ADI:"#facc15",BACK:"#cbd5e1",DEB:"#a78bfa",LYM:"#38bdf8",MUC:"#2dd4bf",MUS:"#fb7185",NORM:"#4ade80",STR:"#fb923c",TUM:"#f43f5e"};
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Small canvas 3D: rotate, project with perspective, paint far to near.
+function scene3d(canvas,points,links,size){
+  let ry=.6,rx=-.35,drag=null,seen=false;
+  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+  canvas.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];if(still)paint()};
+  function paint(){
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(!w)return;
+    if(canvas.width!==Math.round(w*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+    const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+    const R=Math.min(w,h)*size;
+    const P=points.map(p=>{const x=p.x*Math.cos(ry)+p.z*Math.sin(ry),z=-p.x*Math.sin(ry)+p.z*Math.cos(ry),y=p.y*Math.cos(rx)-z*Math.sin(rx),z2=p.y*Math.sin(rx)+z*Math.cos(rx),k=3/(3+z2);return{...p,sx:w/2+x*R*k,sy:h/2+y*R*k,k,d:z2}});
+    for(const[a,b]of links){c.strokeStyle=`rgba(130,160,255,${.08+.12*((P[a].k+P[b].k)/2)})`;c.beginPath();c.moveTo(P[a].sx,P[a].sy);c.lineTo(P[b].sx,P[b].sy);c.stroke()}
+    for(const p of [...P].sort((a,b)=>b.d-a.d)){const r=p.r*p.k*p.k,g=c.createRadialGradient(p.sx-r*.35,p.sy-r*.35,r*.1,p.sx,p.sy,r);g.addColorStop(0,"#fff");g.addColorStop(.35,p.color);g.addColorStop(1,"rgba(10,14,40,.9)");c.fillStyle=g;c.beginPath();c.arc(p.sx,p.sy,r,0,7);c.fill();if(p.label){c.fillStyle="#eef2ff";c.font="11px system-ui";c.textAlign="center";c.fillText(p.label,p.sx,p.sy-r-4)}}
+  }
+  (function loop(){if(canvas.isConnected){seen=true;if(!drag&&!still)ry+=.003;paint()}else if(seen)return;if(!still||!seen)requestAnimationFrame(loop)})();
+}
+const onSphere=(i,n)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;return{x:Math.cos(a)*r,y,z:Math.sin(a)*r}};
+function globe(){const n=130,pts=Array.from({length:n},(_,i)=>({...onSphere(i,n),r:i%9?2.4:5,color:i%9?"#6c7bff":"#22d3ee"})),links=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y,pts[i].z-pts[j].z)<.36)links.push([i,j]);scene3d($("globe"),pts,links,.42)}
+function neighbourCard(){
+  const n=near.neighbours,max=Math.max(...n.map(x=>x.distance))||1;
+  const pts=[{x:0,y:0,z:0,r:13,color:"#ffffff"},...n.map((x,i)=>{const d=onSphere(i,n.length),r=.3+.7*x.distance/max;return{x:d.x*r,y:d.y*r,z:d.z*r,r:8,color:COLORS[x.class_name],label:x.class_name+" "+x.distance.toFixed(2)}})];
+  const canvas=el("canvas",{class:"scene",role:"img","aria-label":t("map")+": "+Object.entries(near.class_counts).map(([k,v])=>T[lang].c[k]+" "+v).join(", ")});
+  scene3d(canvas,pts,n.map((_,i)=>[0,i+1]),.4);
+  return el("div",{class:"card"},el("h2",{},t("map")),el("div",{class:"mute"},t("mapNote")),canvas,el("div",{class:"legend"},Object.entries(near.class_counts).map(([k,v])=>el("span",{class:"chip"},el("i",{style:"background:"+COLORS[k]}),T[lang].c[k]+" × "+v))));
+}
 function drawList(){$("list").replaceChildren(...samples.map((s,i)=>{const b=el("button",{class:"item","aria-pressed":selected===i},el("span",{},num("#"+(i+1))," · "+T[lang].c[s.true_class]),el("span",{class:"tag "+tone(s.decision),title:s.image_id},T[lang].d[s.decision]||s.decision));b.onclick=()=>{selected=i;upload=null;$("run").disabled=false;drawList();drawChat()};return b}))}
 function drawReport(){
   const out=$("result");
   if(!report){out.replaceChildren(el("div",{class:"card empty"},t("empty")));return}
   const r=report,d=r.decision;
-  out.replaceChildren(
+  out.replaceChildren(...[
     el("div",{class:"card verdict "+tone(d)},
       el("div",{},el("div",{class:"mute"},t("pred")),el("div",{class:"big"},T[lang].c[r.predicted_class]),el("div",{class:"mute"},num(r.predicted_class),r.image_id?" · ":"",r.image_id?num(r.image_id):null),
         truth?el("div",{class:truth===r.predicted_class?"ok":"bad"},`${t("truth")}: ${T[lang].c[truth]} — ${t(truth===r.predicted_class?"correct":"wrong")}`):null),
@@ -138,9 +186,10 @@ function drawReport(){
       el("div",{class:"card"},el("h2",{},t("conformal")),el("div",{class:"mute"},t("confNote")+" ",num(r.conformal.alpha)),
         el("div",{class:"set"},r.conformal.set.map(c=>el("span",{class:"chip"},T[lang].c[c]))),
         el("div",{class:"mute"},t("latency")+": ",num(r.latency_ms.total_ms.toFixed(1)+" ms")))),
+    near?neighbourCard():null,
     el("div",{class:"card scroll"},el("h2",{},t("signals")),el("table",{},
       el("tr",{},["signal","value","thr","state"].map(k=>el("th",{},t(k)))),
-      Object.keys(r.signals).map(s=>el("tr",{},el("td",{},num(s)),el("td",{},num(fmt(r.signals[s]))),el("td",{},num((["conf","margin"].includes(s)?"< ":"> ")+fmt(r.signal_thresholds[s]))),el("td",{class:r.signal_flags[s]?"bad":"ok"},t(r.signal_flags[s]?"flag":"pass")))))));
+      Object.keys(r.signals).map(s=>el("tr",{},el("td",{},num(s)),el("td",{},num(fmt(r.signals[s]))),el("td",{},num((["conf","margin"].includes(s)?"< ":"> ")+fmt(r.signal_thresholds[s]))),el("td",{class:r.signal_flags[s]?"bad":"ok"},t(r.signal_flags[s]?"flag":"pass"))))))].filter(Boolean));
 }
 function drawBatch(){
   if(!batch){$("batchOut").replaceChildren();return}
@@ -186,14 +235,33 @@ $("ask").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q
   catch(x){history.pop();$("q").value=q;$("chatErr").textContent=x.message}
   finally{waiting=false;drawChat()}};
 $("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ask").requestSubmit()}};
-$("img").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";await busy($("run"),"err",async()=>{
-  const r=await fetch("/predict_image",{method:"POST",headers:authHeaders(),body:f});
-  if(!r.ok){let m="HTTP "+r.status;try{m+=": "+(await r.json()).detail}catch(x){}throw new Error(m)}
-  const j=await r.json();upload={embedding:j.embedding,image_id:"image:"+f.name.slice(0,100)};selected=null;report=j.report;truth=null;drawList();drawReport();drawChat()});$("run").disabled=selected==null};
+let previewUrl=null;
+async function sendImage(f){
+  if(!f)return;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);$("preview").src=previewUrl;$("preview").hidden=false;
+  document.querySelector("[data-tab=one]").click();
+  if(!feat.image_upload){$("imgOff").hidden=false;return}
+  await busy($("run"),"err",async()=>{
+    report=null;near=null;drawReport();
+    const r=await fetch("/predict_image",{method:"POST",headers:authHeaders(),body:f});
+    if(!r.ok){let m="HTTP "+r.status;try{m+=": "+(await r.json()).detail}catch(x){}throw new Error(m)}
+    const j=await r.json();upload={embedding:j.embedding,image_id:"image:"+f.name.slice(0,100)};selected=null;report=j.report;truth=null;await loadNear(j.embedding);drawList();drawReport();drawChat()});
+  $("run").disabled=selected==null;
+}
+$("img").onchange=e=>{const f=e.target.files[0];e.target.value="";sendImage(f)};
+$("attach").onclick=()=>$("img").click();
+$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("img").click()}};
+$("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("over")};
+$("drop").ondragleave=()=>$("drop").classList.remove("over");
+$("drop").ondrop=e=>{e.preventDefault();$("drop").classList.remove("over");sendImage(e.dataTransfer.files[0])};
+addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>e.preventDefault());
+// Gentle 3D tilt on the stat cards.
+if(!still){addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".stat,.verdict");document.querySelectorAll(".stat,.verdict").forEach(x=>{if(x!==c)x.style.transform=""});if(c){const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;c.style.transform=`perspective(700px) rotateX(${-y*7}deg) rotateY(${x*7}deg)`}})}
 function drawStatus(){$("dot").className="dot "+(online==null?"":online?"on":"off");$("status").textContent=online==null?"…":t(online?"online":"offline");$("foot").textContent=model}
 function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-t]").forEach(n=>n.textContent=t(n.dataset.t));$("lang").textContent=lang==="ar"?"English":"العربية";drawStatus();drawList();drawReport();drawBatch();drawMon();drawChat()}
 
-async function predict(embedding,image_id,label){report=await api("/predict",{embedding,image_id});truth=label;drawReport()}
+async function loadNear(embedding){try{near=await api("/neighbors",{embedding})}catch(e){near=null}}
+async function predict(embedding,image_id,label){report=await api("/predict",{embedding,image_id});await loadNear(embedding);truth=label;drawReport()}
 $("run").onclick=()=>busy($("run"),"err",async()=>{const s=await api("/samples/"+selected);await predict(s.embedding,s.image_id,s.true_class)});
 function parseNpy(buf){const u=new Uint8Array(buf);if(u[0]!==0x93)throw 0;const v2=u[6]>1,dv=new DataView(buf),hl=v2?dv.getUint32(8,true):dv.getUint16(8,true),off=(v2?12:10)+hl,h=new TextDecoder().decode(u.slice(v2?12:10,off)),m=h.match(/'descr':\s*'<f([48])'/);if(!m)throw 0;const A=m[1]==="4"?Float32Array:Float64Array;return Array.from(new A(buf.slice(off)))}
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";await busy($("run"),"err",async()=>{let v;try{if(f.name.toLowerCase().endsWith(".npy"))v=parseNpy(await f.arrayBuffer());else{const j=JSON.parse(await f.text());v=Array.isArray(j)?j:j.embedding;if(Array.isArray(v[0]))v=v[0]}if(v.length!==1024||!v.every(Number.isFinite))throw 0}catch(x){throw new Error(t("badFile"))}await predict(v,"upload:"+f.name,null);upload={embedding:v,image_id:"upload:"+f.name.slice(0,100)};selected=null;drawList();drawChat()});$("run").disabled=selected==null};
@@ -203,7 +271,8 @@ $("refresh").onclick=loadMon;
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.setAttribute("aria-selected",x===b);$(x.dataset.tab).hidden=x!==b});if(b.dataset.tab==="mon")loadMon()});
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lang",lang)}catch(e){}render()};
 render();
-api("/features").then(f=>{feat=f;$("imgBox").hidden=!f.image_upload;$("apikey").hidden=!f.api_key_required;drawChat()}).catch(()=>{});
+globe();
+api("/features").then(f=>{feat=f;$("imgOff").hidden=f.image_upload;$("apikey").hidden=!f.api_key_required;drawChat()}).catch(()=>{});
 api("/health").then(h=>{online=h.status==="ok";model=h.model_id;drawStatus()}).catch(()=>{online=false;drawStatus()});
 api("/samples").then(s=>{samples=s.samples;drawList()}).catch(e=>$("err").textContent=e.message);
 </script>

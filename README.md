@@ -18,7 +18,7 @@ artifacts directory instead.
 The API serves its own web interface at `/` (English / Arabic): single-case
 trust report, batch review of the staged samples, and monitoring.
 
-## Medical AI Copilot
+## Medical AI Chatbot
 
 A LangGraph agent on Groq with read-only tools: classification, trust
 assessment, similar training cases, case report, analytics and search over

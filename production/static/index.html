@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PathoTrust Sentinel</title>
+<style>
+:root{--bg:#0a0f1c;--panel:#111a2e;--panel2:#16223b;--line:#243251;--text:#e8eefc;--mute:#93a3c4;--acc:#5b8cff;--ok:#2fd39a;--warn:#ffb648;--bad:#ff6378}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 500px at 80% -10%,#1b2b55 0,transparent 60%),var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:1240px;margin:auto;padding:20px}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#9b6bff);display:grid;place-items:center;font-weight:800}
+h1{font-size:20px}h2{font-size:15px;margin-bottom:12px}
+.mute{color:var(--mute)}.sp{flex:1}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+button,select,.file{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--acc)}button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.notice{border:1px solid #5a4420;background:#2a2112;color:#ffd391;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}nav button[aria-selected=true]{background:var(--acc);border-color:var(--acc)}
+.grid{display:grid;gap:16px}.two{grid-template-columns:360px 1fr}.half{grid-template-columns:1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.two,.half{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}}
+.card{background:linear-gradient(180deg,var(--panel),#0f172a);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.list{max-height:430px;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;justify-content:space-between;gap:8px;text-align:start;width:100%;flex:none}
+.item[aria-pressed=true]{border-color:var(--acc);background:#1d2f58}
+.tag{font-size:11px;border-radius:6px;padding:1px 8px;background:#ffffff12;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.verdict{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;border-inline-start:5px solid currentColor}
+.big{font-size:30px;font-weight:800;color:var(--text)}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.bar{display:grid;grid-template-columns:52px 1fr 62px;gap:10px;align-items:center;margin:7px 0}
+.track{height:9px;background:#ffffff10;border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--acc);border-radius:9px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;font-size:13px}th{color:var(--mute);font-weight:500}
+.scroll{overflow:auto}.set{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stat .big{font-size:24px}.empty{text-align:center;color:var(--mute);padding:70px 20px}
+.err{color:var(--bad);margin-top:10px}
+input[type=password],textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.msgs{display:flex;flex-direction:column;gap:12px;min-height:280px;max-height:60vh;overflow:auto;margin-bottom:12px}
+.msg{max-width:85%;padding:11px 14px;border-radius:14px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#26408a}
+details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0006;border-radius:8px;padding:10px;direction:ltr;text-align:left;max-height:260px;overflow:auto}
+.ask{display:flex;gap:8px}.ask textarea{flex:1;resize:vertical}
+footer{margin-top:22px;color:var(--mute);font-size:12px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" aria-hidden="true">PT</div>
+  <div><h1>PathoTrust Sentinel</h1><div class="mute" data-t="tagline"></div></div>
+  <div class="sp"></div>
+  <span class="chip"><span class="dot" id="dot"></span><span id="status">…</span></span>
+  <a class="chip" href="/docs" style="color:inherit;text-decoration:none">API docs</a>
+  <input type="password" id="apikey" hidden autocomplete="off">
+  <button id="lang"></button>
+</header>
+<div class="notice" data-t="notice"></div>
+<nav role="tablist">
+  <button role="tab" data-tab="one" aria-selected="true" data-t="tabOne"></button>
+  <button role="tab" data-tab="chat" aria-selected="false" data-t="tabChat"></button>
+  <button role="tab" data-tab="batch" aria-selected="false" data-t="tabBatch"></button>
+  <button role="tab" data-tab="mon" aria-selected="false" data-t="tabMon"></button>
+</nav>
+
+<section id="one" class="grid two">
+  <div class="card">
+    <h2 data-t="samples"></h2>
+    <div class="mute" data-t="samplesNote"></div>
+    <div class="list" id="list"></div>
+    <button class="primary" id="run" data-t="run" style="width:100%" disabled></button>
+    <label class="file" style="display:block;text-align:center;margin-top:8px"><span data-t="upload"></span><input type="file" id="file" accept=".json,.npy" hidden></label>
+    <label class="file" id="imgBox" style="display:block;text-align:center;margin-top:8px" hidden><span data-t="uploadImg"></span><input type="file" id="img" accept="image/*" hidden></label>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <div class="grid" id="result" aria-live="polite" style="align-content:start"></div>
+</section>
+
+<section id="chat" class="grid" hidden>
+  <div class="card">
+    <h2 data-t="chatTitle"></h2>
+    <p class="mute" data-t="chatNote"></p>
+    <p style="margin:8px 0"><span class="chip" id="caseChip"></span></p>
+    <div class="notice" id="chatOff" data-t="chatOff" hidden></div>
+    <input type="password" id="pw" autocomplete="current-password" style="margin-bottom:10px;width:260px;max-width:100%">
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="set" id="ideas"></div>
+    <form class="ask" id="ask"><textarea id="q" rows="2" maxlength="2000"></textarea><button class="primary" id="send" data-t="send"></button></form>
+    <div class="err" id="chatErr" role="alert"></div>
+  </div>
+</section>
+
+<section id="batch" class="grid" hidden>
+  <div class="card"><h2 data-t="batchTitle"></h2><p class="mute" data-t="samplesNote"></p><br><button class="primary" id="runAll" data-t="runAll"></button><div class="err" id="batchErr" role="alert"></div></div>
+  <div class="grid" id="batchOut"></div>
+</section>
+
+<section id="mon" class="grid" hidden>
+  <div><button id="refresh" data-t="refresh"></button> <span class="mute" data-t="monNote"></span><div class="err" id="monErr" role="alert"></div></div>
+  <div class="grid" id="monOut"></div>
+</section>
+<footer id="foot"></footer>
+</div>
+<script>
+const T={
+en:{tabChat:"Copilot",uploadImg:"Upload a tile image",chatTitle:"Medical AI Copilot",chatNote:"The assistant explains tool results. Open the tool details to check them. Do not enter patient data: messages are sent to Groq and logged.",chatOff:"The copilot is off. Set GROQ_API_KEY and CHAT_PASSWORD on the server.",pwd:"Chat password",key:"API key",send:"Send",askHere:"Ask about the case, the monitoring or the reports…",current:"Open case",none:"none (pick one in Single case)",tools:"Tool results",warnFig:"Check these figures, they were not found in the tool results:",download:"Download report",thinking:"Thinking…",ideas:["Should I trust this case?","Show similar cases","Write the case report","Why does calibration fail under shift?"],tagline:"Knows when not to trust the model",notice:"Research prototype, not a medical device. Do not use it for diagnosis.",tabOne:"Single case",tabBatch:"Batch review",tabMon:"Monitoring",samples:"Validation samples",samplesNote:"A hand-staged set that deliberately includes errors, so its rates do not represent model performance.",run:"Run trust report",upload:"Or upload an embedding (.json / .npy, 1024 values)",empty:"Pick a sample and run the report.",pred:"Prediction",conf:"Calibrated confidence",truth:"True label",correct:"correct",wrong:"error",review:"Send to human review",noReview:"No review needed",probs:"Class probabilities",signals:"Trust signals",signal:"Signal",value:"Value",thr:"Threshold",state:"State",flag:"Flagged",pass:"Pass",conformal:"Conformal set",confNote:"Candidate classes at alpha =",latency:"Server time",batchTitle:"Run all staged samples",runAll:"Run batch",total:"Cases",needReview:"Need review",reliable:"Reliable",errors:"Errors",caught:"errors sent to review",refresh:"Refresh",monNote:"Counts come from this server's prediction log and may reset on redeploy.",count:"Predictions",rate:"Review rate",p95:"Latency p95 (ms)",drift:"Drift-flagged rate",decisions:"Decisions",classes:"Predicted classes",online:"Online",offline:"Offline",loading:"Working…",badFile:"Could not read an embedding of 1024 finite numbers from this file.",id:"Case",decision:"Decision",d:{"Reliable Prediction":"Reliable","Uncertain Prediction":"Uncertain","OOD Detection":"Out of distribution","Human Review Required":"Human review"},c:{ADI:"Adipose",BACK:"Background",DEB:"Debris",LYM:"Lymphocytes",MUC:"Mucus",MUS:"Smooth muscle",NORM:"Normal mucosa",STR:"Cancer-associated stroma",TUM:"Tumour epithelium"}},
+ar:{tabChat:"المساعد",uploadImg:"ارفع صورة نسيج",chatTitle:"Medical AI Copilot",chatNote:"المساعد بيشرح نتايج الأدوات. افتح التفاصيل للتأكد منها. متدخلش بيانات مرضى: الرسائل بتتبعت لـ Groq وبتتسجل.",chatOff:"المساعد متوقف. ضيف GROQ_API_KEY و CHAT_PASSWORD على السيرفر.",pwd:"كلمة سر الشات",key:"مفتاح الـ API",send:"إرسال",askHere:"اسأل عن الحالة أو المراقبة أو التقارير…",current:"الحالة المفتوحة",none:"لا يوجد (اختار من «حالة واحدة»)",tools:"نتايج الأدوات",warnFig:"راجع الأرقام دي، مش موجودة في نتايج الأدوات:",download:"تحميل التقرير",thinking:"بيفكر…",ideas:["أقدر أثق في الحالة دي؟","هات حالات مشابهة","اكتب تقرير الحالة","ليه المعايرة بتفشل مع تغير التوزيع؟"],tagline:"يعرف إمتى متثقش في الموديل",notice:"نموذج بحثي وليس جهازًا طبيًا. لا تستخدمه في التشخيص.",tabOne:"حالة واحدة",tabBatch:"مراجعة مجمعة",tabMon:"المراقبة",samples:"عينات التحقق",samplesNote:"مجموعة مختارة يدويًا وفيها أخطاء عن قصد، فنسبها لا تمثل أداء الموديل.",run:"اعرض تقرير الثقة",upload:"أو ارفع embedding بصيغة ‎.json / .npy‎ (‏1024 رقم)",empty:"اختر عينة واعرض التقرير.",pred:"التوقع",conf:"الثقة بعد المعايرة",truth:"التصنيف الحقيقي",correct:"صحيح",wrong:"خطأ",review:"تحويل لمراجعة بشرية",noReview:"لا يحتاج مراجعة",probs:"احتمالات الأصناف",signals:"إشارات الثقة",signal:"الإشارة",value:"القيمة",thr:"الحد",state:"الحالة",flag:"تنبيه",pass:"سليم",conformal:"المجموعة المطابقة (Conformal)",confNote:"الأصناف المرشحة عند alpha =",latency:"زمن السيرفر",batchTitle:"تشغيل كل العينات",runAll:"شغّل الدفعة",total:"الحالات",needReview:"تحتاج مراجعة",reliable:"موثوقة",errors:"الأخطاء",caught:"أخطاء اتحولت للمراجعة",refresh:"تحديث",monNote:"الأرقام من سجل هذا السيرفر وقد تتصفّر مع كل نشر.",count:"عدد التوقعات",rate:"نسبة المراجعة",p95:"زمن الاستجابة p95 (ms)",drift:"نسبة تنبيهات الـ drift",decisions:"القرارات",classes:"الأصناف المتوقعة",online:"متصل",offline:"غير متصل",loading:"جارٍ التنفيذ…",badFile:"تعذر قراءة 1024 رقمًا من الملف.",id:"الحالة",decision:"القرار",d:{"Reliable Prediction":"موثوق","Uncertain Prediction":"غير مؤكد","OOD Detection":"خارج التوزيع","Human Review Required":"مراجعة بشرية"},c:{ADI:"نسيج دهني",BACK:"خلفية",DEB:"حطام خلوي",LYM:"خلايا ليمفاوية",MUC:"مخاط",MUS:"عضلات ملساء",NORM:"غشاء مخاطي طبيعي",STR:"سدى مرتبط بالسرطان",TUM:"ظهارة ورمية"}}};
+let lang="en";try{lang=localStorage.getItem("lang")==="ar"?"ar":"en"}catch(e){}
+let samples=[],selected=null,report=null,truth=null,batch=null,mon=null,online=null,model="",upload=null,history=[],feat={},waiting=false;
+const $=id=>document.getElementById(id), t=k=>T[lang][k];
+const tone=d=>d==="Reliable Prediction"?"ok":d==="Uncertain Prediction"?"warn":"bad";
+const pct=v=>v==null?"—":(v*100).toFixed(1)+"%";
+const fmt=v=>v!==0&&Math.abs(v)<0.001?v.toExponential(2):Number(v).toFixed(4);
+function el(tag,attrs,...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==="class")n.className=v;else if(k==="style")n.style.cssText=v;else n.setAttribute(k,v)}n.append(...kids.flat().filter(x=>x!=null));return n}
+const num=v=>el("span",{class:"num"},String(v));
+const authHeaders=()=>$("apikey").value?{"X-API-Key":$("apikey").value}:{};
+async function api(path,body,extra){const h={...authHeaders(),...extra};const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json",...h},body:JSON.stringify(body)}:{headers:h});if(!r.ok){let m="HTTP "+r.status;try{const j=await r.json();if(typeof j.detail==="string")m+=": "+j.detail}catch(e){}throw new Error(m)}return r.json()}
+async function busy(btn,errId,fn){$(errId).textContent="";btn.disabled=true;try{await fn()}catch(e){$(errId).textContent=e.message}finally{btn.disabled=false}}
+const stat=(label,value,cls)=>el("div",{class:"card stat"},el("div",{class:"mute"},label),el("div",{class:"big num "+(cls||"")},String(value)));
+const bars=(entries,max,label,show)=>entries.map(([k,v])=>el("div",{class:"bar",title:label(k)},el("span",{},k.split(" ")[0]),el("div",{class:"track"},el("div",{class:"fill",style:`width:${max?v/max*100:0}%`})),num(show(v))));
+
+function drawList(){$("list").replaceChildren(...samples.map((s,i)=>{const b=el("button",{class:"item","aria-pressed":selected===i},el("span",{},num("#"+(i+1))," · "+T[lang].c[s.true_class]),el("span",{class:"tag "+tone(s.decision),title:s.image_id},T[lang].d[s.decision]||s.decision));b.onclick=()=>{selected=i;upload=null;$("run").disabled=false;drawList();drawChat()};return b}))}
+function drawReport(){
+  const out=$("result");
+  if(!report){out.replaceChildren(el("div",{class:"card empty"},t("empty")));return}
+  const r=report,d=r.decision;
+  out.replaceChildren(
+    el("div",{class:"card verdict "+tone(d)},
+      el("div",{},el("div",{class:"mute"},t("pred")),el("div",{class:"big"},T[lang].c[r.predicted_class]),el("div",{class:"mute"},num(r.predicted_class),r.image_id?" · ":"",r.image_id?num(r.image_id):null),
+        truth?el("div",{class:truth===r.predicted_class?"ok":"bad"},`${t("truth")}: ${T[lang].c[truth]} — ${t(truth===r.predicted_class?"correct":"wrong")}`):null),
+      el("div",{},el("div",{class:"mute"},t("conf")),el("div",{class:"big num"},pct(r.calibrated_confidence))),
+      el("div",{},el("div",{class:"big"},T[lang].d[d]||d),el("div",{},t(r.human_review?"review":"noReview")))),
+    el("div",{class:"grid half"},
+      el("div",{class:"card"},el("h2",{},t("probs")),bars(Object.entries(r.probabilities).sort((a,b)=>b[1]-a[1]),1,k=>T[lang].c[k],pct)),
+      el("div",{class:"card"},el("h2",{},t("conformal")),el("div",{class:"mute"},t("confNote")+" ",num(r.conformal.alpha)),
+        el("div",{class:"set"},r.conformal.set.map(c=>el("span",{class:"chip"},T[lang].c[c]))),
+        el("div",{class:"mute"},t("latency")+": ",num(r.latency_ms.total_ms.toFixed(1)+" ms")))),
+    el("div",{class:"card scroll"},el("h2",{},t("signals")),el("table",{},
+      el("tr",{},["signal","value","thr","state"].map(k=>el("th",{},t(k)))),
+      Object.keys(r.signals).map(s=>el("tr",{},el("td",{},num(s)),el("td",{},num(fmt(r.signals[s]))),el("td",{},num((["conf","margin"].includes(s)?"< ":"> ")+fmt(r.signal_thresholds[s]))),el("td",{class:r.signal_flags[s]?"bad":"ok"},t(r.signal_flags[s]?"flag":"pass")))))));
+}
+function drawBatch(){
+  if(!batch){$("batchOut").replaceChildren();return}
+  const wrong=batch.map((r,i)=>r.predicted_class!==samples[i].true_class);
+  const nErr=wrong.filter(Boolean).length, caught=batch.filter((r,i)=>wrong[i]&&r.human_review).length, rev=batch.filter(r=>r.human_review).length;
+  $("batchOut").replaceChildren(
+    el("div",{class:"grid four"},stat(t("total"),batch.length),stat(t("needReview"),rev,"warn"),stat(t("reliable"),batch.length-rev,"ok"),stat(t("errors"),nErr,"bad")),
+    el("div",{class:"card scroll"},el("h2",{},`${caught} / ${nErr} ${t("caught")}`),el("table",{},
+      el("tr",{},["id","truth","pred","conf","decision"].map(k=>el("th",{},t(k)))),
+      batch.map((r,i)=>el("tr",{},el("td",{},num("#"+(i+1))),el("td",{},T[lang].c[samples[i].true_class]),el("td",{class:wrong[i]?"bad":""},T[lang].c[r.predicted_class]),el("td",{},num(pct(r.calibrated_confidence))),el("td",{class:tone(r.decision)},T[lang].d[r.decision]||r.decision))))));
+}
+function drawMon(){
+  if(!mon){$("monOut").replaceChildren();return}
+  const dec=Object.entries(mon.per_decision_counts), cls=Object.entries(mon.class_histogram);
+  $("monOut").replaceChildren(
+    el("div",{class:"grid four"},stat(t("count"),mon.n_predictions),stat(t("rate"),mon.n_predictions?pct(mon.human_review_rate):"—"),stat(t("p95"),mon.latency_ms.p95==null?"—":mon.latency_ms.p95.toFixed(1)),stat(t("drift"),pct(mon.drift_flagged_rate))),
+    el("div",{class:"grid half"},
+      el("div",{class:"card"},el("h2",{},t("decisions")),el("table",{},dec.map(([k,v])=>el("tr",{},el("td",{class:tone(k)},T[lang].d[k]),el("td",{},num(v)))))),
+      el("div",{class:"card"},el("h2",{},t("classes")),bars(cls,Math.max(...cls.map(x=>x[1])),k=>T[lang].c[k],v=>v))));
+}
+function drawChat(){
+  $("pw").placeholder=t("pwd");$("q").placeholder=t("askHere");$("apikey").placeholder=t("key");
+  $("caseChip").textContent=t("current")+": "+(upload?upload.image_id:selected!=null?"#"+(selected+1):t("none"));
+  $("chatOff").hidden=feat.chat!==false;$("send").disabled=waiting||feat.chat===false;
+  $("ideas").replaceChildren(...t("ideas").map(x=>{const b=el("button",{type:"button"},x);b.onclick=()=>{$("q").value=x;$("q").focus()};return b}));
+  $("msgs").replaceChildren(...history.map(m=>{
+    const box=el("div",{class:"msg "+m.role,dir:"auto"},m.content);
+    if(m.figures&&m.figures.length)box.append(el("div",{class:"warn"},t("warnFig")+" "+m.figures.join(", ")));
+    const calls=m.calls||[];
+    const rep=calls.find(c=>c.result.report_markdown);
+    if(rep){const a=el("a",{download:"case-report.md",href:"data:text/markdown;charset=utf-8,"+encodeURIComponent(rep.result.report_markdown),style:"color:var(--acc)"},t("download"));box.append(el("pre",{},rep.result.report_markdown),a)}
+    const tr=calls.find(c=>c.tool==="trust_assessment"&&c.result.decision);
+    if(tr)box.append(el("div",{class:tone(tr.result.decision)},"● "+(T[lang].d[tr.result.decision]||tr.result.decision)+" · "+T[lang].c[tr.result.predicted_class]));
+    if(calls.length)box.append(el("details",{},el("summary",{},t("tools")+": "+calls.map(c=>c.tool).join(", ")),el("pre",{},JSON.stringify(calls.map(c=>({tool:c.tool,result:c.result})),null,1))));
+    return box}),...(waiting?[el("div",{class:"msg mute"},t("thinking"))]:[]));
+  $("msgs").scrollTop=$("msgs").scrollHeight;
+}
+$("ask").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q||waiting)return;
+  $("chatErr").textContent="";history.push({role:"user",content:q});$("q").value="";waiting=true;drawChat();
+  const body={messages:history.slice(-9).map(m=>({role:m.role,content:(m.content||"-").slice(0,4000)}))};
+  if(upload){body.embedding=upload.embedding;body.image_id=upload.image_id}else if(selected!=null)body.sample=selected+1;
+  try{const r=await api("/chat",body,{"X-Chat-Password":$("pw").value});history.push({role:"assistant",content:r.answer,calls:r.tool_calls,figures:r.unverified_figures})}
+  catch(x){history.pop();$("q").value=q;$("chatErr").textContent=x.message}
+  finally{waiting=false;drawChat()}};
+$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ask").requestSubmit()}};
+$("img").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";await busy($("run"),"err",async()=>{
+  const r=await fetch("/predict_image",{method:"POST",headers:authHeaders(),body:f});
+  if(!r.ok){let m="HTTP "+r.status;try{m+=": "+(await r.json()).detail}catch(x){}throw new Error(m)}
+  const j=await r.json();upload={embedding:j.embedding,image_id:"image:"+f.name.slice(0,100)};selected=null;report=j.report;truth=null;drawList();drawReport();drawChat()});$("run").disabled=selected==null};
+function drawStatus(){$("dot").className="dot "+(online==null?"":online?"on":"off");$("status").textContent=online==null?"…":t(online?"online":"offline");$("foot").textContent=model}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-t]").forEach(n=>n.textContent=t(n.dataset.t));$("lang").textContent=lang==="ar"?"English":"العربية";drawStatus();drawList();drawReport();drawBatch();drawMon();drawChat()}
+
+async function predict(embedding,image_id,label){report=await api("/predict",{embedding,image_id});truth=label;drawReport()}
+$("run").onclick=()=>busy($("run"),"err",async()=>{const s=await api("/samples/"+selected);await predict(s.embedding,s.image_id,s.true_class)});
+function parseNpy(buf){const u=new Uint8Array(buf);if(u[0]!==0x93)throw 0;const v2=u[6]>1,dv=new DataView(buf),hl=v2?dv.getUint32(8,true):dv.getUint16(8,true),off=(v2?12:10)+hl,h=new TextDecoder().decode(u.slice(v2?12:10,off)),m=h.match(/'descr':\s*'<f([48])'/);if(!m)throw 0;const A=m[1]==="4"?Float32Array:Float64Array;return Array.from(new A(buf.slice(off)))}
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";await busy($("run"),"err",async()=>{let v;try{if(f.name.toLowerCase().endsWith(".npy"))v=parseNpy(await f.arrayBuffer());else{const j=JSON.parse(await f.text());v=Array.isArray(j)?j:j.embedding;if(Array.isArray(v[0]))v=v[0]}if(v.length!==1024||!v.every(Number.isFinite))throw 0}catch(x){throw new Error(t("badFile"))}await predict(v,"upload:"+f.name,null);upload={embedding:v,image_id:"upload:"+f.name.slice(0,100)};selected=null;drawList();drawChat()});$("run").disabled=selected==null};
+$("runAll").onclick=()=>busy($("runAll"),"batchErr",async()=>{const all=await Promise.all(samples.map((_,i)=>api("/samples/"+i)));const res=await api("/predict_batch",{embeddings:all.map(s=>s.embedding),image_ids:all.map(s=>s.image_id)});batch=res.reports;drawBatch()});
+const loadMon=()=>busy($("refresh"),"monErr",async()=>{mon=await api("/metrics");drawMon()});
+$("refresh").onclick=loadMon;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.setAttribute("aria-selected",x===b);$(x.dataset.tab).hidden=x!==b});if(b.dataset.tab==="mon")loadMon()});
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lang",lang)}catch(e){}render()};
+render();
+api("/features").then(f=>{feat=f;$("imgBox").hidden=!f.image_upload;$("apikey").hidden=!f.api_key_required;drawChat()}).catch(()=>{});
+api("/health").then(h=>{online=h.status==="ok";model=h.model_id;drawStatus()}).catch(()=>{online=false;drawStatus()});
+api("/samples").then(s=>{samples=s.samples;drawList()}).catch(e=>$("err").textContent=e.message);
+</script>
+</body>
+</html>

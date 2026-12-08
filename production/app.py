@@ -384,6 +384,8 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
     @app.get("/features")
     def features():
         return dict(chat=chat_enabled() or llm is not None,
+                    chat_password_required=bool(
+                        os.environ.get("CHAT_PASSWORD")),
                     image_upload=bool(os.environ.get("EMBEDDER_URL")),
                     api_key_required=bool(os.environ.get("API_KEY")))
 

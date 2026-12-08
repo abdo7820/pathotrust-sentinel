@@ -45,8 +45,7 @@ nav{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
 .verdict{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;border-inline-start:5px solid currentColor}
 .big{font-size:30px;font-weight:800;color:var(--text)}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .scene{display:block;width:100%;height:300px;touch-action:pan-y;cursor:grab}
-.fullbleed{width:100vw;margin-inline:calc(50% - 50vw);border-radius:0;border-inline:none}
-.monframe{display:block;width:100%;height:90vh;min-height:560px;border:1px solid var(--line);border-radius:18px;background:#070a18}
+.monframe{display:block;width:100%;height:700px;border:1px solid var(--line);border-radius:18px;background:#070a18}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .bar{display:grid;grid-template-columns:52px 1fr 62px;gap:10px;align-items:center;margin:7px 0}
 .track{height:10px;background:#ffffff10;border-radius:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:9px}
@@ -88,7 +87,7 @@ details{margin-top:8px;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:any
 </nav>
 
 <section id="dash">
-  <div class="card fullbleed" id="monCard">
+  <div class="card" id="monCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <h2 data-t="mon3d" style="margin:0"></h2>
       <a href="/static/dashboard-3d.html" target="_blank" rel="noopener" data-t="openFull" style="color:var(--acc2)"></a>

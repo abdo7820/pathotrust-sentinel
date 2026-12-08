@@ -178,6 +178,10 @@ def test_monitoring_dashboard_static(client):
     assert dash.status_code == 200
     assert "per_class_f1_reproduction" in dash.text
     assert "reproduction ensemble" in dash.text
+    # No "Monitoring" label anywhere the user can see here either.
+    assert "Monitoring" not in dash.text
+    assert "المراقبة" not in dash.text
+    assert "Live overview" in dash.text
     js = client.get("/static/assets/three.min.js")
     assert js.status_code == 200
     assert len(js.content) > 100_000
@@ -271,11 +275,21 @@ def test_web_ui_dashboard_monitoring_first(client):
     page = client.get("/")
     assert page.status_code == 200
     text = page.text
-    # Monitoring is the beginning of the Dashboard: the full-screen 3D
-    # monitoring card comes first, then the /metrics panel, then the
-    # "What we built" summary and the Key figures below it.
+    # Monitoring is the beginning of the Dashboard: the 3D monitoring
+    # card (normal screen size, not full-screen) comes first, then the
+    # /metrics panel, then the "What we built" summary and the Key
+    # figures below it.
     assert 'id="monCard"' in text
     assert 'class="monframe"' in text
+    # Normal screen: no full-screen breakout class, iframe is 700px tall.
+    assert "fullbleed" not in text
+    assert "height:700px" in text
+    assert "90vh" not in text
+    # No "Monitoring" anywhere the user can see: the 3D card is just
+    # part of the Dashboard ("Live overview").
+    assert "Monitoring" not in text
+    assert "المراقبة" not in text
+    assert "Live overview" in text
     assert text.index('id="monCard"') < text.index('id="monOut"')
     assert text.index('id="monOut"') < text.index('id="dashSteps"')
     assert text.index('id="dashSteps"') < text.index('id="dashKpi"')

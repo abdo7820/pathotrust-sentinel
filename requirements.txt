@@ -13,3 +13,4 @@ joblib
 pyyaml
 pytest
 httpx
+langgraph

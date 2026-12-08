@@ -106,3 +106,14 @@ def test_drift_batch_endpoint_crcval_alerts(client):
     assert body["alert"] is True  # #5: 28/28 CRC-VAL batches alert
     assert set(body["metrics"]) == {"mean_knn_density", "mean_maha", "mmd",
                                     "diag_frechet", "frac_flagged"}
+
+
+def test_web_ui_and_samples(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "PathoTrust Sentinel" in page.text
+    listed = client.get("/samples").json()["samples"]
+    assert listed
+    one = client.get("/samples/0").json()
+    assert len(one["embedding"]) == 1024
+    assert client.get(f"/samples/{len(listed)}").status_code == 404

@@ -13,6 +13,37 @@ The service checks the model files against the sha256 hashes pinned in
 `production/config.yaml`. Set `PATHOTRUST_ARTIFACTS_DIR` to use a local
 artifacts directory instead.
 
+## Web interface
+
+The API serves its own web interface at `/` (English / Arabic): single-case
+trust report, batch review of the staged samples, and monitoring.
+
+## Medical AI Copilot
+
+A LangGraph agent on Groq with read-only tools: classification, trust
+assessment, similar training cases, case report, analytics and search over
+`reports/`. Decisions and figures come from the backend; the interface shows
+the raw tool results and warns about figures it cannot trace (best effort).
+
+| Variable | Purpose |
+|---|---|
+| `GROQ_API_KEY`, `CHAT_PASSWORD` | both required, otherwise the chat is off |
+| `GROQ_MODEL` | optional, default `openai/gpt-oss-120b` |
+| `API_KEY` | optional; protects the prediction and monitoring endpoints (`X-API-Key`) |
+| `EMBEDDER_URL`, `EMBEDDER_TOKEN` | optional image upload |
+
+Questions are logged to `production/logs/chat.jsonl` and sent to Groq. Do not
+enter patient data.
+
+**Image upload** needs a second service built from `embedder/Dockerfile`
+(on Railway: variable `RAILWAY_DOCKERFILE_PATH=embedder/Dockerfile`), about
+3 GB of RAM, and the same `EMBEDDER_TOKEN` on both services. Phikon-v2 is under
+Owkin's non-commercial licence. Its embeddings have not yet been compared with
+the training embeddings, so treat image results as unverified until they are.
+
+Not included: RAPS serving (it needs a calibration set for the production
+heads) and similar-case images (none are stored).
+
 ## Deploying on Railway
 
 - **API:** deploy this repo; Railway builds the `Dockerfile`, which listens on

@@ -4,7 +4,9 @@ Embedding-mode API (input = 1024-d Phikon-v2 embedding; image upload
 needs the backbone -- BLOCKED on this VM, see the report).
 
 Endpoints:
-  GET  /               web interface (static/index.html)
+  GET  /               the React web interface (frontend/dist, built by
+                       Vite — see frontend/README.md; CI and Docker build
+                       it, never commit a prebuilt dist/)
   GET  /samples        staged val samples; /samples/{i} adds the embedding
   GET  /features       which optional features are configured
   POST /chat           chatbot (CHAT_PASSWORD + GROQ_API_KEY)
@@ -16,8 +18,12 @@ Endpoints:
                        Use the jobs on slow embedders: a 17-call
                        occlusion run takes minutes and a synchronous
                        request drops the connection.
-  GET  /static/...     public static assets: 3D monitoring dashboard
-                       (dashboard-3d.html) + three.js
+  GET  /static/...     legacy static assets: the pre-React 3D dashboard
+                       (dashboard-3d.html) + three.js (kept for the
+                       "Open full screen" link; the React UI does not
+                       depend on them)
+  GET  /data/...       the React app's static data (CRC-VAL snapshot
+                       for the 3D embedding cloud), served from dist/
   GET  /health         liveness + model id + load time
   GET  /version        full artifact manifest (pinned versions)
   POST /predict        one embedding -> full v3 report
@@ -49,7 +55,6 @@ from typing import Literal
 import httpx
 import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image as PILImage
 from pydantic import BaseModel, Field
@@ -64,7 +69,11 @@ from .security import (RateLimiter, chat_enabled, check_api_key,
                        check_chat_password)
 from .service import ProductionService, ServiceError, validate_embedding
 
-INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
+# React frontend build output (Vite). Built by CI and Docker from
+# frontend/ — never commit a prebuilt dist/; the app fails loudly at
+# startup when it is missing so a broken frontend build can never
+# silently serve the old static page.
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 4096 * 4096
 HEATMAP_GRID = 4
@@ -255,10 +264,6 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         return dict(index=i, image_id=samples["image_ids"][i],
                     true_class=service.classes[int(samples["y"][i])],
                     decision=samples["decisions"][i])
-
-    @app.get("/", include_in_schema=False)
-    def index():
-        return FileResponse(INDEX_HTML, media_type="text/html")
 
     @app.get("/samples")
     def list_samples():
@@ -606,6 +611,19 @@ def create_app(config_path=DEFAULT_CONFIG, service=None, llm=None):
         data = await _read_image_body(request)
         img = _open_tile_image(data)
         return await _explain_pipeline(url, data, img)
+
+    # React frontend (Vite build) at / — mounted LAST so every API
+    # route above takes precedence. StaticFiles(html=True) serves
+    # dist/index.html at the root and the built assets + data under
+    # their paths (/assets/..., /data/...). The build runs in CI and
+    # Docker; a missing dist/ is a loud startup failure, not a silent
+    # fallback to the old static page.
+    if not FRONTEND_DIST.is_dir():
+        raise RuntimeError(
+            "frontend/dist is missing — run `npm run build` in frontend/ "
+            "(CI and Docker build it automatically)")
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True),
+              name="frontend")
 
     app.state.service = service
     app.state.started = _started

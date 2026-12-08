@@ -9,3 +9,7 @@ production/logs/
 production/artifacts/heads.joblib
 production/artifacts/refs.npz
 production/artifacts/manifest.json
+
+# React frontend build output (built by CI and Docker; never commit)
+frontend/dist/
+frontend/node_modules/

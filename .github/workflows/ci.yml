@@ -2,7 +2,8 @@ name: CI/CD
 
 # CI + CD. Two jobs on every push / PR to main, in order:
 #
-# 1) test — install deps, download the runtime files from Hugging Face
+# 1) test — install deps, build the React frontend (Node 22 + Vite),
+#    download the runtime files from Hugging Face
 #    (v3 production models + medtrust package + stored #2 logits/signals
 #    — all public; the models are 377 MB), then run the production
 #    test suite.
@@ -56,6 +57,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Set up Node 22 (frontend build)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build frontend (Vite)
+        run: cd frontend && npm ci && npm run build
 
       - name: Download runtime files from Hugging Face
         run: |

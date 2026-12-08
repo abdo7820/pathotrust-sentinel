@@ -1,0 +1,27 @@
+name: Embedder
+
+# Builds the optional image-embedding service and runs one real Phikon-v2
+# embedding. Only when the embedder changes (the image is large).
+on:
+  pull_request:
+    paths: ["embedder/**", ".github/workflows/embedder.yml"]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -f embedder/Dockerfile -t embedder .
+      - name: Embed one image
+        run: |
+          docker run -d --name e -p 8000:8000 -e EMBEDDER_TOKEN=ci embedder
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 5; done
+          docker run --rm -v "$PWD:/out" embedder python -c "from PIL import Image; Image.new('RGB',(224,224),(190,90,150)).save('/out/tile.png')"
+          curl -sf -X POST localhost:8000/embed -H "X-Embedder-Token: ci" --data-binary @tile.png \
+            | python3 -c "import json,sys,math; v=json.load(sys.stdin)['embedding']; assert len(v)==1024 and all(map(math.isfinite,v)); print('embedding ok')"
+          docker stats --no-stream --format "MEMORY {{.MemUsage}}" e
+      - name: Logs
+        if: always()
+        run: docker logs e || true

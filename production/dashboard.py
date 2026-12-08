@@ -211,7 +211,12 @@ def main():
         from trust_engine_v3.data import load_splits
         from shift_detection.monitoring import partition_batches
         with st.spinner("Loading staged embeddings and scoring batches ..."):
-            splits = load_splits()
+            try:
+                splits = load_splits()
+            except Exception as exc:  # noqa: BLE001
+                st.error("This check needs the full embedding dataset, which "
+                         f"is not part of this deployment: {exc}")
+                return
             vb = partition_batches(splits["val"][0], 256, seed=1)[0]
             cb = partition_batches(splits["crcval"][0], 256, seed=2)[0]
             rv, rc = svc.drift_batch(vb), svc.drift_batch(cb)

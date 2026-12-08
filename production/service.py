@@ -34,6 +34,7 @@ from conformal.conformal import ConformalPredictor  # noqa: E402
 from inference_perf.fast_knn import ExactMatmulKNN, FaissHnswKNN  # noqa: E402
 from inference_perf.fast_signals import (  # noqa: E402
     fast_mahalanobis_blas, fused_logits_signals)
+from shift_detection.drift import column_stats  # noqa: E402
 from shift_detection.monitoring import DriftMonitor  # noqa: E402
 from trust_engine_v3 import thresholds as T  # noqa: E402
 
@@ -44,6 +45,16 @@ SIGNAL_NAMES = ("conf", "entropy", "margin", "mi", "knn", "maha", "energy")
 # Trigger direction: True = flags when ABOVE threshold, False = BELOW.
 FLAG_ABOVE = dict(conf=False, entropy=True, margin=False, mi=True,
                   knn=True, maha=True, energy=True)
+
+
+def _l2_normalize_inplace(X, chunk=4096):
+    """Same maths as _l2_normalize, overwriting X (float32) to save RAM."""
+    for i in range(0, len(X), chunk):
+        part = X[i:i + chunk]
+        n = np.linalg.norm(part, axis=1, keepdims=True)
+        n[n == 0] = 1.0
+        part /= n
+    return X
 
 
 def _l2_normalize(X):
@@ -83,20 +94,26 @@ class ProductionService:
         t0 = time.perf_counter()
         self.members = joblib.load(self.config.heads_path)
         refs = np.load(self.config.refs_path)
-        self.X_train = np.asarray(refs["X_train"], dtype=np.float32)
+        X_train = np.require(refs["X_train"], np.float32, ["C", "W"])
         self.y_train = np.asarray(refs["y_train"])
         self.maha_mu = np.asarray(refs["maha_mu"], dtype=np.float64)
         self.maha_precision = np.asarray(refs["maha_precision"], dtype=np.float64)
         self.class_baseline = np.asarray(refs["class_baseline"], dtype=np.float64)
+        # -- drift monitor (reconstructed from fitted state) -----------
+        # Built first: it takes what it needs from the raw embeddings, which
+        # are then normalised in place for the KNN (one copy in RAM, not two).
+        self.drift = self._reconstruct_drift(refs, X_train)
         # -- NN search (config-pinned) --------------------------------
         nn = self.config.nn_search
         if nn["mode"] == "exact":
-            self.knn = ExactMatmulKNN(k=int(nn.get("k", 10))).fit(self.X_train)
+            self.knn = ExactMatmulKNN(k=int(nn.get("k", 10)))
+            self.knn.Xn = _l2_normalize_inplace(X_train)
         else:
             self.knn = FaissHnswKNN(k=int(nn.get("k", 10)),
                                     ef_search=int(nn.get("hnsw_ef_search", 128)))
-            self.knn.fit(self.X_train)
+            self.knn.fit(X_train)
         self.nn_mode = nn["mode"]
+        del X_train
         # -- conformal (qhat fitted on calib at build time) ------------
         cc = self.config.conformal
         self.conformal = ConformalPredictor(method=cc["method"],
@@ -105,8 +122,6 @@ class ProductionService:
         self.conformal.qhat = float(cc["qhat"])
         self.conformal.n_calib = int(
             self.config.manifest["conformal"]["n_calib"])
-        # -- drift monitor (reconstructed from fitted state) -----------
-        self.drift = self._reconstruct_drift(refs)
         # Pre-normalised drift KNN reference: DriftMonitor.sample_scores
         # re-normalises its 10k reference on EVERY call (the main cost of
         # the per-prediction drift flag). Same maths as
@@ -114,16 +129,16 @@ class ProductionService:
         self._drift_knn_ref_n = _l2_normalize(self.drift.X_knn_ref_)
         self.load_seconds = time.perf_counter() - t0
 
-    def _reconstruct_drift(self, refs):
+    def _reconstruct_drift(self, refs, X_train):
         dm_cfg = self.config.drift_monitor
         mon = DriftMonitor(batch_size=int(dm_cfg["batch_size"]), k=10,
                            knn_ref_subsample=10000, seed=0,
                            min_votes=int(dm_cfg.get("min_votes", 2)),
                            flagged_frac_alert=float(
                                dm_cfg.get("flagged_frac_alert", 0.20)))
-        mon.X_ref_ = self.X_train
-        mon.X_knn_ref_ = self.X_train[np.asarray(refs["drift_knn_ref_idx"])]
-        mon.X_mmd_ref_ = self.X_train[np.asarray(refs["drift_mmd_ref_idx"])]
+        mon.ref_mean_, mon.ref_var_ = column_stats(X_train)
+        mon.X_knn_ref_ = X_train[np.asarray(refs["drift_knn_ref_idx"])]
+        mon.X_mmd_ref_ = X_train[np.asarray(refs["drift_mmd_ref_idx"])]
         mon.gamma_ = float(np.asarray(refs["drift_gamma"])[0])
         mon.mu_ = np.asarray(refs["drift_mu"], dtype=np.float64)
         mon.precision_ = np.asarray(refs["drift_precision"], dtype=np.float64)

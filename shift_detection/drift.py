@@ -105,8 +105,26 @@ def frechet_distance_diag(X_ref, X_test):
     """
     X_ref = np.asarray(X_ref, dtype=np.float64)
     X_test = np.asarray(X_test, dtype=np.float64)
-    mu_r, mu_t = X_ref.mean(0), X_test.mean(0)
-    v_r, v_t = X_ref.var(0), X_test.var(0)
+    return frechet_diag_from_stats(X_ref.mean(0), X_ref.var(0), X_test)
+
+
+def column_stats(X, chunk=4096):
+    """Per-column float64 (mean, variance) without a float64 copy of X."""
+    n, d = X.shape
+    total = np.zeros(d)
+    for i in range(0, n, chunk):
+        total += np.asarray(X[i:i + chunk], dtype=np.float64).sum(0)
+    mean = total / n
+    sq = np.zeros(d)
+    for i in range(0, n, chunk):
+        sq += np.square(np.asarray(X[i:i + chunk], dtype=np.float64) - mean).sum(0)
+    return mean, sq / n
+
+
+def frechet_diag_from_stats(mu_r, v_r, X_test):
+    """frechet_distance_diag with precomputed reference mean/variance."""
+    X_test = np.asarray(X_test, dtype=np.float64)
+    mu_t, v_t = X_test.mean(0), X_test.var(0)
     diff = mu_r - mu_t
     return float(diff @ diff + np.sum(v_r + v_t - 2 * np.sqrt(np.maximum(v_r * v_t, 0))))
 

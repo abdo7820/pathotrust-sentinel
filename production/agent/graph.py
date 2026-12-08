@@ -9,7 +9,7 @@ from .tools import TOOL_SPECS
 
 MAX_TOOL_ROUNDS = 4
 
-SYSTEM_PROMPT = """You are the PathoTrust copilot, an assistant for a research \
+SYSTEM_PROMPT = """You are the PathoTrust chatbot, an assistant for a research \
 prototype that classifies colorectal histology tiles and says when not to trust \
 the classifier.
 Rules:

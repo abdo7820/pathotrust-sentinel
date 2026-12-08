@@ -1,6 +1,9 @@
 """Access control for the public deployment.
 
-CHAT_PASSWORD  required for /chat (the chat stays off without it).
+GROQ_API_KEY  enables the chatbot (the chat stays off without it).
+CHAT_PASSWORD  optional; when set, /chat requires it. When it is not
+               set there is no password on the chatbot — the chat is
+               open as long as Groq is configured.
 API_KEY        optional; when set, the data endpoints require it.
 """
 import hmac
@@ -41,12 +44,21 @@ def check_api_key(provided):
 
 
 def chat_enabled():
-    return bool(os.environ.get("GROQ_API_KEY") and os.environ.get("CHAT_PASSWORD"))
+    """True when the chatbot can answer: a Groq key is configured.
+
+    A chat password is NOT required for the chatbot to be on; it only
+    gates /chat when one is configured (see check_chat_password).
+    """
+    return bool(os.environ.get("GROQ_API_KEY"))
 
 
 def check_chat_password(provided):
-    if not chat_enabled():
+    """Gate /chat. The password is enforced only when CHAT_PASSWORD is
+    set; without one the chatbot is open (as long as Groq is
+    configured)."""
+    if not os.environ.get("GROQ_API_KEY"):
         raise HTTPException(
-            503, "chat is off: set GROQ_API_KEY and CHAT_PASSWORD on the server")
-    if not _same(provided, os.environ["CHAT_PASSWORD"]):
+            503, "chat is off: set GROQ_API_KEY on the server")
+    expected = os.environ.get("CHAT_PASSWORD")
+    if expected and not _same(provided, expected):
         raise HTTPException(401, "wrong chat password")

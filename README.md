@@ -12,6 +12,8 @@
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Research%20Prototype-orange)]()
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Site-0B0D0F?logo=railway&logoColor=white)](https://pathotrust-sentinel-production.up.railway.app/)
+[![Model](https://img.shields.io/badge/Model-Hugging%20Face-FFD21F?logo=huggingface&logoColor=black)](https://huggingface.co/abdo7800/pathotrust-v3/tree/main)
 
 </div>
 

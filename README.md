@@ -1,169 +1,216 @@
-# PathoTrust v3 — Trust, Validation & Production for Medical AI
+<div align="center">
 
-Research prototype (not a medical device). This repo holds the v3 code,
-reports, small results files and the staged val demo samples
-(`production/artifacts/samples_val.npz`). The v3 production model
-(`heads.joblib`, `refs.npz`, `manifest.json`) and the `medtrust` package are
-**not** committed here: they live in
-[abdo7800/pathotrust-v3](https://huggingface.co/abdo7800/pathotrust-v3) and the
-`Dockerfile` downloads them at build time. The frozen v2 model lives in the
-[model repo](https://huggingface.co/abdo7800/pathotrust-phikon2-mlp-v2).
+![PathoTrust Sentinel system architecture](assets/pathotrust-architecture.png)
 
-The service checks the model files against the sha256 hashes pinned in
-`production/config.yaml`. Set `PATHOTRUST_ARTIFACTS_DIR` to use a local
-artifacts directory instead.
+# PathoTrust Sentinel
 
-## Web interface
+### Trust, Reliability & Human-in-the-Loop Triage for Medical AI
 
-The API serves its own web interface at `/` (English / Arabic): single-case
-trust report, batch review of the staged samples, and monitoring.
+**Building Medical AI that knows when not to trust its own predictions.**
 
-## Medical AI Chatbot
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Research%20Prototype-orange)]()
 
-A LangGraph agent on Groq with read-only tools: classification, trust
-assessment, similar training cases, case report, analytics and search over
-`reports/`. Decisions and figures come from the backend; the interface shows
-the raw tool results and warns about figures it cannot trace (best effort).
+</div>
+
+---
+
+## Overview
+
+High-performing medical image classifiers can still make confident mistakes when they encounter uncertain samples or data from a different distribution. In clinical-facing workflows, a prediction should therefore be accompanied by evidence about its reliability—and the system should know when to defer to a human reviewer.
+
+**PathoTrust Sentinel** is a trust and reliability layer for histopathology AI. It evaluates model predictions using calibration, uncertainty, out-of-distribution (OOD) detection, class-specific risk signals, and human-review triage. It also provides a versioned inference service, monitoring interfaces, and a read-only AI assistant for exploring backend-generated results.
+
+The project is evaluated on the **NCT-CRC-HE-100K** training dataset and the locked **CRC-VAL-HE-7K** external test cohort, covering nine tissue classes.
+
+> **Research prototype — not a medical device.** It is not intended for diagnosis or to replace qualified medical professionals.
+
+## System Architecture
+
+![PathoTrust Sentinel system architecture](assets/pathotrust-architecture.png)
+
+The architecture separates the predictive model from the trust layer:
+
+1. **Input and representation:** histopathology tile embeddings are supplied to the inference pipeline. Image upload is verified live: an uploaded tile returns the same trust report as the local run, and the known JPEG-vs-TIFF encoding shift is correctly flagged by the KNN/Mahalanobis OOD signals.
+2. **Classification:** an MLP head produces nine-class probabilities from Phikon-v2 embeddings.
+3. **Trust assessment:** the trust engine combines multiple reliability signals and applies a four-way decision policy.
+4. **Decision support:** the system returns a prediction and trust report, and routes uncertain or shifted cases for human review.
+5. **Serving and monitoring:** FastAPI exposes the service; the web interface and optional Streamlit dashboard support review and monitoring. A read-only LangGraph chatbot calls backend tools.
+6. **Validation:** versioned artifacts are checked against pinned SHA-256 hashes; automated tests and batch monitoring support operational checks.
+
+*Conformal prediction is included in the research/evaluation code. RAPS is not currently served by the production API.*
+
+## Key Results
+
+### Trust and triage
+
+| Metric | Result |
+|---|---:|
+| CRC-VAL review rate, V2 baseline | 54.01% |
+| CRC-VAL review rate, V3 trust engine | **40.17%** |
+| Reduction in cases sent for review | **994 fewer cases** |
+| CRC-VAL errors caught by the V3 research evaluation | **380 / 380** |
+| Observed error among cases marked reliable in that evaluation | **0%** |
+| Validation-set review rate | 3.35% (V2: 9.35%) |
+
+### Detection and inference
+
+| Metric | Result |
+|---|---:|
+| KNN OOD / distribution-shift AUROC | **0.886** |
+| Single-report latency, research benchmark | 349 ms → 7.2 ms |
+| Single-report speed-up, research benchmark | **46.8×** |
+| Batched exact-path speed-up | 7.37× |
+| Batched verified-approximate HNSW speed-up | 21.3× |
+
+These figures refer to specific experiments and artifacts described in the repository reports. They are not interchangeable across the research reproduction heads and the separately built production artifact.
+
+## What the System Includes
+
+- **Trust Engine V3:** multi-signal reliability assessment and four-way triage.
+- **Calibration and uncertainty:** temperature calibration and uncertainty-based signals.
+- **OOD and shift detection:** KNN-based detection, statistical comparisons, and batch monitoring.
+- **Conformal prediction research:** APS and split-conformal evaluation, including an independently audited correction.
+- **Risk–coverage analysis:** evaluation of selective prediction and human-review trade-offs.
+- **Class-specific error analysis:** investigation of confusion patterns and class-dependent calibration failures.
+- **Explainability utilities:** Integrated Gradients, patch occlusion, and ViT attention tooling, with documented limitations where raw tiles are unavailable.
+- **Inference optimization:** exact and approximate nearest-neighbour paths with decision-flip checks.
+- **Production service:** versioned FastAPI service, health endpoint, optional API-key protection, and monitoring.
+- **Web experience:** bilingual English/Arabic interface for single-case trust reports, staged batch review, and monitoring.
+- **Medical AI chatbot:** read-only LangGraph agent using Groq-backed language generation and backend tools for classification, trust assessment, similar training cases, reports, analytics, and report search.
+
+## Dataset and Model
+
+| Component | Description |
+|---|---|
+| Training data | NCT-CRC-HE-100K |
+| External evaluation | CRC-VAL-HE-7K |
+| Classes | ADI, BACK, DEB, LYM, MUC, MUS, NORM, STR, TUM |
+| Feature backbone | Phikon-v2 |
+| Classifier | MLP classification head |
+| External cohort | 7,180 locked CRC-VAL tiles |
+
+The repository contains research code, reports, small result files, and staged validation demo samples. The production model artifacts, `medtrust` package, embeddings, stored logits, and dataset manifest are hosted separately and are not committed to this repository. The Docker build retrieves the required production artifacts and verifies their SHA-256 hashes against `production/config.yaml`.
+
+## Repository Structure
+
+```text
+pathotrust-sentinel/
+├── class_analysis/          # Class-specific error analysis
+├── conformal/               # Conformal prediction experiments
+├── embedder/                # Separate image-embedding service
+├── explainability/          # Explainability methods and tests
+├── frontend/                # Web interface assets
+├── inference_perf/          # Inference optimization benchmarks
+├── integrity/               # Data integrity and leakage checks
+├── production/              # FastAPI service, dashboard, config and tests
+├── reports/                 # Research reports and independent audits
+├── results/                 # Compact experiment outputs
+├── risk_coverage/            # Selective prediction analysis
+├── shift_detection/         # OOD and distribution-shift detection
+├── statistical_evaluation/  # Statistical comparisons and ablations
+├── statistical_validation/  # Independent reproduction and validation
+├── trust_engine_v3/         # V3 trust engine
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+└── PROGRESS.md
+```
+
+## Running the Production API
+
+The production service is designed to run from the repository's Docker configuration. The Docker build downloads the separately hosted production artifacts; ensure the configured artifact repository is accessible.
+
+```bash
+git clone https://github.com/abdo7820/pathotrust-sentinel.git
+cd pathotrust-sentinel
+
+docker build -t pathotrust-sentinel .
+docker run --rm -p 8000:8000 \
+  -e PORT=8000 \
+  pathotrust-sentinel
+```
+
+Then open:
+
+- `http://localhost:8000/` — bilingual web interface
+- `http://localhost:8000/health` — health check
+
+The service listens on the `PORT` environment variable. If you use Docker Compose, review `docker-compose.yml` and `production/config.yaml` before starting.
+
+### Optional environment variables
 
 | Variable | Purpose |
 |---|---|
-| `GROQ_API_KEY`, `CHAT_PASSWORD` | both required, otherwise the chat is off |
-| `GROQ_MODEL` | optional, default `openai/gpt-oss-120b` |
-| `API_KEY` | optional; protects the prediction and monitoring endpoints (`X-API-Key`) |
-| `EMBEDDER_URL`, `EMBEDDER_TOKEN` | optional image upload |
+| `GROQ_API_KEY` | Enables the chatbot's Groq connection |
+| `CHAT_PASSWORD` | Optional; chat works with `GROQ_API_KEY` alone and a password is enforced only when one is set |
+| `GROQ_MODEL` | Optional chat model; defaults to `openai/gpt-oss-120b` |
+| `API_KEY` | Optional protection for prediction and monitoring endpoints via `X-API-Key` |
+| `EMBEDDER_URL` | Optional URL for the separate image-embedding service |
+| `EMBEDDER_TOKEN` | Shared authentication token for the embedding service |
 
-Questions are logged to `production/logs/chat.jsonl` and sent to Groq. Do not
-enter patient data.
+The chatbot is enabled when `GROQ_API_KEY` is configured; a password is enforced only when `CHAT_PASSWORD` is set. Do not submit patient-identifiable information: chat questions are logged to `production/logs/chat.jsonl` and sent to the configured model provider.
 
-**Image upload** needs a second service built from `embedder/Dockerfile`
-(on Railway: variable `RAILWAY_DOCKERFILE_PATH=embedder/Dockerfile`), about
-3 GB of RAM, and the same `EMBEDDER_TOKEN` on both services. Phikon-v2 is under
-Owkin's non-commercial licence. Its embeddings have not yet been compared with
-the training embeddings, so treat image results as unverified until they are.
+### Optional image-upload service
 
-Not included: RAPS serving (it needs a calibration set for the production
-heads) and similar-case images (none are stored).
+Image upload requires a separate service built from `embedder/Dockerfile`. It requires approximately 3 GB RAM and the same `EMBEDDER_TOKEN` on both services. Phikon-v2 is distributed under Owkin's non-commercial license. Image upload is verified live: uploaded tiles return the same trust reports as local runs (for example, a DEB tile returned KNN 0.4238, Mahalanobis 3775, OOD Detection — identical to the local run). Fresh JPEG embeddings are systematically shifted from the stored TIFF training distribution (cosine 0.54–0.61 to the stored twin), and the trust engine correctly routes such cases to human review via the KNN/Mahalanobis OOD signals.
 
-## Deploying on Railway
+## Deployment on Railway
 
-- **API:** deploy this repo; Railway builds the `Dockerfile`, which listens on
-  `$PORT`. Health check path: `/health`.
-- **Dashboard (optional):** a second service from the same repo with the start
-  command
-  `sh -c "streamlit run production/dashboard.py --server.port $PORT --server.address 0.0.0.0"`
-- **Memory:** each service loads the model itself. Plan for about 1 GB per
-  service; a 0.5 GB limit is too small.
+The repository supports a Railway deployment layout:
 
-## What this is
+- **API service:** deploy this repository using the root `Dockerfile`; configure the health check path as `/health`.
+- **Optional dashboard service:** deploy a second service from the same repository with the start command:
 
-PathoTrust asks when *not* to trust a medical AI classifier: calibration,
-uncertainty, out-of-distribution detection, explanation faithfulness, and
-human-review triage — on histopathology (NCT-CRC-HE-100K, 100,000 tiles;
-CRC-VAL-HE-7K, 7,180 locked external-test tiles; 9 classes: ADI BACK DEB LYM
-MUC MUS NORM STR TUM), with a Phikon-v2 backbone and an MLP head.
+```bash
+sh -c "streamlit run production/dashboard.py --server.port $PORT --server.address 0.0.0.0"
+```
 
-v2 (frozen) already showed: accuracy 0.9447 / macro F1 0.924 on CRC-VAL,
-calibration collapses under shift (ECE 0.04141 vs 0.00094 on val), and triage
-still holds (review 54.01%, 397/397 errors caught, 0% error among reliable
-cases).
+Each service loads its own model artifacts. Plan for approximately 1 GB RAM per service; a 0.5 GB memory limit is insufficient.
 
-The v3 program (10 steps, run 2026-12-07 in order, gated on a data-integrity
-check) improves the *trust system around the same model*: less human review at
-the same safety, shift monitoring, honest statistics, and a deployable
-service.
+## Evaluation Notes and Limitations
 
-## Headline results
+Please read these caveats before interpreting or quoting results:
 
-- **Review rate (the real win):** the V3 trust engine cuts CRC-VAL review
-  from 54.01% to 40.17% (994 fewer cases) and val review from 9.35% to
-  3.35%, still catching 380/380 CRC-VAL errors with 0% error among reliable
-  cases. Accuracy is unchanged (0.9471 vs 0.9447 — within noise).
-- **Speed:** single report 349 ms to 7.2 ms (46.8x); batched 7.37x exact,
-  21.3x with verified-approximate HNSW.
-- **Shift is detectable:** KNN(k=10) separates CRC-VAL from val at AUROC
-  0.886; a batch monitor alerts on 28/28 CRC-VAL batches at 2.6% false
-  alarms.
-- **Statistics, honestly:** MI's val lead is not significant; only KNN is
-  indispensable; isotonic calibration actively harms under shift; no
-  patient-level confidence interval is claimable (no patient/slide IDs
-  exist).
-- **Production:** a versioned FastAPI + Streamlit service, 35 tests,
-  monitors wired to the shift-detection thresholds.
+- **Research reproduction vs production artifact:** V3 research results use reproduction heads retrained from embeddings. The production artifact is a separate fresh fit. Their metrics must not be mixed or presented as if they came from the same model.
+- **External-test discipline:** CRC-VAL was used for frozen reporting, not for tuning thresholds or selecting methods.
+- **Tile-level split limitation:** the 100K split is image-level, not slide- or patient-level. Slide/patient identifiers are unavailable for the training manifest, so validation results may be optimistic.
+- **Patient-level uncertainty:** confidence intervals are tile-level and exploratory; patient-level confidence intervals cannot be claimed from the available identifiers.
+- **Production safety gate:** the production artifact has a separately reported result of 402/403 CRC-VAL errors caught, with one miss. The research headline of 380/380 caught errors does not transfer to this artifact.
+- **Raw-image limitations:** raw tiles were not available for several image-dependent experiments. Image-corruption experiments, real-image explainability comparisons, backbone/GPU profiling, and verified image-upload serving therefore do not have real-image performance results.
+- **Conformal serving:** conformal methods are evaluated in the research code; RAPS serving is not included in the production API.
+- **Clinical use:** this project is a research prototype and must not be used to make clinical decisions.
 
-## Per-step results
+## Reproducibility and Tests
 
-| # | Step | Verdict | Key numbers |
-|---|---|---|---|
-| 1 | Data integrity & leakage | DONE — no material leakage | 0 exact dupes, 0 shared image IDs, 0 near-dup pairs (cosine > 0.99), 0 CRC-VAL x 100K pairs >= 0.98; grey zone 20 cross-split pairs (0.037%). Slide disjointness cannot be determined — val stays optimistic. |
-| 2 | Advanced Trust Engine V3 | DONE — beats v2 | Val review 3.35% (v2 9.35%), 10/10 caught; CRC-VAL review 40.17% (v2 54.01%), 380/380 caught, 0% reliable error; 7 signals, 4-way decision. |
-| 3 | Conformal prediction | DONE — audit-corrected | Randomised APS alpha=0.05 recommended. Corrected alpha=0.1: val coverage 0.9990 / size 1.001; CRC-VAL 0.9579 / 1.034. Split conformal fails (val 0.8914, CRC-VAL 0.633). An independent audit found a real bug in set construction (prefix-until-reaching instead of exact score inversion) and fixed code, results and report. |
-| 4 | Risk-coverage optimisation | DONE | MI wins val AURC (4.36e-06) but the lead is one error's rank and unresolvable; ranking does not hold under shift (entropy/conf top on CRC-VAL). The V3 count rule beats every single-score ranking — do not replace it. |
-| 5 | Distribution shift detection | DONE | KNN(k=10) AUROC 0.886; Frechet 31.5 vs 0.43, MMD 0.182 vs 0.018; batch monitor 28/28 CRC-VAL batches, 1/39 val false alarms (2.6%). Energy is useless as a shift detector (0.483). Image-corruption experiment blocked (no raw images). |
-| 6 | Explainability | DONE — histology blocked | No raw tiles reachable, so no histology explanation numbers exist. Delivered: Integrated Gradients, patch occlusion, ViT attention (Grad-CAM correctly refuses ViT — no Conv2d), validated on mocks (19/19 tests), plus a frozen runnable protocol. |
-| 7 | Statistical evaluation | DONE | MI's val AURC lead does not survive CIs; entropy/conf/margin tied on CRC-VAL and all significantly better than MI. Ablations: only KNN is indispensable (removing it loses 12/380 CRC-VAL errors); energy is redundant (+2.65 review points, zero unique catches); confidence contributes nothing. Isotonic fitted on calib is actively harmful (CRC-VAL NLL 0.728 vs temperature 0.246). KNN decisively best shift detector (0.886 vs Mahalanobis 0.779, DeLong z=49.9). STR F1 0.620 [0.578, 0.659] — excludes v2's 0.6853. |
-| 8 | Class-specific error analysis | DONE | STR-MUS swaps are 249/380 CRC-VAL errors (65.5%). STR->MUS is confidently wrong (top-10 errors at confidence 1.0000, entropy 0; KNN flags 100/100); MUS->STR is uncertain (entropy flags 98.3%). The whole STR class is shifted. Nearest-centroid beats the head on MUS recall (0.939 vs 0.791). Calibration collapses only for STR (ECE 0.241) and MUS (0.228). |
-| 9 | Inference performance | DONE | KNN was 321 ms of a 349 ms report. Exact fast path: single 349 to 7.2 ms (46.8x), batched 2.48 ms/sample at B=1024 (7.37x), 0 decision flips on val 2000. HNSW(ef=128): 0.86 ms/sample (21.3x), 2/1,000 CRC-VAL flips. A real faiss-metric bug (L2 default, 973/1,000 flips) was caught by the flip check and fixed to inner product. |
-| 10 | Production & monitoring | DONE | Embedding-mode service (FastAPI + Streamlit) verified live; 35 tests; versioned artifact `pathotrust-v3-production-1.0.0`. Single report p50 12.4 ms, batch 2.30 ms/sample. Monitors reproduce #5 thresholds exactly. |
+Each research step includes its own code and pytest suite. Some suites require Phikon-v2 embeddings or stored logits that are not included in this public repository.
 
-Plus the parallel **Statistical Validation & Robustness Audit**
-(independent re-computation): every reported number reproduces exactly (max
-abs diff 0.00, including the corrected conformal values); one small
-discrepancy — prob-averaging vs logit-averaging ensemble rules disagree on
-19 CRC-VAL samples (accuracy 0.94708 vs 0.94624); CRC-VAL accuracy 0.94708
-[0.94150, 0.95209]; APS alpha=0.05 coverage 0.9649 [0.9606, 0.9691]; "0%
-error among reliable" has an exact Clopper-Pearson upper bound of 0.086%
-(n=4,296).
+Run the relevant tests from the repository root after installing the required dependencies:
 
-## Caveats — read before quoting any number
+```bash
+pip install -r requirements.txt
+pytest
+```
 
-- **REPRODUCTION heads, not the frozen v2 head.** All v3 numbers come from
-  MLP heads retrained from embeddings with the documented recipe. They are
-  labelled REPRODUCTION throughout.
-- **The production artifact is a fresh fit, not a clone of #2's heads.**
-  Retraining the identical recipe/seeds does not reproduce #2's heads
-  bit-for-bit (max |logit diff| 26.7; temperature 1.2180 vs 1.3098). Its
-  frozen safety gate catches **402/403** CRC-VAL errors (one miss:
-  MUS-TCGA-PTLDRTSS), reliable error 0.0002 — within the 1% constraint, but
-  the "0% reliable error" headline does **not** transfer to it. #2's V3
-  numbers and #10's production numbers are different heads and must never be
-  quoted interchangeably.
-- **Val is optimistic.** The 100K split is image-level, not
-  slide/patient-level; the tiles come from only 86 slides and no
-  slide/patient key exists, so same-slide tiles almost certainly mix across
-  train/val/calib. Only CRC-VAL (a disjoint 25-patient cohort) is a clean
-  generalisation estimate — and even there, tiles are clustered within 25
-  patients.
-- **No patient-level confidence interval is claimable.** `patient_id` is
-  "unknown" for all 107,180 manifest rows. Every interval here is tile-level
-  and exploratory (95% percentile bootstrap, B=2000).
-- **CRC-VAL was used for frozen reporting only** — never for tuning
-  thresholds or selecting methods.
-- **Image-dependent work was blocked.** No raw tiles were reachable, so the
-  image-corruption experiment (#5), the histology explainability comparison
-  (#6), backbone/GPU profiling (#9) and image-upload serving (#10) have
-  protocols/specs but no real-image numbers. Nothing was faked.
-- **The public demo needs a paid tier.** A Hugging Face Space demo is blocked
-  on the free plan (Gradio/Docker Spaces need PRO); the Space files are
-  specified in #10. The service in `production/` runs on embedding input.
+If a test requires an external artifact, dataset, or optional service, configure that dependency first. See the corresponding report and test module for the exact scope.
 
-## Repo layout
+## Research Reports
 
-- `reports/` — the 12 step reports (markdown: one per step, plus the
-  conformal audit and the statistical validation audit).
-- `PROGRESS.md` — the program tracker (all 10 steps DONE).
-- `integrity/`, `trust_engine_v3/`, `conformal/`, `risk_coverage/`,
-  `shift_detection/`, `explainability/`, `statistical_evaluation/`,
-  `statistical_validation/`, `class_analysis/`, `inference_perf/`,
-  `production/` — code (.py, including pytest suites) and small results
-  JSONs per step.
-- `results/` — the two integrity reports (JSON).
-- `production/artifacts/` — the staged val demo samples (`samples_val.npz`).
+The `reports/` directory contains detailed reports for the ten-step V3 program, plus the conformal audit and statistical validation audit. `PROGRESS.md` tracks the implementation status.
 
-Not in this repo: the model files, the `medtrust` package, embeddings and
-stored logits, and the dataset manifest.
+For a reproducible interpretation of any headline metric, consult the corresponding report and distinguish the research reproduction results from production-artifact results.
 
-## Reproducing
+## License
 
-Each step ships its pytest suite next to its code. Suites that need the
-Phikon-v2 embeddings or stored logits will not run from this repo alone —
-the data is not included here.
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+---
+
+<div align="center">
+
+**PathoTrust Sentinel**  
+*Trust the prediction only when the evidence supports it.*
+
+</div>

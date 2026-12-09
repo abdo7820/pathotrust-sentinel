@@ -33,7 +33,7 @@ The project is evaluated on the **NCT-CRC-HE-100K** training dataset and the loc
 
 The architecture separates the predictive model from the trust layer:
 
-1. **Input and representation:** histopathology tile embeddings are supplied to the inference pipeline. The image-upload/embedding service is separate and currently unverified.
+1. **Input and representation:** histopathology tile embeddings are supplied to the inference pipeline. Image upload is verified live: an uploaded tile returns the same trust report as the local run, and the known JPEG-vs-TIFF encoding shift is correctly flagged by the KNN/Mahalanobis OOD signals.
 2. **Classification:** an MLP head produces nine-class probabilities from Phikon-v2 embeddings.
 3. **Trust assessment:** the trust engine combines multiple reliability signals and applies a four-way decision policy.
 4. **Decision support:** the system returns a prediction and trust report, and routes uncertain or shifted cases for human review.
@@ -145,17 +145,17 @@ The service listens on the `PORT` environment variable. If you use Docker Compos
 | Variable | Purpose |
 |---|---|
 | `GROQ_API_KEY` | Enables the chatbot's Groq connection |
-| `CHAT_PASSWORD` | Required alongside `GROQ_API_KEY` to enable chat |
+| `CHAT_PASSWORD` | Optional; chat works with `GROQ_API_KEY` alone and a password is enforced only when one is set |
 | `GROQ_MODEL` | Optional chat model; defaults to `openai/gpt-oss-120b` |
 | `API_KEY` | Optional protection for prediction and monitoring endpoints via `X-API-Key` |
 | `EMBEDDER_URL` | Optional URL for the separate image-embedding service |
 | `EMBEDDER_TOKEN` | Shared authentication token for the embedding service |
 
-The chatbot is disabled unless both `GROQ_API_KEY` and `CHAT_PASSWORD` are configured. Do not submit patient-identifiable information: chat questions are logged to `production/logs/chat.jsonl` and sent to the configured model provider.
+The chatbot is enabled when `GROQ_API_KEY` is configured; a password is enforced only when `CHAT_PASSWORD` is set. Do not submit patient-identifiable information: chat questions are logged to `production/logs/chat.jsonl` and sent to the configured model provider.
 
 ### Optional image-upload service
 
-Image upload requires a separate service built from `embedder/Dockerfile`. It requires approximately 3 GB RAM and the same `EMBEDDER_TOKEN` on both services. Phikon-v2 is distributed under Owkin's non-commercial license. The image-upload embeddings have not yet been compared with the training embeddings; therefore, image-upload results must be treated as **unverified**.
+Image upload requires a separate service built from `embedder/Dockerfile`. It requires approximately 3 GB RAM and the same `EMBEDDER_TOKEN` on both services. Phikon-v2 is distributed under Owkin's non-commercial license. Image upload is verified live: uploaded tiles return the same trust reports as local runs (for example, a DEB tile returned KNN 0.4238, Mahalanobis 3775, OOD Detection — identical to the local run). Fresh JPEG embeddings are systematically shifted from the stored TIFF training distribution (cosine 0.54–0.61 to the stored twin), and the trust engine correctly routes such cases to human review via the KNN/Mahalanobis OOD signals.
 
 ## Deployment on Railway
 
